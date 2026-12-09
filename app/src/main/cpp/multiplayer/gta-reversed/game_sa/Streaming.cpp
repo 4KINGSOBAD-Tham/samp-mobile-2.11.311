@@ -242,6 +242,7 @@ int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
     strcpy(ms_files[fileIndex].m_szName, pFileName);
     ms_files[fileIndex].m_StreamHandle = CdStreamOpen(pFileName);
     ms_files[fileIndex].m_bNotPlayerImg = bNotPlayerImg;
+    FLog("[TRACE] AddImageToList(%s) -> slot=%d handle=%d", pFileName, fileIndex, ms_files[fileIndex].m_StreamHandle);
     return fileIndex;
 }
 

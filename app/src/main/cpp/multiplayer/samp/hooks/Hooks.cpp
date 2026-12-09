@@ -1899,9 +1899,11 @@ float CDraw__SetFOV_hook(float thiz, float a2)
 void(*CStreaming__Init2)();
 void CStreaming__Init2_hook()
 {
+    FLog("[TRACE] CStreaming::Init2 start");
     CStreaming__Init2();
     auto &msAvailable = CStreaming::ms_memoryAvailable;
     msAvailable = 0x20000000;
+    FLog("[TRACE] CStreaming::Init2 end");
 }
 
 int(*mpg123_param)(void* mh, int key, long val, int ZERO, double fval);
@@ -2122,8 +2124,9 @@ void (*CFileLoader__LoadObjectTypes_orig)(const char* filename);
 void CFileLoader__LoadObjectTypes_hook(const char* filename) {
     g_inLoadObjectTypes = true;
     g_in4KingIde = (filename && (strstr(filename, "4king") != nullptr || strstr(filename, "4KING") != nullptr));
-    FLog("CFileLoader::LoadObjectTypes(%s)", filename ? filename : "null");
+    FLog("[TRACE] LoadObjectTypes start: %s", filename ? filename : "null");
     CFileLoader__LoadObjectTypes_orig(filename);
+    FLog("[TRACE] LoadObjectTypes end: %s", filename ? filename : "null");
     g_in4KingIde = false;
     g_inLoadObjectTypes = false;
 }
