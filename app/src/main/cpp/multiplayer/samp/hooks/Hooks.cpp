@@ -2209,6 +2209,13 @@ bool CGame__InitialiseRenderWare_hook() {
     InitGui();
     return true;
 }
+void (*TextureDatabaseRuntime__LoadFullTexture_orig)(TextureDatabaseRuntime* thiz, uint32_t idx);
+void TextureDatabaseRuntime__LoadFullTexture_hook(TextureDatabaseRuntime* thiz, uint32_t idx) {
+    if (!thiz) return;
+    FLog("[TRACE] LoadFullTexture(db=%s, fmt=%d, idx=%u)", thiz->name ? thiz->name : "null", (int)thiz->loadedFormat, idx);
+    TextureDatabaseRuntime__LoadFullTexture_orig(thiz, idx);
+}
+
 void InstallSpecialHooks()
 {
     InjectHooks();
@@ -2231,6 +2238,7 @@ void InstallSpecialHooks()
     CHook::InlineHook("_ZN15CAEStreamThread7ServiceEv", &CAEStreamThread__Service_hook, &CAEStreamThread__Service_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime8RegisterEPS_", &TextureDatabaseRuntime__Register_hook, &TextureDatabaseRuntime__Register_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime4LoadEPKcb21TextureDatabaseFormat", &TextureDatabaseRuntime__Load_hook, &TextureDatabaseRuntime__Load_orig);
+    CHook::InlineHook(g_libGTASA + 0x79590C, &TextureDatabaseRuntime__LoadFullTexture_hook, &TextureDatabaseRuntime__LoadFullTexture_orig);
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);
     CHook::InstallPLT(g_libGTASA + 0x83DE90, &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);
     CHook::InlineHook("_Z10NvUtilInitv", &NvUtilInit_hook, &NvUtilInit);
