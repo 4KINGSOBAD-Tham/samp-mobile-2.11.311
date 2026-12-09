@@ -31,7 +31,7 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 	if (!CModelInfo::GetModelInfo(iModel))
 	{
 		FLog("Error: Object model %d has null ModelInfo, fallback to 1337", iModel);
-		iModel = CModelInfo::GetModelInfo(18631) ? 18631 : 1337;
+		iModel = 1337;
 	}
 
 	m_AttachedVehicleID = INVALID_VEHICLE_ID;
@@ -71,9 +71,33 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 		if (!mi || !CStreaming::IsModelLoaded(iModel))
 		{
 			FLog("Error: Object model %d missing DFF, fallback to 1337", iModel);
-			iModel = CModelInfo::GetModelInfo(18631) ? 18631 : 1337;
+			iModel = 1337;
 			m_iModel = iModel;
-			if (!CModelInfo::GetModelInfo(iModel)) return;
+			if (!CStreaming::IsModelLoaded(iModel))
+			{
+				CStreaming::RequestModel(iModel, 0x2);
+				CStreaming::LoadAllRequestedModels(false);
+			}
+			mi = CModelInfo::GetModelInfo(iModel);
+		}
+		if (!mi || !CStreaming::IsModelLoaded(iModel)) return;
+		if (mi->GetColModel() == nullptr)
+		{
+			if (!CStreaming::IsModelLoaded(1337))
+			{
+				CStreaming::RequestModel(1337, 0x2);
+				CStreaming::LoadAllRequestedModels(false);
+			}
+			auto* fb = CModelInfo::GetModelInfo(1337);
+			if (fb && fb->GetColModel())
+			{
+				mi->m_pColModel = fb->GetColModel();
+				mi->bDoWeOwnTheColModel = 0;
+			}
+			else
+			{
+				return;
+			}
 		}
 	}
 
