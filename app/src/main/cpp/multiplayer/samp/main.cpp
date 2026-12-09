@@ -547,7 +547,13 @@ static bool ShouldWriteSampLog(const char* msg)
 			strstr(msg, "WARNING") != nullptr ||
 			strstr(msg, "abort") != nullptr ||
 			strstr(msg, "Blocked") != nullptr ||
-			strstr(msg, "CNetGame") != nullptr);
+			strstr(msg, "CNetGame") != nullptr ||
+			strstr(msg, "4king.ide") != nullptr ||
+			strstr(msg, "SetModelIndex") != nullptr ||
+			strstr(msg, "ScrSetPlayerSkin") != nullptr ||
+			strstr(msg, "ScrCreateObject") != nullptr ||
+			strstr(msg, "WorldPlayerAdd") != nullptr ||
+			strstr(msg, "[CUSTOM]") != nullptr);
 }
 
 void FLog(const char* fmt, ...)
