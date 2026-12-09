@@ -1802,6 +1802,11 @@ void RLEDecompress_hook(uint8_t* pDest, size_t uiDestSize, const uint8_t* pSrc, 
     }
 
     if (dwRLEDecompressSourceSize == 0) {
+        if (uiDestSize > 1048576) {
+            FLog("WARNING: RLEDecompress skipped unsafe >1MB texture (destSize=%zu) without source size", uiDestSize);
+            memset(pDest, 0, uiDestSize);
+            return;
+        }
         if (RLEDecompress) {
             RLEDecompress(pDest, uiDestSize, pSrc, uiSegSize, uiEscape);
         }
@@ -2261,6 +2266,8 @@ void InstallSpecialHooks()
     if (void* hGta = dlopen("libGTASA.so", RTLD_LAZY)) {
         if (void* sym = dlsym(hGta, "_Z13RLEDecompressPhjPKhjj")) {
             CHook::InlineHook(reinterpret_cast<uintptr_t>(sym), &RLEDecompress_hook, &RLEDecompress);
+        } else {
+            CHook::InstallPLT(g_libGTASA + 0x840708, &RLEDecompress_hook, &RLEDecompress);
         }
         const char* osReadSyms[] = { "_Z11OS_FileReadPvS_i", "_Z11OS_FileReadPvS_m", "_Z11OS_FileReadPvS_j" };
         for (const char* s : osReadSyms) {
