@@ -2203,10 +2203,7 @@ bool CGame__InitialiseRenderWare_hook() {
     CGame__InitialiseRenderWare();
 
     TextureDatabaseRuntime::Load("samp", false, TextureDatabaseFormat::DF_Default);
-    if (access(BuildStoragePath("texdb/4king/4king.txt").c_str(), F_OK) == 0) {
-        FLog("[TRACE] Loading 4king texture database..");
-        TextureDatabaseRuntime::Load("4king", false, TextureDatabaseFormat::DF_Default);
-    }
+
 
     InitGui();
     return true;
