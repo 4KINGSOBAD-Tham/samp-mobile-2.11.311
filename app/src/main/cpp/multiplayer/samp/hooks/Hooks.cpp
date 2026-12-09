@@ -1552,6 +1552,11 @@ stFile* NvFOpen(const char *r1)
     st->isFileExist = false;
 
     FILE *f  = fopen(path, "rb");
+    if (!f && strcasecmp(r1, "SAMP/samp.IDE") == 0)
+    {
+        sprintf(path, "%sSAMP/samp.ide", g_pszStorage);
+        f = fopen(path, "rb");
+    }
     if (!f && strstr(path, ".dxt.") != NULL)
     {
         const char* alts[] = { ".pvr.", ".etc.", ".unc." };

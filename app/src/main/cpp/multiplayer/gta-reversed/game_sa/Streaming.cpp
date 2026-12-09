@@ -254,8 +254,14 @@ void CStreaming::InitImageList() {
 #if VER_SAMP
     CStreaming::AddImageToList("TEXDB\\GTA3.IMG", true);
     CStreaming::AddImageToList("TEXDB\\GTA_INT.IMG", true);
-//    CStreaming::AddImageToList("TEXDB\\SAMP.IMG", true);
-//    CStreaming::AddImageToList("TEXDB\\SAMPCOL.IMG", true);
+    if (access(BuildStoragePath("texdb/samp.img").c_str(), F_OK) == 0) {
+        FLog("Loading TEXDB\\SAMP.IMG..");
+        CStreaming::AddImageToList("TEXDB\\SAMP.IMG", true);
+    }
+    if (access(BuildStoragePath("texdb/sampcol.img").c_str(), F_OK) == 0) {
+        FLog("Loading TEXDB\\SAMPCOL.IMG..");
+        CStreaming::AddImageToList("TEXDB\\SAMPCOL.IMG", true);
+    }
     if (access(BuildStoragePath("texdb/4king.img").c_str(), F_OK) == 0) {
         FLog("Loading TEXDB\\4KING.IMG..");
         CStreaming::AddImageToList("TEXDB\\4KING.IMG", true);
