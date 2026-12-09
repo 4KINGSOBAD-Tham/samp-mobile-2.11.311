@@ -2209,11 +2209,14 @@ bool CGame__InitialiseRenderWare_hook() {
     InitGui();
     return true;
 }
-void (*TextureDatabaseRuntime__LoadFullTexture_orig)(TextureDatabaseRuntime* thiz, uint32_t idx);
-void TextureDatabaseRuntime__LoadFullTexture_hook(TextureDatabaseRuntime* thiz, uint32_t idx) {
-    if (!thiz) return;
-    FLog("[TRACE] LoadFullTexture(db=%s, fmt=%d, idx=%u)", thiz->name ? thiz->name : "null", (int)thiz->loadedFormat, idx);
-    TextureDatabaseRuntime__LoadFullTexture_orig(thiz, idx);
+void (*TextureDatabaseRuntime__LoadFullTexture_orig)(uint32_t idx);
+void TextureDatabaseRuntime__LoadFullTexture_hook(uint32_t idx) {
+    static uint32_t s_count = 0;
+    s_count++;
+    if (s_count > 10) {
+        FLog("[TRACE] LoadFullTexture(idx=%u)", idx);
+    }
+    TextureDatabaseRuntime__LoadFullTexture_orig(idx);
 }
 
 void InstallSpecialHooks()
