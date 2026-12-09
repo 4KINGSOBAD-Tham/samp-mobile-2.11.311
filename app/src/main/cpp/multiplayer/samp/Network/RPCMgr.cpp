@@ -613,7 +613,11 @@ void WorldPlayerAdd(RPCParameters *rpcParams)
 		bsData.Read(iCustomSkin);
 		if (iCustomSkin != 0) iSkin = iCustomSkin;
 	}
+	int rawSkin = iSkin;
 	iSkin = TranslateCustomModelId(iSkin);
+	if (rawSkin < 0 || rawSkin >= 20000 || iSkin >= 312) {
+		FLog("WorldPlayerAdd: pid=%u raw=%d mapped=%d bits=%d", playerId, rawSkin, iSkin, iBitLength);
+	}
 	bsData.Read(vecPos.x);
 	bsData.Read(vecPos.y);
 	bsData.Read(vecPos.z);

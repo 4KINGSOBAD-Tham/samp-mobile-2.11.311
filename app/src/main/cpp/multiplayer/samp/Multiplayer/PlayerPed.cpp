@@ -524,7 +524,10 @@ void CPlayerPed::SetModelIndex(uint uiModel)
 {
     if(!GamePool_Ped_GetAt(m_dwGTAId)) return;
     if(!IsPedModel(uiModel))
+    {
+        FLog("SetModelIndex: !IsPedModel(%u) -> fallback 0", uiModel);
         uiModel = 0;
+    }
 
     if(m_pPed)
     {
@@ -532,6 +535,7 @@ void CPlayerPed::SetModelIndex(uint uiModel)
 
         if (!CStreaming::TryLoadModel(uiModel))
         {
+            FLog("SetModelIndex: !TryLoadModel(%u) -> fallback 0", uiModel);
             if (uiModel == 0 || !CStreaming::TryLoadModel(0))
                 return;
             uiModel = 0;
@@ -548,6 +552,11 @@ void CPlayerPed::SetModelIndex(uint uiModel)
             }
             if (!pModelInfo || !pModelInfo->m_pRwObject)
                 return;
+        }
+
+        if (uiModel >= 312)
+        {
+            FLog("SetModelIndex OK: custom ped=%u rwObj=%p", uiModel, pModelInfo->m_pRwObject);
         }
 
         // CEntity::DeleteRwObject();

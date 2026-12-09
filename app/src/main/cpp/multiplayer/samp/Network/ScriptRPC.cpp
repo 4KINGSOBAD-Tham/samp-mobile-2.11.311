@@ -176,7 +176,11 @@ void ScrCreateObject(RPCParameters* rpcParams)
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	bsData.Read(ObjectID);
 	bsData.Read(iModel);
+	int rawModel = iModel;
 	iModel = TranslateCustomModelId(iModel);
+	if (rawModel < 0 || rawModel >= 20000) {
+		FLog("ScrCreateObject: raw=%d mapped=%d", rawModel, iModel);
+	}
 	bsData.Read(vecPos.x);
 	bsData.Read(vecPos.y);
 	bsData.Read(vecPos.z);
@@ -436,9 +440,14 @@ void ScrSetPlayerSkin(RPCParameters* rpcParams)
 		bsData.Read(iPlayerID);
 		bsData.Read(iModel);
 	}
+	int rawSkin = iModel;
 	iModel = TranslateCustomModelId(iModel);
+	bool isValid = IsValidPedModel(iModel);
+	if (rawSkin < 0 || rawSkin >= 20000 || !isValid) {
+		FLog("ScrSetPlayerSkin: pid=%d raw=%d mapped=%d valid=%d bits=%d", iPlayerID, rawSkin, iModel, (int)isValid, iBitLength);
+	}
 
-	if (IsValidPedModel(iModel))
+	if (isValid)
 	{
 		if (pPlayerPool->GetLocalPlayerID() == iPlayerID)
 		{
