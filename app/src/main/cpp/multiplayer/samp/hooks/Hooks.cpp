@@ -2227,14 +2227,12 @@ void InstallSpecialHooks()
     InstallUrezHooks();
 
     CHook::InlineHook("_ZN11CFileLoader15LoadObjectTypesEPKc", &CFileLoader__LoadObjectTypes_hook, &CFileLoader__LoadObjectTypes_orig);
-    if (void* hGta = dlopen("libGTASA.so", RTLD_LAZY)) {
-        const char* loadLineSyms[] = { "_ZN11CFileLoader8LoadLineEj", "_ZN11CFileLoader8LoadLineEi", "_ZN11CFileLoader8LoadLineEy" };
-        for (const char* s : loadLineSyms) {
-            if (void* sym = dlsym(hGta, s)) {
-                FLog("[TRACE] Hooked LoadLine: %s", s);
-                CHook::InlineHook(sym, &CFileLoader__LoadLine_hook, &CFileLoader__LoadLine_orig);
-                break;
-            }
+    const char* loadLineSyms[] = { "_ZN11CFileLoader8LoadLineEj", "_ZN11CFileLoader8LoadLineEi", "_ZN11CFileLoader8LoadLineEy" };
+    for (const char* s : loadLineSyms) {
+        if (uintptr_t sym = GlossSymbolEx(g_libGTASA, s, nullptr)) {
+            FLog("[TRACE] Hooked LoadLine: %s", s);
+            CHook::InlineHook(sym, &CFileLoader__LoadLine_hook, &CFileLoader__LoadLine_orig);
+            break;
         }
     }
     CHook::InlineHook("_ZN11CFileLoader10LoadObjectEPKc", &CFileLoader__LoadObject_hook, &CFileLoader__LoadObject_orig);
@@ -2245,13 +2243,11 @@ void InstallSpecialHooks()
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);
     CHook::InstallPLT(g_libGTASA + 0x83DE90, &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);
     CHook::InlineHook("_Z10NvUtilInitv", &NvUtilInit_hook, &NvUtilInit);
-    if (void* hGta = dlopen("libGTASA.so", RTLD_LAZY)) {
-        if (void* sym = dlsym(hGta, "_ZN10CStreaming15LoadCdDirectoryEPKci")) {
-            CHook::InlineHook(sym, &CStreaming__LoadCdDirectory_archive_hook, &CStreaming__LoadCdDirectory_archive_orig);
-        }
-        if (void* sym = dlsym(hGta, "_ZN10CStreaming15LoadCdDirectoryEv")) {
-            CHook::InlineHook(sym, &CStreaming__LoadCdDirectory_all_hook, &CStreaming__LoadCdDirectory_all_orig);
-        }
+    if (uintptr_t sym = GlossSymbolEx(g_libGTASA, "_ZN10CStreaming15LoadCdDirectoryEPKci", nullptr)) {
+        CHook::InlineHook(sym, &CStreaming__LoadCdDirectory_archive_hook, &CStreaming__LoadCdDirectory_archive_orig);
+    }
+    if (uintptr_t sym = GlossSymbolEx(g_libGTASA, "_ZN10CStreaming15LoadCdDirectoryEv", nullptr)) {
+        CHook::InlineHook(sym, &CStreaming__LoadCdDirectory_all_hook, &CStreaming__LoadCdDirectory_all_orig);
     }
 
     CHook::RET("_ZN12CCutsceneMgr16LoadCutsceneDataEPKc"); // LoadCutsceneData
@@ -2263,18 +2259,19 @@ void InstallSpecialHooks()
 
     CHook::RET("_ZN4CPed31RemoveWeaponWhenEnteringVehicleEi"); // CPed::RemoveWeaponWhenEnteringVehicle
 
-    if (void* hGta = dlopen("libGTASA.so", RTLD_LAZY)) {
-        if (void* sym = dlsym(hGta, "_Z13RLEDecompressPhjPKhjj")) {
-            CHook::InlineHook(reinterpret_cast<uintptr_t>(sym), &RLEDecompress_hook, &RLEDecompress);
-        } else {
-            CHook::InstallPLT(g_libGTASA + 0x840708, &RLEDecompress_hook, &RLEDecompress);
-        }
-        const char* osReadSyms[] = { "_Z11OS_FileReadPvS_i", "_Z11OS_FileReadPvS_m", "_Z11OS_FileReadPvS_j" };
-        for (const char* s : osReadSyms) {
-            if (void* sym = dlsym(hGta, s)) {
-                CHook::InlineHook(reinterpret_cast<uintptr_t>(sym), &OS_FileRead_hook, &OS_FileRead);
-                break;
-            }
+    if (uintptr_t sym = GlossSymbolEx(g_libGTASA, "_Z13RLEDecompressPhjPKhjj", nullptr)) {
+        FLog("[TRACE] Hooked RLEDecompress via GlossSymbolEx");
+        CHook::InlineHook(sym, &RLEDecompress_hook, &RLEDecompress);
+    } else {
+        FLog("[TRACE] Hooked RLEDecompress via PLT 0x840708");
+        CHook::InstallPLT(g_libGTASA + 0x840708, &RLEDecompress_hook, &RLEDecompress);
+    }
+    const char* osReadSyms[] = { "_Z11OS_FileReadPvS_i", "_Z11OS_FileReadPvS_m", "_Z11OS_FileReadPvS_j" };
+    for (const char* s : osReadSyms) {
+        if (uintptr_t sym = GlossSymbolEx(g_libGTASA, s, nullptr)) {
+            FLog("[TRACE] Hooked OS_FileRead: %s", s);
+            CHook::InlineHook(sym, &OS_FileRead_hook, &OS_FileRead);
+            break;
         }
     }
 
