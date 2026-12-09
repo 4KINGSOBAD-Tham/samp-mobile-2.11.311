@@ -2026,6 +2026,15 @@ void InstallCrashFixHooks()
 
 }
 void InitGui();
+void (*TextureDatabaseRuntime__Register_orig)(TextureDatabaseRuntime* toRegister);
+void TextureDatabaseRuntime__Register_hook(TextureDatabaseRuntime* toRegister) {
+    if (!toRegister) {
+        FLog("Blocked TextureDatabaseRuntime::Register(nullptr)!");
+        return;
+    }
+    TextureDatabaseRuntime__Register_orig(toRegister);
+}
+
 TextureDatabaseRuntime* (*TextureDatabaseRuntime__Load_orig)(const char* withName, bool fullyLoad, TextureDatabaseFormat forcedFormat);
 TextureDatabaseRuntime* TextureDatabaseRuntime__Load_hook(const char* withName, bool fullyLoad, TextureDatabaseFormat forcedFormat) {
     if (withName && withName[0]) {
@@ -2157,6 +2166,7 @@ void InstallSpecialHooks()
     CHook::InlineHook("_ZN11CFileLoader10LoadObjectEPKc", &CFileLoader__LoadObject_hook, &CFileLoader__LoadObject_orig);
     CHook::InlineHook("_ZN11CFileLoader13LoadPedObjectEPKc", &CFileLoader__LoadPedObject_hook, &CFileLoader__LoadPedObject_orig);
     CHook::InlineHook("_ZN15CAEStreamThread7ServiceEv", &CAEStreamThread__Service_hook, &CAEStreamThread__Service_orig);
+    CHook::InlineHook("_ZN22TextureDatabaseRuntime8RegisterEPS_", &TextureDatabaseRuntime__Register_hook, &TextureDatabaseRuntime__Register_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime4LoadEPKcb21TextureDatabaseFormat", &TextureDatabaseRuntime__Load_hook, &TextureDatabaseRuntime__Load_orig);
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);
     CHook::InstallPLT(g_libGTASA + 0x83DE90, &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);
