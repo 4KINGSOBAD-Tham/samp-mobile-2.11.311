@@ -93,6 +93,9 @@ void CWidgetButton__Update_hook(CWidgetButton* thiz) {
 
             updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_RADAR], isInVehicle ? true : false);
             updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_SWAP_WEAPONS], false);
+            if (CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_SWAP_WEAPONS]) {
+                CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_SWAP_WEAPONS]->m_bEnabled = false;
+            }
             updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_BUTTON_SWIM], bSwimming);
             updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_BUTTON_DIVE], bSwimming);
             updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_SPRINT], (bSwimming || isInVehicle) ? false : true);

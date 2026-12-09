@@ -37,11 +37,14 @@ private:
         if (xMax <= xMin || yMax <= yMin) return;
         ImVec2 pMin(xMin, yMin);
         ImVec2 pMax(xMax, yMax);
-        renderer->drawRect(pMin, pMax, ImColor(12, 14, 18, 145), true, 6.0f, 0.0f);
-        renderer->drawRect(pMin, pMax, ImColor(245, 196, 81, 95), false, 6.0f, 1.0f);
+        float radius = (yMax - yMin) * 0.45f;
+        if (radius > 12.0f) radius = 12.0f;
+        if (radius < 8.0f) radius = 8.0f;
+        renderer->drawRect(pMin, pMax, ImColor(12, 14, 18, 150), true, radius, 0.0f);
+        renderer->drawRect(pMin, pMax, ImColor(245, 196, 81, 95), false, radius, 1.0f);
         renderer->drawRect(
-            ImVec2(pMin.x + 1.0f, pMin.y + 3.0f),
-            ImVec2(pMin.x + 3.5f, pMax.y - 3.0f),
+            ImVec2(pMin.x + 2.0f, pMin.y + 4.0f),
+            ImVec2(pMin.x + 4.5f, pMax.y - 4.0f),
             ImColor(245, 196, 81, 220),
             true,
             1.5f,
@@ -69,7 +72,7 @@ private:
             ImVec2 pos = m_text->absolutePosition();
             ImVec2 sz = m_text->size();
             if (sz.x > 1.0f) {
-                drawLinePill(renderer, pos.x - 6.0f, pos.y - 1.5f, pos.x + sz.x + 8.0f, pos.y + sz.y + 1.5f);
+                drawLinePill(renderer, pos.x - 8.0f, pos.y - 0.5f, pos.x + sz.x + 10.0f, pos.y + sz.y + 0.5f);
             }
             ListBoxItem::draw(renderer);
         }
@@ -105,7 +108,7 @@ private:
             ImVec2 tSz = m_text->size();
             float yMin = (nPos.y < tPos.y) ? nPos.y : tPos.y;
             float yMax = (nPos.y + m_nick->height() > tPos.y + tSz.y) ? (nPos.y + m_nick->height()) : (tPos.y + tSz.y);
-            drawLinePill(renderer, nPos.x - 6.0f, yMin - 1.5f, tPos.x + tSz.x + 8.0f, yMax + 1.5f);
+            drawLinePill(renderer, nPos.x - 8.0f, yMin - 0.5f, tPos.x + tSz.x + 10.0f, yMax + 0.5f);
             ListBoxItem::draw(renderer);
         }
 

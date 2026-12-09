@@ -159,26 +159,42 @@ void UI::drawList()
             WidgetIDs::WIDGET_HORN,
             WidgetIDs::WIDGET_CAM_TOGGLE,
             WidgetIDs::WIDGET_NITRO,
+            WidgetIDs::WIDGET_SPRINT,
             WidgetIDs::WIDGET_BUTTON_SPRINT,
             WidgetIDs::WIDGET_BUTTON_CROUCH,
             WidgetIDs::WIDGET_BUTTON_DIVE,
             WidgetIDs::WIDGET_BUTTON_SWIM
         };
         ImDrawList* dl = ImGui::GetBackgroundDrawList();
-        if (dl)
+        ImVec2 disp = ImGui::GetIO().DisplaySize;
+        if (dl && disp.x > 0.0f && disp.y > 0.0f)
         {
             for (int id : kBtnIds)
             {
                 CWidgetGta* w = CTouchInterface::m_pWidgets[id];
-                if (w && w->m_bEnabled && w->m_fOriginY >= 0.0f &&
-                    w->m_RectScreen.right > w->m_RectScreen.left &&
-                    w->m_RectScreen.bottom > w->m_RectScreen.top)
+                if (!w || !w->m_bEnabled || w->m_fOriginY < 0.0f || w->m_fOriginY > 5000.0f)
+                    continue;
+
+                const CRect* rect = &w->m_RectScreen;
+                float wPx = fabsf(rect->right - rect->left);
+                float hPx = fabsf(rect->bottom - rect->top);
+                if (wPx < 10.0f || hPx < 10.0f || wPx > 600.0f || hPx > 600.0f)
                 {
-                    float cx = (w->m_RectScreen.left + w->m_RectScreen.right) * 0.5f;
-                    float cy = (w->m_RectScreen.top + w->m_RectScreen.bottom) * 0.5f;
-                    float r = (w->m_RectScreen.right - w->m_RectScreen.left) * 0.5f;
-                    dl->AddCircleFilled(ImVec2(cx, cy), r, IM_COL32(15, 22, 35, 70), 32);
-                    dl->AddCircle(ImVec2(cx, cy), r, IM_COL32(255, 255, 255, 115), 32, 2.0f);
+                    rect = &w->m_RectPaddedScreen;
+                    wPx = fabsf(rect->right - rect->left);
+                    hPx = fabsf(rect->bottom - rect->top);
+                }
+
+                if (wPx >= 10.0f && hPx >= 10.0f && wPx <= 600.0f && hPx <= 600.0f)
+                {
+                    float cx = (rect->left + rect->right) * 0.5f;
+                    float cy = (rect->top + rect->bottom) * 0.5f;
+                    if (cx > 0.0f && cx < disp.x && cy > 0.0f && cy < disp.y)
+                    {
+                        float r = fminf(wPx, hPx) * 0.5f;
+                        dl->AddCircleFilled(ImVec2(cx, cy), r, IM_COL32(12, 15, 22, 95), 36);
+                        dl->AddCircle(ImVec2(cx, cy), r, IM_COL32(255, 255, 255, 110), 36, 1.8f);
+                    }
                 }
             }
         }
