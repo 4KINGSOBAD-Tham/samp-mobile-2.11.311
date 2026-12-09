@@ -67,6 +67,12 @@ public class CefOverlayManager {
                     handleOpen(rawMsg.substring(10));
                 } else if (rawMsg.startsWith("$cef:close ")) {
                     handleClose(rawMsg.substring(11));
+                } else if (rawMsg.startsWith("$cef:show ")) {
+                    handleShow(rawMsg.substring(10));
+                } else if (rawMsg.startsWith("$cef:hide ")) {
+                    handleHide(rawMsg.substring(10));
+                } else if (rawMsg.startsWith("$cef:focus ")) {
+                    handleFocus(rawMsg.substring(11));
                 } else if (rawMsg.startsWith("$cef:emit ")) {
                     handleEmit(rawMsg.substring(10));
                 }
@@ -118,6 +124,37 @@ public class CefOverlayManager {
             mContainer.removeView(entry.webView);
             entry.webView.destroy();
         }
+    }
+
+    private void handleShow(String payload) {
+        String[] parts = payload.split("\\|", -1);
+        int browserId = parseIntSafe(parts[0].trim(), -1);
+        BrowserEntry entry = mBrowsers.get(browserId);
+        if (entry == null) return;
+        entry.hidden = false;
+        if (parts.length >= 2) {
+            entry.focused = "1".equals(parts[1].trim());
+        }
+        applyBrowserState(entry);
+    }
+
+    private void handleHide(String payload) {
+        int browserId = parseIntSafe(payload.trim(), -1);
+        BrowserEntry entry = mBrowsers.get(browserId);
+        if (entry == null) return;
+        entry.hidden = true;
+        entry.focused = false;
+        applyBrowserState(entry);
+    }
+
+    private void handleFocus(String payload) {
+        String[] parts = payload.split("\\|", -1);
+        if (parts.length < 2) return;
+        int browserId = parseIntSafe(parts[0].trim(), -1);
+        BrowserEntry entry = mBrowsers.get(browserId);
+        if (entry == null) return;
+        entry.focused = "1".equals(parts[1].trim());
+        applyBrowserState(entry);
     }
 
     private void handleEmit(String payload) {
@@ -233,6 +270,7 @@ public class CefOverlayManager {
         if (entry == null || entry.webView == null) return;
         entry.webView.setVisibility(entry.hidden ? View.GONE : View.VISIBLE);
         if (entry.focused && !entry.hidden) {
+            entry.webView.bringToFront();
             entry.webView.setFocusable(true);
             entry.webView.setFocusableInTouchMode(true);
             entry.webView.setClickable(true);
@@ -302,3 +340,4 @@ public class CefOverlayManager {
         return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 }
+

@@ -594,6 +594,7 @@ static bool ShouldWriteSampLog(const char* msg)
 			strstr(msg, "ScrCreateObject") != nullptr ||
 			strstr(msg, "WorldPlayerAdd") != nullptr ||
 			strstr(msg, "ConvertBufferToObject") != nullptr ||
+			strstr(msg, "CEF") != nullptr ||
 			strstr(msg, "[CUSTOM]") != nullptr);
 }
 

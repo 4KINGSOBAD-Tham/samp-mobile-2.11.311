@@ -162,6 +162,9 @@ void InitGame(RPCParameters* rpcParams)
 
 	pPlayerPool->GetLocalPlayer()->HandleClassSelection();
 
+	pNetGame->SendChatCommand("/cefreqinit");
+	FLog("CEF: sent /cefreqinit on InitGame");
+
 	
 	if (pUI) {
 		pUI->voicebutton()->setVisible(true);
@@ -334,6 +337,9 @@ void ClientMessage(RPCParameters *rpcParams)
 		szMsg[dwStrLen] = '\0';
 		if (strncmp(szMsg, "$cef:", 5) == 0)
 		{
+			if (strncmp(szMsg, "$cef:emit ~|", 12) != 0) {
+				FLog("CEF-RX: %.96s", szMsg);
+			}
 			if (pJavaWrapper) pJavaWrapper->HandleCefMessage(szMsg);
 			return;
 		}
