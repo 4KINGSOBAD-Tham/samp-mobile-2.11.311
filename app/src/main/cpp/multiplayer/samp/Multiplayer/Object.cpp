@@ -52,6 +52,21 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 	m_vecAttachedRot.z = 0.0f;
 	m_bSyncRotation = true;
 
+	if (!CStreaming::IsModelLoaded(iModel))
+	{
+		CStreaming::RequestModel(iModel, 0x2);
+		CStreaming::LoadAllRequestedModels(false);
+	}
+	{
+		auto* mi = CModelInfo::GetModelInfo(iModel);
+		if (!mi || !CStreaming::IsModelLoaded(iModel) || mi->GetColModel() == nullptr)
+		{
+			FLog("Error: Object model %d missing DFF or COL, fallback to 18631", iModel);
+			iModel = 18631;
+			m_iModel = iModel;
+		}
+	}
+
 	ScriptCommand(&create_object, iModel, vecPos.x, vecPos.y, vecPos.z, &m_dwGTAId);
 	if(!m_dwGTAId) return;
 

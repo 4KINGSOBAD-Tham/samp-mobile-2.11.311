@@ -524,20 +524,35 @@ uint32_t GetTickCount()
     return CTimer::m_snTimeInMillisecondsNonClipped;
 }	
 
+static FILE* GetFilteredSampLogFile()
+{
+	static FILE* s_flLog = nullptr;
+	if (s_flLog == nullptr && g_pszStorage != nullptr)
+	{
+		std::string logPath = BuildStoragePath("samp_log.txt");
+		s_flLog = fopen(logPath.c_str(), "w");
+	}
+	return s_flLog;
+}
+
+static bool ShouldWriteSampLog(const char* msg)
+{
+	if (!msg || !msg[0]) return false;
+	return (strstr(msg, "SIG") != nullptr ||
+			strstr(msg, "Fault") != nullptr ||
+			strstr(msg, "BACKTRACE") != nullptr ||
+			strstr(msg, "[adr:") != nullptr ||
+			strstr(msg, "Last rendered") != nullptr ||
+			strstr(msg, "Error") != nullptr ||
+			strstr(msg, "WARNING") != nullptr ||
+			strstr(msg, "abort") != nullptr ||
+			strstr(msg, "Blocked") != nullptr ||
+			strstr(msg, "CNetGame") != nullptr);
+}
+
 void FLog(const char* fmt, ...)
 {
 	char buffer[0xFF];
-	static FILE* flLog = nullptr;
-	const char* pszStorage = g_pszStorage;
-
-
-	if (flLog == nullptr && pszStorage != nullptr)
-	{
-		snprintf(buffer, sizeof(buffer), "%s", BuildStoragePath("samp_log.txt").c_str());
-		//LOGI("buffer: %s", buffer);
-		flLog = fopen(buffer, "a");
-	}
-
 	memset(buffer, 0, sizeof(buffer));
 
 	va_list arg;
@@ -546,13 +561,12 @@ void FLog(const char* fmt, ...)
 	va_end(arg);
 
 	LOGI("%s", buffer);
-	//firebase::crashlytics::Log(buffer);
+	if (!ShouldWriteSampLog(buffer)) return;
 
+	FILE* flLog = GetFilteredSampLogFile();
 	if (flLog == nullptr) return;
 	fprintf(flLog, "%s\n", buffer);
 	fflush(flLog);
-
-	return;
 }
 
 void ChatLog(const char* fmt, ...)
@@ -585,17 +599,6 @@ void ChatLog(const char* fmt, ...)
 void MyLog(const char* fmt, ...)
 {
 	char buffer[0xFF];
-	static FILE* flLog = nullptr;
-	const char* pszStorage = g_pszStorage;
-
-
-	if (flLog == nullptr && pszStorage != nullptr)
-	{
-		snprintf(buffer, sizeof(buffer), "%s", BuildStoragePath("samp_log.txt").c_str());
-		//LOGI("buffer: %s", buffer);
-		flLog = fopen(buffer, "a");
-	}
-
 	memset(buffer, 0, sizeof(buffer));
 
 	va_list arg;
@@ -603,27 +606,17 @@ void MyLog(const char* fmt, ...)
 	vsnprintf(buffer, sizeof(buffer), fmt, arg);
 	va_end(arg);
 
+	if (!ShouldWriteSampLog(buffer)) return;
+
+	FILE* flLog = GetFilteredSampLogFile();
 	if (flLog == nullptr) return;
 	fprintf(flLog, "%s\n", buffer);
 	fflush(flLog);
-
-	return;
 }
 
 void MyLog2(const char* fmt, ...)
 {
 	char buffer[0xFF];
-	static FILE* flLog = nullptr;
-	const char* pszStorage = g_pszStorage;
-
-
-	if (flLog == nullptr && pszStorage != nullptr)
-	{
-		snprintf(buffer, sizeof(buffer), "%s", BuildStoragePath("samp_log.txt").c_str());
-		//LOGI("buffer: %s", buffer);
-		flLog = fopen(buffer, "a");
-	}
-
 	memset(buffer, 0, sizeof(buffer));
 
 	va_list arg;
@@ -632,11 +625,12 @@ void MyLog2(const char* fmt, ...)
 	va_end(arg);
 
 	if (pUI) pUI->chat()->addDebugMessage(buffer);
+	if (!ShouldWriteSampLog(buffer)) return;
 
+	FILE* flLog = GetFilteredSampLogFile();
 	if (flLog == nullptr) return;
 	fprintf(flLog, "%s\n", buffer);
 	fflush(flLog);
-	return;
 }
 
 void LogVoice(const char* fmt, ...)
