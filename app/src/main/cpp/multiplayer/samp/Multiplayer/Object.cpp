@@ -63,8 +63,18 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 
 	if (!CStreaming::IsModelLoaded(iModel))
 	{
-		CStreaming::RequestModel(iModel, 0x2);
-		CStreaming::LoadAllRequestedModels(false);
+		const auto& sinfo = CStreaming::ms_aInfoForModel[iModel];
+		if (sinfo.m_nCdSize == 0 || sinfo.m_nImgId >= TOTAL_IMG_ARCHIVES)
+		{
+			FLog("Error: Object model %d not in any IMG (size=%u img=%u), fallback to 1337", iModel, sinfo.m_nCdSize, (unsigned)sinfo.m_nImgId);
+			iModel = 1337;
+			m_iModel = iModel;
+		}
+		if (!CStreaming::IsModelLoaded(iModel))
+		{
+			CStreaming::RequestModel(iModel, 0x2);
+			CStreaming::LoadAllRequestedModels(false);
+		}
 	}
 	{
 		auto* mi = CModelInfo::GetModelInfo(iModel);
