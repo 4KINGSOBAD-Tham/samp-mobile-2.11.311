@@ -170,6 +170,9 @@ void UI::drawList()
         if (dl && disp.x > 0.0f && disp.y > 0.0f)
         {
             static bool s_loggedWidgetDebug = false;
+            ImVec2 drawnCenters[16];
+            int drawnCount = 0;
+
             for (int id : kBtnIds)
             {
                 CWidgetGta* w = CTouchInterface::m_pWidgets[id];
@@ -227,7 +230,19 @@ void UI::drawList()
 
                 if (r >= 8.0f && r <= 250.0f && cx > 0.0f && cx < disp.x && cy > 0.0f && cy < disp.y)
                 {
-                    dl->AddCircleFilled(ImVec2(cx, cy), r, IM_COL32(12, 15, 22, 105), 36);
+                    bool alreadyDrawn = false;
+                    for (int di = 0; di < drawnCount; ++di)
+                    {
+                        if (fabsf(drawnCenters[di].x - cx) < 15.0f && fabsf(drawnCenters[di].y - cy) < 15.0f)
+                        {
+                            alreadyDrawn = true;
+                            break;
+                        }
+                    }
+                    if (alreadyDrawn) continue;
+                    if (drawnCount < 16) drawnCenters[drawnCount++] = ImVec2(cx, cy);
+
+                    dl->AddCircleFilled(ImVec2(cx, cy), r, IM_COL32(12, 15, 22, 45), 36);
                     dl->AddCircle(ImVec2(cx, cy), r, IM_COL32(255, 255, 255, 130), 36, 2.0f);
                 }
             }

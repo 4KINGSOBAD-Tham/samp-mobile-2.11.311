@@ -163,13 +163,17 @@ void Chat::keyboardEvent(const std::string& input)
 {
     if (input.empty() || !pNetGame) return;
 
-    if (input[0] == '/')
+    size_t first = input.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos) return;
+    std::string trimmed = input.substr(first);
+
+    if (trimmed[0] == '/')
     {
-        if (!commandClient(input))
-            pNetGame->SendChatCommand(input.c_str());
+        if (!commandClient(trimmed))
+            pNetGame->SendChatCommand(trimmed.c_str());
     }
     else
-        pNetGame->SendChatMessage(input.c_str());
+        pNetGame->SendChatMessage(trimmed.c_str());
 }
 
 bool Chat::commandClient(const std::string& command)

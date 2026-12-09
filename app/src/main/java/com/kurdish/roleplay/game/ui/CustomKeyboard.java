@@ -70,7 +70,15 @@ public class CustomKeyboard {
         mButtonSlash.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                mInputEt.getText().insert(mInputEt.getSelectionStart(), "/");
+                Editable text = mInputEt.getText();
+                if (text != null) {
+                    int sel = mInputEt.getSelectionStart();
+                    if (sel < 0 || sel > text.length()) {
+                        mInputEt.requestFocus();
+                        sel = text.length();
+                    }
+                    text.insert(sel, "/");
+                }
             }
         });
 
@@ -115,8 +123,21 @@ public class CustomKeyboard {
             @Override
             public boolean onEditorAction(TextView textView, int i, KeyEvent keyEvent)
             {
-                if(i== EditorInfo.IME_ACTION_DONE || i == EditorInfo.IME_ACTION_NEXT)
+                boolean isAction = (i == EditorInfo.IME_ACTION_DONE
+                        || i == EditorInfo.IME_ACTION_NEXT
+                        || i == EditorInfo.IME_ACTION_SEND
+                        || i == EditorInfo.IME_ACTION_GO
+                        || i == EditorInfo.IME_ACTION_SEARCH
+                        || i == EditorInfo.IME_ACTION_UNSPECIFIED);
+                boolean isEnterKey = (keyEvent != null
+                        && keyEvent.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                        && keyEvent.getAction() == KeyEvent.ACTION_DOWN);
+
+                if (isAction || isEnterKey)
                 {
+                    if (keyEvent != null && keyEvent.getAction() != KeyEvent.ACTION_DOWN) {
+                        return true;
+                    }
                     Editable editableText = mInputEt.getText();
                     if(editableText != null)
                     {
@@ -126,7 +147,7 @@ public class CustomKeyboard {
 
                         OnInputEnd(str);
                     }
-
+                    return true;
                 }
                 return false;
             }

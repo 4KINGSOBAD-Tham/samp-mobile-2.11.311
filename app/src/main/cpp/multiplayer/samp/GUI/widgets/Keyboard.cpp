@@ -144,16 +144,31 @@ void Keyboard::send()
 
 void Keyboard::sendForGB(JNIEnv *pEnv, jobject thiz, jbyteArray str)
 {
-    std::string::size_type v8; // r0
-    v8 = pEnv->functions->GetArrayLength(pEnv, (jarray)str);
-    char* buffer = (char*)malloc(v8 + 1);
+    if (!str) {
+        hide();
+        return;
+    }
+    jsize v8 = pEnv->GetArrayLength(str);
+    char* buffer = (char*)malloc((size_t)v8 + 1);
+    if (!buffer) {
+        hide();
+        return;
+    }
     jbyte* elements = pEnv->GetByteArrayElements(str, NULL);
-    memcpy(buffer, elements, v8);
+    if (elements && v8 > 0) {
+        memcpy(buffer, elements, (size_t)v8);
+    }
     buffer[v8] = 0;
     std::string input = std::string(buffer);
-    if (m_caller) m_caller->keyboardEvent(input);
-    hide();
+    free(buffer);
     pEnv->ReleaseByteArrayElements(str, elements, JNI_ABORT);
+
+    Widget* target = m_caller;
+    if (!target && pUI && pUI->chat() && (!pUI->dialog() || !pUI->dialog()->visible())) {
+        target = pUI->chat();
+    }
+    if (target) target->keyboardEvent(input);
+    hide();
 }
 
 void Keyboard::activateEvent(bool active)
