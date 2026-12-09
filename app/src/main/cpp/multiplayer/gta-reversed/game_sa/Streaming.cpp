@@ -18,6 +18,7 @@
 #include <functional>
 #include <vector>
 #include <iostream>
+#include <unistd.h>
 
 extern UI *pUI;
 extern CGame* pGame;
@@ -255,11 +256,19 @@ void CStreaming::InitImageList() {
     CStreaming::AddImageToList("TEXDB\\GTA_INT.IMG", true);
 //    CStreaming::AddImageToList("TEXDB\\SAMP.IMG", true);
 //    CStreaming::AddImageToList("TEXDB\\SAMPCOL.IMG", true);
+    if (access(BuildStoragePath("texdb/4king.img").c_str(), F_OK) == 0) {
+        FLog("Loading TEXDB\\4KING.IMG..");
+        CStreaming::AddImageToList("TEXDB\\4KING.IMG", true);
+    }
 #else
     CStreaming::AddImageToList("TEXDB\\GTA3.IMG", true);
     CStreaming::AddImageToList("TEXDB\\GTA_INT.IMG", true);
     CStreaming::AddImageToList("TEXDB\\SAMP.IMG", true);
     CStreaming::AddImageToList("TEXDB\\SAMPCOL.IMG", true);
+    if (access(BuildStoragePath("texdb/4king.img").c_str(), F_OK) == 0) {
+        FLog("Loading TEXDB\\4KING.IMG..");
+        CStreaming::AddImageToList("TEXDB\\4KING.IMG", true);
+    }
 #endif
 }
 

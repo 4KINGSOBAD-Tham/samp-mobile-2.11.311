@@ -2072,6 +2072,16 @@ bool CGame__InitialiseRenderWare_hook() {
 
     TextureDatabaseRuntime::Load("samp", false, TextureDatabaseFormat::DF_Default);
 
+    // Load 4king custom texture database if present
+    if (access(BuildStoragePath("texdb/4king/4king.dxt.tmb").c_str(), F_OK) == 0 ||
+        access(BuildStoragePath("texdb/4king/4king.etc.tmb").c_str(), F_OK) == 0 ||
+        access(BuildStoragePath("texdb/4king/4king.pvr.tmb").c_str(), F_OK) == 0 ||
+        access(BuildStoragePath("texdb/4king/4king.unc.tmb").c_str(), F_OK) == 0)
+    {
+        FLog("Loading 4king texture database..");
+        TextureDatabaseRuntime::Load("4king", false, TextureDatabaseFormat::DF_Default);
+    }
+
     InitGui();
     return true;
 }
