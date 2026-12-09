@@ -167,6 +167,7 @@ void Keyboard::sendForGB(JNIEnv *pEnv, jobject thiz, jbyteArray str)
     if (!target && pUI && pUI->chat() && (!pUI->dialog() || !pUI->dialog()->visible())) {
         target = pUI->chat();
     }
+    FLog("sendForGB: len=%d caller=%p target=%p", (int)input.size(), m_caller, target);
     if (target) target->keyboardEvent(input);
     hide();
 }

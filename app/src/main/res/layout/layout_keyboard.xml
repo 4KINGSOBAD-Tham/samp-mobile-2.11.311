@@ -26,7 +26,7 @@
             android:layout_marginRight="@dimen/_15sdp"
             android:layout_weight="0.7"
             android:ems="10"
-            android:imeOptions="actionUnspecified|actionGo|actionSend|actionDone|flagNoFullscreen|flagNoExtractUi"
+            android:imeOptions="actionSend|flagNoFullscreen|flagNoExtractUi"
             android:inputType="text"
             android:singleLine="true"
             android:textColor="#000000"

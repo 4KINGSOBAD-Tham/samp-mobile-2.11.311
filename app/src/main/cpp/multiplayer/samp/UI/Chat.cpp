@@ -166,6 +166,7 @@ void Chat::keyboardEvent(const std::string& input)
     size_t first = input.find_first_not_of(" \t\r\n");
     if (first == std::string::npos) return;
     std::string trimmed = input.substr(first);
+    FLog("Chat::keyboardEvent: len=%d first=0x%02x state=%d", (int)trimmed.size(), (unsigned char)trimmed[0], pNetGame->GetGameState());
 
     if (trimmed[0] == '/')
     {

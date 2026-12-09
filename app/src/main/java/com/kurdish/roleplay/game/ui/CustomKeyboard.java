@@ -123,30 +123,26 @@ public class CustomKeyboard {
             @Override
             public boolean onEditorAction(TextView textView, int i, KeyEvent keyEvent)
             {
-                boolean isAction = (i == EditorInfo.IME_ACTION_DONE
-                        || i == EditorInfo.IME_ACTION_NEXT
-                        || i == EditorInfo.IME_ACTION_SEND
-                        || i == EditorInfo.IME_ACTION_GO
-                        || i == EditorInfo.IME_ACTION_SEARCH
-                        || i == EditorInfo.IME_ACTION_UNSPECIFIED);
                 boolean isEnterKey = (keyEvent != null
-                        && keyEvent.getKeyCode() == KeyEvent.KEYCODE_ENTER
-                        && keyEvent.getAction() == KeyEvent.ACTION_DOWN);
-
-                if (isAction || isEnterKey)
+                        && (keyEvent.getKeyCode() == KeyEvent.KEYCODE_ENTER || keyEvent.getKeyCode() == KeyEvent.KEYCODE_NUMPAD_ENTER));
+                if (isEnterKey && keyEvent.getAction() != KeyEvent.ACTION_DOWN) {
+                    return true;
+                }
+                if (i != EditorInfo.IME_ACTION_NONE || isEnterKey || keyEvent == null)
                 {
-                    if (keyEvent != null && keyEvent.getAction() != KeyEvent.ACTION_DOWN) {
-                        return true;
-                    }
-                    Editable editableText = mInputEt.getText();
-                    if(editableText != null)
-                    {
-                        String str = editableText.toString();
+                    submitCurrentInput();
+                    return true;
+                }
+                return false;
+            }
+        });
 
-                        mInputEt.setText("");
-
-                        OnInputEnd(str);
-                    }
+        mInputEt.setOnKeyListener(new View.OnKeyListener() {
+            @Override
+            public boolean onKey(View v, int keyCode, KeyEvent event) {
+                if ((keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)
+                        && event != null && event.getAction() == KeyEvent.ACTION_DOWN) {
+                    submitCurrentInput();
                     return true;
                 }
                 return false;
@@ -154,6 +150,15 @@ public class CustomKeyboard {
         });
 
         HideInputLayout();
+    }
+
+    private void submitCurrentInput()
+    {
+        Editable editableText = mInputEt.getText();
+        String str = (editableText != null) ? editableText.toString() : "";
+        mInputEt.setText("");
+        mSavedInput = "";
+        OnInputEnd(str);
     }
 
     public void onHeightChanged(int height)
