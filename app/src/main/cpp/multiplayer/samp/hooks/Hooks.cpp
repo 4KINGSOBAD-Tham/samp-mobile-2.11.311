@@ -2208,26 +2208,6 @@ bool CGame__InitialiseRenderWare_hook() {
     InitGui();
     return true;
 }
-bool (*CStreaming__ConvertBufferToObject_orig)(char* pFileBuffer, int32_t modelId, int32_t a3);
-bool CStreaming__ConvertBufferToObject_hook(char* pFileBuffer, int32_t modelId, int32_t a3) {
-    if (pFileBuffer && modelId >= 0 && modelId < RESOURCE_ID_TOTAL) {
-        uint32_t byteSize = (uint32_t)CStreaming::ms_aInfoForModel[modelId].m_nCdSize * 2048u;
-        if (byteSize > 32 && byteSize <= 16 * 1024 * 1024) {
-            for (uint32_t i = 0; i + 16 < byteSize; i++) {
-                if ((uint8_t)pFileBuffer[i] == 0xFE && (uint8_t)pFileBuffer[i + 1] == 0xF2 &&
-                    (uint8_t)pFileBuffer[i + 2] == 0x53 && (uint8_t)pFileBuffer[i + 3] == 0x02) {
-                    uint32_t sz = 0;
-                    memcpy(&sz, pFileBuffer + i + 4, 4);
-                    if (sz > 15 && sz < 128 && i + 12 + sz <= byteSize) {
-                        pFileBuffer[i + 12 + 15] = '\0';
-                    }
-                }
-            }
-        }
-    }
-    return CStreaming__ConvertBufferToObject_orig(pFileBuffer, modelId, a3);
-}
-
 void InstallSpecialHooks()
 {
     InjectHooks();
@@ -2247,11 +2227,6 @@ void InstallSpecialHooks()
     }
     CHook::InlineHook("_ZN11CFileLoader10LoadObjectEPKc", &CFileLoader__LoadObject_hook, &CFileLoader__LoadObject_orig);
     CHook::InlineHook("_ZN11CFileLoader13LoadPedObjectEPKc", &CFileLoader__LoadPedObject_hook, &CFileLoader__LoadPedObject_orig);
-    if (void* hGta = dlopen("libGTASA.so", RTLD_LAZY)) {
-        if (void* sym = dlsym(hGta, "_ZN10CStreaming21ConvertBufferToObjectEPcii")) {
-            CHook::InlineHook(sym, &CStreaming__ConvertBufferToObject_hook, &CStreaming__ConvertBufferToObject_orig);
-        }
-    }
     CHook::InlineHook("_ZN15CAEStreamThread7ServiceEv", &CAEStreamThread__Service_hook, &CAEStreamThread__Service_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime8RegisterEPS_", &TextureDatabaseRuntime__Register_hook, &TextureDatabaseRuntime__Register_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime4LoadEPKcb21TextureDatabaseFormat", &TextureDatabaseRuntime__Load_hook, &TextureDatabaseRuntime__Load_orig);

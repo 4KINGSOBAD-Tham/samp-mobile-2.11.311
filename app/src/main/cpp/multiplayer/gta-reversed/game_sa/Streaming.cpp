@@ -925,6 +925,22 @@ bool CStreaming::ProcessLoadingChannel(int32 chIdx) {
 }
 
 bool CStreaming::ConvertBufferToObject(uint8* fileBuffer, int32 modelId) {
+    if (fileBuffer && modelId >= 0 && modelId < RESOURCE_ID_TOTAL) {
+        uint32_t byteSize = (uint32_t)ms_aInfoForModel[modelId].m_nCdSize * 2048u;
+        if (byteSize > 32 && byteSize <= 16 * 1024 * 1024) {
+            for (uint32_t i = 0; i + 16 < byteSize; i++) {
+                if (fileBuffer[i] == 0xFE && fileBuffer[i + 1] == 0xF2 &&
+                    fileBuffer[i + 2] == 0x53 && fileBuffer[i + 3] == 0x02) {
+                    uint32_t sz = 0;
+                    memcpy(&sz, fileBuffer + i + 4, 4);
+                    if (sz > 15 && sz < 128 && i + 12 + sz <= byteSize) {
+                        fileBuffer[i + 12 + 15] = '\0';
+                        FLog("[TRACE] Truncated NodeName for model %d (len=%u)", modelId, sz);
+                    }
+                }
+            }
+        }
+    }
     return CHook::CallFunction<bool>(g_libGTASA + 0x3B14EC, fileBuffer, modelId);
 }
 
