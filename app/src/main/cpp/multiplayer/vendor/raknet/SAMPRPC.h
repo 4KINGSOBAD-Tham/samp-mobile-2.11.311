@@ -155,3 +155,6 @@ extern int RPC_EditObject;
 extern int RPC_EditAttachedObject;
 extern int RPC_EnterEditObject;
 extern int RPC_SetPlayerVirtualWorld;
+extern int RPC_ModelData;
+extern int RPC_FinishedDownloading;
+extern int RPC_SrcFinishedDownloading;

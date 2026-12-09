@@ -1520,6 +1520,37 @@ void EditObject(RPCParameters *rpcParams) {
 
 }
 
+static bool s_sentDlFinish = false;
+static uint32_t s_dlModelsSeen = 0;
+
+void ModelData(RPCParameters *rpcParams)
+{
+	if (!pNetGame || !pNetGame->m_pRakClient) return;
+	RakNet::BitStream bsData(rpcParams->input, (rpcParams->numberOfBitsOfData / 8) + 1, false);
+	uint32_t index = 0;
+	uint32_t count = 0;
+	bsData.Read(index);
+	bsData.Read(count);
+	if (index == 0) {
+		s_sentDlFinish = false;
+		s_dlModelsSeen = 0;
+	}
+	s_dlModelsSeen++;
+	if (!s_sentDlFinish && (count == 0 || index + 1 >= count || s_dlModelsSeen >= count)) {
+		s_sentDlFinish = true;
+		RakNet::BitStream bsFinish;
+		uint8_t unused = 128;
+		bsFinish.Write(unused);
+		pNetGame->m_pRakClient->RPC(&RPC_FinishedDownloading, &bsFinish, HIGH_PRIORITY, RELIABLE, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
+		FLog("[TRACE] ModelData(%u/%u) -> sent RPC_FinishedDownloading(184)", index, count);
+	}
+}
+
+void SrcFinishedDownloading(RPCParameters *rpcParams)
+{
+	FLog("[TRACE] SrcFinishedDownloading(185) received");
+}
+
 void RegisterRPCs(RakClientInterface *pRakClient)
 {
 	Log::traceLastFunc("Registering RPC's..");
@@ -1575,6 +1606,8 @@ void RegisterRPCs(RakClientInterface *pRakClient)
 	pRakClient->RegisterAsRemoteProcedureCall(&RPC_ShowActor, ShowActor);							// DONE
 	pRakClient->RegisterAsRemoteProcedureCall(&RPC_HideActor, HideActor);							// DONE
 	pRakClient->RegisterAsRemoteProcedureCall(&RPC_ChatBubble, ChatBubble);
+	pRakClient->RegisterAsRemoteProcedureCall(&RPC_ModelData, ModelData);
+	pRakClient->RegisterAsRemoteProcedureCall(&RPC_SrcFinishedDownloading, SrcFinishedDownloading);
 }
 
 void UnregisterRPCs(RakClientInterface *pRakClient)
@@ -1593,6 +1626,8 @@ void UnregisterRPCs(RakClientInterface *pRakClient)
 	// RPC_SvrStats - useless
 	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_GameModeRestart);
 	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ConnectionRejected);
+	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ModelData);
+	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_SrcFinishedDownloading);
 	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ClientMessage);
 	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_WorldTime);
 	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_Pickup);

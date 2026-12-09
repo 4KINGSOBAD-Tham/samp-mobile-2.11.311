@@ -151,3 +151,6 @@ int RPC_ScrPlayAudioStream = 41;
 int RPC_ScrStopAudioStream = 42;
 int RPC_ScrAttachCameraToObject = 81;
 int RPC_SetPlayerSkillLevel = 34;
+int RPC_ModelData = 179;
+int RPC_FinishedDownloading = 184;
+int RPC_SrcFinishedDownloading = 185;
