@@ -2069,7 +2069,8 @@ TextureDatabaseRuntime* TextureDatabaseRuntime__Load_hook(const char* withName, 
     if (withName && withName[0]) {
         FLog("TextureDatabaseRuntime::Load(%s, fullyLoad=%d, fmt=%d)", withName, (int)fullyLoad, (int)forcedFormat);
         std::string dxtPath = BuildStoragePath(string_format("texdb/%s/%s.dxt.tmb", withName, withName).c_str());
-        if (access(dxtPath.c_str(), F_OK) != 0) {
+        std::string dxtDatPath = BuildStoragePath(string_format("texdb/%s/%s.dxt.dat", withName, withName).c_str());
+        if (access(dxtPath.c_str(), F_OK) != 0 || access(dxtDatPath.c_str(), F_OK) != 0) {
             std::string pvrPath = BuildStoragePath(string_format("texdb/%s/%s.pvr.tmb", withName, withName).c_str());
             std::string etcPath = BuildStoragePath(string_format("texdb/%s/%s.etc.tmb", withName, withName).c_str());
             std::string uncPath = BuildStoragePath(string_format("texdb/%s/%s.unc.tmb", withName, withName).c_str());

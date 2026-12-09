@@ -933,8 +933,8 @@ bool CStreaming::ConvertBufferToObject(uint8* fileBuffer, int32 modelId) {
                     fileBuffer[i + 2] == 0x53 && fileBuffer[i + 3] == 0x02) {
                     uint32_t sz = 0;
                     memcpy(&sz, fileBuffer + i + 4, 4);
-                    if (sz > 15 && sz < 128 && i + 12 + sz <= byteSize) {
-                        fileBuffer[i + 12 + 15] = '\0';
+                    if (sz > 19 && sz < 128 && i + 12 + sz <= byteSize) {
+                        fileBuffer[i + 12 + 19] = '\0';
                         FLog("[TRACE] Truncated NodeName for model %d (len=%u)", modelId, sz);
                     }
                 }
