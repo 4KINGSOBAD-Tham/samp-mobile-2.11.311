@@ -7,6 +7,7 @@
     <color name="common_signin_btn_light_text_default">#ff737373</color>
     <color name="common_signin_btn_light_text_pressed">@android:color/white</color>
     <color name="ic_launcher_background">#ff000000</color>
+    <color name="ic_launcher_bg_dark">#FF10131C</color>
     <color name="common_signin_btn_light_text_disabled">#ffaaaaaa</color>
     <color name="common_signin_btn_light_text_focused">#ff737373</color>
     <color name="common_signin_btn_default_background">#ffdd4b39</color>

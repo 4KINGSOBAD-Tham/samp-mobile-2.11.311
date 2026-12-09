@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Kurdish RolePlay</string>
+    <string name="app_name">4 KING OF LEGEND</string>
     <string name="action_settings">Settings</string>
     <!-- Strings used for fragments for navigation -->
     <string name="first_fragment_label">First Fragment</string>
@@ -10,16 +10,16 @@
     <string name="hello_first_fragment">Hello first fragment</string>
     <string name="hello_second_fragment">Hello second fragment. Arg: %1$s</string>
 
-    <string name="basic_settings">ڕێکخستنە سەرەکییەکان</string>
-    <string name="nickname">ناوی بەکارهێنەر</string>
-    <string name="features">تایبەتمەندییەکان</string>
-    <string name="android_keyboard">کلیلەپانی ئەندرۆید</string>
-    <string name="auto_aim">ئامانجگرتنی خۆکار</string>
-    <string name="fps_display">پیشاندانی FPS</string>
-    <string name="monet_loader">مۆنێت لۆدەر</string>
-    <string name="performance">کارایی</string>
-    <string name="fps_limit">سنووری FPS</string>
-    <string name="message_count">ژمارەی نامەکان</string>
+    <string name="basic_settings">ตั้งค่าทั่วไป</string>
+    <string name="nickname">ชื่อในเกม (Nickname)</string>
+    <string name="features">ฟีเจอร์และระบบเสริม</string>
+    <string name="android_keyboard">คีย์บอร์ด Android</string>
+    <string name="auto_aim">ช่วยเล็งอัตโนมัติ (Auto Aim)</string>
+    <string name="fps_display">แสดงตัวนับ FPS</string>
+    <string name="monet_loader">MonetLoader</string>
+    <string name="performance">ประสิทธิภาพการแสดงผล</string>
+    <string name="fps_limit">จำกัดเฟรมเรต (FPS Limit)</string>
+    <string name="message_count">จำนวนบรรทัดแชท</string>
 
     <string name="downloaderAssetsHeader">Preparing assets:</string>
     <string name="downloaderError">Error</string>

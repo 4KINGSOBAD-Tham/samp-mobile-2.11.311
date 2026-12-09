@@ -3,8 +3,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_gradient_modern"
+    android:background="#07090F"
     android:keepScreenOn="true">
+
+    <!-- Background Artwork -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_4king_launcher" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_4king_scrim" />
 
     <!-- Content -->
     <FrameLayout
@@ -13,38 +25,34 @@
         android:layout_height="match_parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Bottom bar container -->
+    <!-- Bottom Navigation Bar -->
     <FrameLayout
         android:id="@+id/navContainer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- 🔵 Indicator Circle -->
         <View
             android:id="@+id/activeCircle"
-            android:layout_width="60dp"
-            android:layout_height="60dp"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
             android:layout_gravity="center_vertical"
-            android:layout_marginBottom="0dp"
             android:background="@drawable/indicator_circle"
+            android:elevation="3dp" />
 
-            android:elevation="3dp"/>
-
-        <!-- 🔘 Buttons Row -->
         <LinearLayout
             android:id="@+id/buttonsContainer"
-            android:layout_width="280dp"
-            android:layout_height="58dp"
+            android:layout_width="240dp"
+            android:layout_height="52dp"
             android:layout_gravity="center_horizontal|bottom"
-            android:background="@drawable/bg_main"
+            android:background="@drawable/card_4king_glass"
             android:gravity="center"
             android:orientation="horizontal"
             android:elevation="6dp"
-            android:paddingHorizontal="4dp"
-            android:layout_marginBottom="2dp">
+            android:paddingHorizontal="6dp">
 
             <LinearLayout
                 android:id="@+id/btnSettings"
@@ -54,8 +62,8 @@
                 android:gravity="center">
                 <ImageView
                     android:id="@+id/iconSettings"
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:src="@drawable/ic_settings" />
             </LinearLayout>
 
@@ -67,8 +75,8 @@
                 android:gravity="center">
                 <ImageView
                     android:id="@+id/iconHome"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:src="@drawable/ic_home" />
             </LinearLayout>
 
@@ -80,8 +88,8 @@
                 android:gravity="center">
                 <ImageView
                     android:id="@+id/iconWeb"
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:src="@drawable/internet" />
             </LinearLayout>
         </LinearLayout>
