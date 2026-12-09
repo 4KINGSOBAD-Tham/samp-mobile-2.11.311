@@ -5,6 +5,20 @@ plugins {
 }
 
 android {
+    signingConfigs {
+        debug {
+            storeFile file("keystore.jks")
+            storePassword "123123"
+            keyAlias "key0"
+            keyPassword "123123"
+        }
+        release {
+            storeFile file("keystore.jks")
+            storePassword "123123"
+            keyAlias "key0"
+            keyPassword "123123"
+        }
+    }
     compileSdk 36
 
 
@@ -63,6 +77,7 @@ android {
 
     buildTypes {
         debug {
+            signingConfig signingConfigs.debug
             debuggable true
             jniDebuggable true
             minifyEnabled false
@@ -73,6 +88,7 @@ android {
             }
         }
         release {
+            signingConfig signingConfigs.release
             firebaseCrashlytics {
                 nativeSymbolUploadEnabled true
                 strippedNativeLibsDir 'build/intermediates/stripped_native_libs/release/out/lib'

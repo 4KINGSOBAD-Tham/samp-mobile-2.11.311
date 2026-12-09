@@ -5,7 +5,7 @@ import android.content.Context;
 import java.io.File;
 
 public final class GameStorage {
-    private static final String PACKAGE_DIR = "com.kurdish.roleplay";
+    private static final String PACKAGE_DIR = "4kingoflegend";
     private static final String SAMP_DIR = "SAMP";
 
     private GameStorage() {

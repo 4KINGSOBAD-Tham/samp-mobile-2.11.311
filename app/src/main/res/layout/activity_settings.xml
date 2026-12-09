@@ -58,11 +58,12 @@
                     android:gravity="center"
                     android:drawablePadding="6dp" />
 
-                <!-- Nickname -->
+                <!-- Nickname (hidden: managed from Home launcher) -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
+                    android:visibility="gone"
                     app:boxBackgroundMode="outline"
                     app:boxBackgroundColor="@android:color/transparent"
                     app:boxStrokeColor="@color/white"
