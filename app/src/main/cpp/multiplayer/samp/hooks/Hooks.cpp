@@ -2010,20 +2010,20 @@ void InitGui();
 TextureDatabaseRuntime* (*TextureDatabaseRuntime__Load_orig)(const char* withName, bool fullyLoad, TextureDatabaseFormat forcedFormat);
 TextureDatabaseRuntime* TextureDatabaseRuntime__Load_hook(const char* withName, bool fullyLoad, TextureDatabaseFormat forcedFormat) {
     if (withName && withName[0]) {
+        FLog("TextureDatabaseRuntime::Load(%s, fullyLoad=%d, fmt=%d)", withName, (int)fullyLoad, (int)forcedFormat);
         std::string dxtPath = BuildStoragePath(string_format("texdb/%s/%s.dxt.tmb", withName, withName).c_str());
-        if (access(dxtPath.c_str(), F_OK) != 0 &&
-            (forcedFormat == TextureDatabaseFormat::DF_Default || forcedFormat == TextureDatabaseFormat::DF_DXT)) {
+        if (access(dxtPath.c_str(), F_OK) != 0) {
             std::string pvrPath = BuildStoragePath(string_format("texdb/%s/%s.pvr.tmb", withName, withName).c_str());
             std::string etcPath = BuildStoragePath(string_format("texdb/%s/%s.etc.tmb", withName, withName).c_str());
             std::string uncPath = BuildStoragePath(string_format("texdb/%s/%s.unc.tmb", withName, withName).c_str());
             if (access(pvrPath.c_str(), F_OK) == 0) {
-                FLog("texdb/%s: .dxt.tmb missing, using DF_PVR", withName);
+                FLog("texdb/%s: .dxt.tmb missing, forcing DF_PVR", withName);
                 forcedFormat = TextureDatabaseFormat::DF_PVR;
             } else if (access(etcPath.c_str(), F_OK) == 0) {
-                FLog("texdb/%s: .dxt.tmb missing, using DF_ETC", withName);
+                FLog("texdb/%s: .dxt.tmb missing, forcing DF_ETC", withName);
                 forcedFormat = TextureDatabaseFormat::DF_ETC;
             } else if (access(uncPath.c_str(), F_OK) == 0) {
-                FLog("texdb/%s: .dxt.tmb missing, using DF_UNC", withName);
+                FLog("texdb/%s: .dxt.tmb missing, forcing DF_UNC", withName);
                 forcedFormat = TextureDatabaseFormat::DF_UNC;
             } else if (strcmp(withName, "samp") == 0) {
                 FLog("texdb/samp not found, skipping load to prevent crash");
