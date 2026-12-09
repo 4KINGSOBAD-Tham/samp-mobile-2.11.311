@@ -170,6 +170,7 @@ void ScrCreateObject(RPCParameters* rpcParams)
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	bsData.Read(ObjectID);
 	bsData.Read(iModel);
+	iModel = TranslateCustomModelId(iModel);
 	bsData.Read(vecPos.x);
 	bsData.Read(vecPos.y);
 	bsData.Read(vecPos.z);
@@ -419,6 +420,7 @@ void ScrSetPlayerSkin(RPCParameters* rpcParams)
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	bsData.Read(iPlayerID);
 	bsData.Read(iModel);
+	iModel = TranslateCustomModelId(iModel);
 
 	if (IsValidPedModel(iModel))
 	{

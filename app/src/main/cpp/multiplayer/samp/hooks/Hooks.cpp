@@ -2052,6 +2052,40 @@ TextureDatabaseRuntime* TextureDatabaseRuntime__Load_hook(const char* withName, 
     }
     return TextureDatabaseRuntime__Load_orig(withName, fullyLoad, forcedFormat);
 }
+static const char* RewriteIdeLineModelId(const char* line, char* buf, size_t bufSize) {
+    if (!line) return line;
+    char* endPtr = nullptr;
+    long id = strtol(line, &endPtr, 10);
+    if (endPtr && endPtr != line) {
+        int mapped = TranslateCustomModelId((int)id);
+        if (mapped != (int)id) {
+            snprintf(buf, bufSize, "%d%s", mapped, endPtr);
+            return buf;
+        }
+    }
+    return line;
+}
+
+int (*CFileLoader__LoadObject_orig)(const char* line);
+int CFileLoader__LoadObject_hook(const char* line) {
+    char buf[512];
+    const char* target = RewriteIdeLineModelId(line, buf, sizeof(buf));
+    if (target != line) {
+        FLog("4king.ide LoadObject remap: %s -> %s", line, target);
+    }
+    return CFileLoader__LoadObject_orig(target);
+}
+
+int (*CFileLoader__LoadPedObject_orig)(const char* line);
+int CFileLoader__LoadPedObject_hook(const char* line) {
+    char buf[512];
+    const char* target = RewriteIdeLineModelId(line, buf, sizeof(buf));
+    if (target != line) {
+        FLog("4king.ide LoadPedObject remap: %s -> %s", line, target);
+    }
+    return CFileLoader__LoadPedObject_orig(target);
+}
+
 void (*CAEStreamThread__Service_orig)(void* thiz);
 void CAEStreamThread__Service_hook(void* thiz) {
     static int hasStreams = -1;
@@ -2081,6 +2115,8 @@ void InstallSpecialHooks()
 
     InstallUrezHooks();
 
+    CHook::InlineHook("_ZN11CFileLoader10LoadObjectEPKc", &CFileLoader__LoadObject_hook, &CFileLoader__LoadObject_orig);
+    CHook::InlineHook("_ZN11CFileLoader13LoadPedObjectEPKc", &CFileLoader__LoadPedObject_hook, &CFileLoader__LoadPedObject_orig);
     CHook::InlineHook("_ZN15CAEStreamThread7ServiceEv", &CAEStreamThread__Service_hook, &CAEStreamThread__Service_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime4LoadEPKcb21TextureDatabaseFormat", &TextureDatabaseRuntime__Load_hook, &TextureDatabaseRuntime__Load_orig);
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);

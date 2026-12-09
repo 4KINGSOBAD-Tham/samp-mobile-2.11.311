@@ -351,6 +351,7 @@ void RequestClass(RPCParameters *rpcParams)
 
 	bsData.Read(byteRequestOutcome);
 	bsData.Read((char*)&SpawnInfo, sizeof(PLAYER_SPAWN_INFO));
+	SpawnInfo.iSkin = TranslateCustomModelId(SpawnInfo.iSkin);
 
 	Log::addParameter("byteRequestOutcome", byteRequestOutcome);
 	Log::addParameter("SpawnInfo.byteTeam", SpawnInfo.byteTeam);
@@ -602,6 +603,7 @@ void WorldPlayerAdd(RPCParameters *rpcParams)
 	bsData.Read(playerId);
 	bsData.Read(byteTeam);
 	bsData.Read(iSkin);
+	iSkin = TranslateCustomModelId(iSkin);
 	bsData.Read(vecPos.x);
 	bsData.Read(vecPos.y);
 	bsData.Read(vecPos.z);
