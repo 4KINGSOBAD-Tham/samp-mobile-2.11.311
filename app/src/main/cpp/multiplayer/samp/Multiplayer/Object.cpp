@@ -68,9 +68,9 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 	}
 	{
 		auto* mi = CModelInfo::GetModelInfo(iModel);
-		if (!mi || !CStreaming::IsModelLoaded(iModel) || mi->GetColModel() == nullptr)
+		if (!mi || !CStreaming::IsModelLoaded(iModel))
 		{
-			FLog("Error: Object model %d missing DFF or COL, fallback to 1337", iModel);
+			FLog("Error: Object model %d missing DFF, fallback to 1337", iModel);
 			iModel = CModelInfo::GetModelInfo(18631) ? 18631 : 1337;
 			m_iModel = iModel;
 			if (!CModelInfo::GetModelInfo(iModel)) return;

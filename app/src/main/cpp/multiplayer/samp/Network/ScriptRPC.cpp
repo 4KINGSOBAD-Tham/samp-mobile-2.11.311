@@ -423,11 +423,21 @@ void ScrSetPlayerSkin(RPCParameters* rpcParams)
 	CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
 	if (!pPlayerPool) return;
 
-	int iPlayerID;
-	int iModel;
+	int iPlayerID = 0;
+	int iModel = 0;
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
-	bsData.Read(iPlayerID);
-	bsData.Read(iModel);
+	if (iBitLength >= 80) {
+		uint16_t pid16 = 0;
+		int32_t baseSkin = 0, customSkin = 0;
+		bsData.Read(pid16);
+		bsData.Read(baseSkin);
+		bsData.Read(customSkin);
+		iPlayerID = pid16;
+		iModel = (customSkin != 0) ? customSkin : baseSkin;
+	} else {
+		bsData.Read(iPlayerID);
+		bsData.Read(iModel);
+	}
 	{
 		static int s_skinTrace = 0;
 		int origSkin = iModel;
