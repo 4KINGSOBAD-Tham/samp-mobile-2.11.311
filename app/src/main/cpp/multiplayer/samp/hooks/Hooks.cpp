@@ -2208,6 +2208,29 @@ bool CGame__InitialiseRenderWare_hook() {
     InitGui();
     return true;
 }
+static bool g_inLoadAtomicFile = false;
+
+int (*CFileLoader__LoadAtomicFile_orig)(void* stream, uint32_t modelId);
+int CFileLoader__LoadAtomicFile_hook(void* stream, uint32_t modelId) {
+    bool prev = g_inLoadAtomicFile;
+    g_inLoadAtomicFile = true;
+    int res = CFileLoader__LoadAtomicFile_orig(stream, modelId);
+    g_inLoadAtomicFile = prev;
+    return res;
+}
+
+const char* (*GetFrameNodeName_orig)(void* frame);
+const char* GetFrameNodeName_hook(void* frame) {
+    const char* name = GetFrameNodeName_orig(frame);
+    if (g_inLoadAtomicFile && name && strlen(name) > 15) {
+        static thread_local char truncName[16];
+        strncpy(truncName, name, 15);
+        truncName[15] = '\0';
+        return truncName;
+    }
+    return name;
+}
+
 void InstallSpecialHooks()
 {
     InjectHooks();
@@ -2227,6 +2250,12 @@ void InstallSpecialHooks()
     }
     CHook::InlineHook("_ZN11CFileLoader10LoadObjectEPKc", &CFileLoader__LoadObject_hook, &CFileLoader__LoadObject_orig);
     CHook::InlineHook("_ZN11CFileLoader13LoadPedObjectEPKc", &CFileLoader__LoadPedObject_hook, &CFileLoader__LoadPedObject_orig);
+    if (void* hGta = dlopen("libGTASA.so", RTLD_LAZY)) {
+        if (void* sym = dlsym(hGta, "_ZN11CFileLoader14LoadAtomicFileEP8RwStreamj")) {
+            CHook::InlineHook(sym, &CFileLoader__LoadAtomicFile_hook, &CFileLoader__LoadAtomicFile_orig);
+        }
+    }
+    CHook::InlineHook(g_libGTASA + 0x6019AC, &GetFrameNodeName_hook, &GetFrameNodeName_orig);
     CHook::InlineHook("_ZN15CAEStreamThread7ServiceEv", &CAEStreamThread__Service_hook, &CAEStreamThread__Service_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime8RegisterEPS_", &TextureDatabaseRuntime__Register_hook, &TextureDatabaseRuntime__Register_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime4LoadEPKcb21TextureDatabaseFormat", &TextureDatabaseRuntime__Load_hook, &TextureDatabaseRuntime__Load_orig);
