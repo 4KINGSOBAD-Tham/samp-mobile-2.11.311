@@ -2090,6 +2090,9 @@ TextureDatabaseRuntime* TextureDatabaseRuntime__Load_hook(const char* withName, 
     }
     return TextureDatabaseRuntime__Load_orig(withName, fullyLoad, forcedFormat);
 }
+static bool g_inLoadObjectTypes = false;
+static bool g_in4KingIde = false;
+
 static const char* RewriteIdeLineModelId(const char* line, char* buf, size_t bufSize, bool isPed) {
     if (!line) return line;
     const char* p = line;
@@ -2110,9 +2113,6 @@ static const char* RewriteIdeLineModelId(const char* line, char* buf, size_t buf
     }
     return line;
 }
-
-static bool g_inLoadObjectTypes = false;
-static bool g_in4KingIde = false;
 
 static void RewriteIdeLineInPlace(char* line) {
     if (!line || !line[0]) return;
