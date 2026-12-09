@@ -1498,49 +1498,49 @@ stFile* NvFOpen(const char *r1)
     if(!strncmp(r1, "data/script/mainv1.scm", 22))
     {
         sprintf(path, "%sSAMP/main.scm", g_pszStorage);
-        FLog("Loading mainv1", path);
+        if (access(path, F_OK) != 0) sprintf(path, "%s%s", g_pszStorage, r1);
         FLog("Loading %s", path);
     }
     // ----------------------------
     if(!strncmp(r1, "data/script/scriptv1.img", 24))
     {
         sprintf(path, "%sSAMP/script.img", g_pszStorage);
-        FLog("Loading script.img..");
+        if (access(path, F_OK) != 0) sprintf(path, "%s%s", g_pszStorage, r1);
         FLog("Loading %s", path);
     }
     // ----------------------------
     if(!strncmp(r1, "data/peds.ide", 13))
     {
         sprintf(path, "%sSAMP/peds.ide", g_pszStorage);
-        FLog("Loading peds.ide..");
+        if (access(path, F_OK) != 0) sprintf(path, "%s%s", g_pszStorage, r1);
         FLog("Loading %s", path);
     }
     // ----------------------------
     if(!strncmp(r1, "data/vehicles.ide", 17))
     {
         sprintf(path, "%sSAMP/vehicles.ide", g_pszStorage);
-        FLog("Loading vehicles.ide..");
+        if (access(path, F_OK) != 0) sprintf(path, "%s%s", g_pszStorage, r1);
         FLog("Loading %s", path);
     }
 
     if (!strncmp(r1, "data/gta.dat", 12))
     {
         sprintf(path, "%sSAMP/gta.dat", g_pszStorage);
-        FLog("Loading gta.dat..");
+        if (access(path, F_OK) != 0) sprintf(path, "%s%s", g_pszStorage, r1);
         FLog("Loading %s", path);
     }
 
     if (!strncmp(r1, "data/handling.cfg", 17))
     {
         sprintf(path, "%sSAMP/handling.cfg", g_pszStorage);
-        FLog("Loading handling.cfg..");
+        if (access(path, F_OK) != 0) sprintf(path, "%s%s", g_pszStorage, r1);
         FLog("Loading %s", path);
     }
 
     if (!strncmp(r1, "data/weapon.dat", 15))
     {
         sprintf(path, "%sSAMP/weapon.dat", g_pszStorage);
-        FLog("Loading weapon.dat..");
+        if (access(path, F_OK) != 0) sprintf(path, "%s%s", g_pszStorage, r1);
         FLog("Loading %s", path);
     }
 
@@ -1552,6 +1552,25 @@ stFile* NvFOpen(const char *r1)
     st->isFileExist = false;
 
     FILE *f  = fopen(path, "rb");
+    if (!f && strstr(path, ".dxt.") != NULL)
+    {
+        const char* alts[] = { ".pvr.", ".etc.", ".unc." };
+        for (const char* alt : alts)
+        {
+            std::string altPath(path);
+            size_t pos = altPath.find(".dxt.");
+            if (pos != std::string::npos)
+            {
+                altPath.replace(pos, 5, alt);
+                f = fopen(altPath.c_str(), "rb");
+                if (f)
+                {
+                    FLog("NVFOpen hook | Fallback %s -> %s", path, altPath.c_str());
+                    break;
+                }
+            }
+        }
+    }
 
     if(f)
     {
