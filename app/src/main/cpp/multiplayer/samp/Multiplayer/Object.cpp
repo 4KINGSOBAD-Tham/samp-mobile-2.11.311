@@ -28,8 +28,11 @@ float NormalizeObjectDrawDistance(float drawDistance)
 
 CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance, uint8_t bAttached)
 {
-	if(!CModelInfo::GetModelInfo(iModel))
-		iModel = 18631; // ????????
+	if (!CModelInfo::GetModelInfo(iModel))
+	{
+		FLog("Error: Object model %d has null ModelInfo, fallback to 1337", iModel);
+		iModel = CModelInfo::GetModelInfo(18631) ? 18631 : 1337;
+	}
 
 	m_AttachedVehicleID = INVALID_VEHICLE_ID;
 	m_AttachedObjectID = INVALID_OBJECT_ID;
@@ -52,6 +55,12 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 	m_vecAttachedRot.z = 0.0f;
 	m_bSyncRotation = true;
 
+	if (!CModelInfo::GetModelInfo(iModel))
+	{
+		FLog("Error: Fallback object model %d also null, skipping create", iModel);
+		return;
+	}
+
 	if (!CStreaming::IsModelLoaded(iModel))
 	{
 		CStreaming::RequestModel(iModel, 0x2);
@@ -61,9 +70,10 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 		auto* mi = CModelInfo::GetModelInfo(iModel);
 		if (!mi || !CStreaming::IsModelLoaded(iModel) || mi->GetColModel() == nullptr)
 		{
-			FLog("Error: Object model %d missing DFF or COL, fallback to 18631", iModel);
-			iModel = 18631;
+			FLog("Error: Object model %d missing DFF or COL, fallback to 1337", iModel);
+			iModel = CModelInfo::GetModelInfo(18631) ? 18631 : 1337;
 			m_iModel = iModel;
+			if (!CModelInfo::GetModelInfo(iModel)) return;
 		}
 	}
 
