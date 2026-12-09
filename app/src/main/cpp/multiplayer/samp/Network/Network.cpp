@@ -590,7 +590,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet *pkt)
 	RakNet::BitStream bsSuccAuth(pkt->data, pkt->length, true);
 	PLAYERID MyPlayerID;
 	unsigned int uiChallenge;
-	int iVersion = 4057;
+	int iVersion = 4062;
 	uint8_t byteMod = 1;
 
 	bsSuccAuth.IgnoreBits(8);	// packetId
