@@ -2066,6 +2066,43 @@ static const char* RewriteIdeLineModelId(const char* line, char* buf, size_t buf
     return line;
 }
 
+static bool g_inLoadObjectTypes = false;
+
+static void RewriteIdeLineInPlace(char* line) {
+    if (!line || !line[0]) return;
+    char* p = line;
+    while (*p == ' ' || *p == '\t') p++;
+    char* endPtr = nullptr;
+    long id = strtol(p, &endPtr, 10);
+    if (endPtr && endPtr != p && (*endPtr == ',' || *endPtr == ' ' || *endPtr == '\t')) {
+        int mapped = TranslateCustomModelId((int)id);
+        if (mapped != (int)id) {
+            char rest[512];
+            strncpy(rest, endPtr, sizeof(rest) - 1);
+            rest[sizeof(rest) - 1] = '\0';
+            snprintf(p, 512 - (p - line), "%d%s", mapped, rest);
+            FLog("4king.ide LoadLine remap: %ld -> %d", id, mapped);
+        }
+    }
+}
+
+char* (*CFileLoader__LoadLine_orig)(uintptr_t file);
+char* CFileLoader__LoadLine_hook(uintptr_t file) {
+    char* line = CFileLoader__LoadLine_orig(file);
+    if (g_inLoadObjectTypes && line) {
+        RewriteIdeLineInPlace(line);
+    }
+    return line;
+}
+
+void (*CFileLoader__LoadObjectTypes_orig)(const char* filename);
+void CFileLoader__LoadObjectTypes_hook(const char* filename) {
+    g_inLoadObjectTypes = true;
+    FLog("CFileLoader::LoadObjectTypes(%s)", filename ? filename : "null");
+    CFileLoader__LoadObjectTypes_orig(filename);
+    g_inLoadObjectTypes = false;
+}
+
 int (*CFileLoader__LoadObject_orig)(const char* line);
 int CFileLoader__LoadObject_hook(const char* line) {
     char buf[512];
@@ -2115,6 +2152,8 @@ void InstallSpecialHooks()
 
     InstallUrezHooks();
 
+    CHook::InlineHook("_ZN11CFileLoader15LoadObjectTypesEPKc", &CFileLoader__LoadObjectTypes_hook, &CFileLoader__LoadObjectTypes_orig);
+    CHook::InlineHook("_ZN11CFileLoader8LoadLineEy", &CFileLoader__LoadLine_hook, &CFileLoader__LoadLine_orig);
     CHook::InlineHook("_ZN11CFileLoader10LoadObjectEPKc", &CFileLoader__LoadObject_hook, &CFileLoader__LoadObject_orig);
     CHook::InlineHook("_ZN11CFileLoader13LoadPedObjectEPKc", &CFileLoader__LoadPedObject_hook, &CFileLoader__LoadPedObject_orig);
     CHook::InlineHook("_ZN15CAEStreamThread7ServiceEv", &CAEStreamThread__Service_hook, &CAEStreamThread__Service_orig);
