@@ -1910,32 +1910,9 @@ float CDraw__SetFOV_hook(float thiz, float a2)
 void(*CStreaming__Init2)();
 void CStreaming__Init2_hook()
 {
-    FLog("[TRACE] CStreaming::Init2 start | stores: ped=%zu atomic=%zu clump=%zu veh=%zu wep=%zu",
-        CModelInfo::ms_pedModelInfoStore.m_nCount,
-        CModelInfo::ms_atomicModelInfoStore.m_nCount,
-        CModelInfo::ms_clumpModelInfoStore.m_nCount,
-        CModelInfo::ms_vehicleModelInfoStore.m_nCount,
-        CModelInfo::ms_weaponModelInfoStore.m_nCount);
     CStreaming__Init2();
     auto &msAvailable = CStreaming::ms_memoryAvailable;
     msAvailable = 0x20000000;
-    FLog("[TRACE] CStreaming::Init2 end");
-}
-
-void (*CStreaming__LoadCdDirectory_archive_orig)(const char* filename, int archiveId);
-void CStreaming__LoadCdDirectory_archive_hook(const char* filename, int archiveId)
-{
-    FLog("[TRACE] LoadCdDirectory(%s, %d) start", filename ? filename : "null", archiveId);
-    CStreaming__LoadCdDirectory_archive_orig(filename, archiveId);
-    FLog("[TRACE] LoadCdDirectory(%s, %d) end", filename ? filename : "null", archiveId);
-}
-
-void (*CStreaming__LoadCdDirectory_all_orig)();
-void CStreaming__LoadCdDirectory_all_hook()
-{
-    FLog("[TRACE] LoadCdDirectory_all start");
-    CStreaming__LoadCdDirectory_all_orig();
-    FLog("[TRACE] LoadCdDirectory_all end");
 }
 
 int(*mpg123_param)(void* mh, int key, long val, int ZERO, double fval);
@@ -2164,13 +2141,7 @@ void (*CFileLoader__LoadObjectTypes_orig)(const char* filename);
 void CFileLoader__LoadObjectTypes_hook(const char* filename) {
     g_inLoadObjectTypes = true;
     g_in4KingIde = (filename && (strstr(filename, "4king") != nullptr || strstr(filename, "4KING") != nullptr));
-    bool was4King = g_in4KingIde;
-    FLog("[TRACE] LoadObjectTypes start: %s", filename ? filename : "null");
     CFileLoader__LoadObjectTypes_orig(filename);
-    FLog("[TRACE] LoadObjectTypes end: %s", filename ? filename : "null");
-    if (was4King) {
-        FLog("[TRACE] 4king remap check: -1001->%d, 20001->%d", TranslateCustomModelId(-1001), TranslateCustomModelId(20001));
-    }
     g_in4KingIde = false;
     g_inLoadObjectTypes = false;
 }
@@ -2230,7 +2201,6 @@ void InstallSpecialHooks()
     const char* loadLineSyms[] = { "_ZN11CFileLoader8LoadLineEj", "_ZN11CFileLoader8LoadLineEi", "_ZN11CFileLoader8LoadLineEy" };
     for (const char* s : loadLineSyms) {
         if (uintptr_t sym = GlossSymbolEx(g_libGTASA, s, nullptr)) {
-            FLog("[TRACE] Hooked LoadLine: %s", s);
             CHook::InlineHook(sym, &CFileLoader__LoadLine_hook, &CFileLoader__LoadLine_orig);
             break;
         }
@@ -2243,12 +2213,6 @@ void InstallSpecialHooks()
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);
     CHook::InstallPLT(g_libGTASA + 0x83DE90, &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);
     CHook::InlineHook("_Z10NvUtilInitv", &NvUtilInit_hook, &NvUtilInit);
-    if (uintptr_t sym = GlossSymbolEx(g_libGTASA, "_ZN10CStreaming15LoadCdDirectoryEPKci", nullptr)) {
-        CHook::InlineHook(sym, &CStreaming__LoadCdDirectory_archive_hook, &CStreaming__LoadCdDirectory_archive_orig);
-    }
-    if (uintptr_t sym = GlossSymbolEx(g_libGTASA, "_ZN10CStreaming15LoadCdDirectoryEv", nullptr)) {
-        CHook::InlineHook(sym, &CStreaming__LoadCdDirectory_all_hook, &CStreaming__LoadCdDirectory_all_orig);
-    }
 
     CHook::RET("_ZN12CCutsceneMgr16LoadCutsceneDataEPKc"); // LoadCutsceneData
     CHook::RET("_ZN12CCutsceneMgr10InitialiseEv");			// CCutsceneMgr::Initialise
@@ -2260,16 +2224,13 @@ void InstallSpecialHooks()
     CHook::RET("_ZN4CPed31RemoveWeaponWhenEnteringVehicleEi"); // CPed::RemoveWeaponWhenEnteringVehicle
 
     if (uintptr_t sym = GlossSymbolEx(g_libGTASA, "_Z13RLEDecompressPhjPKhjj", nullptr)) {
-        FLog("[TRACE] Hooked RLEDecompress via GlossSymbolEx");
         CHook::InlineHook(sym, &RLEDecompress_hook, &RLEDecompress);
     } else {
-        FLog("[TRACE] Hooked RLEDecompress via PLT 0x840708");
         CHook::InstallPLT(g_libGTASA + 0x840708, &RLEDecompress_hook, &RLEDecompress);
     }
     const char* osReadSyms[] = { "_Z11OS_FileReadPvS_i", "_Z11OS_FileReadPvS_m", "_Z11OS_FileReadPvS_j" };
     for (const char* s : osReadSyms) {
         if (uintptr_t sym = GlossSymbolEx(g_libGTASA, s, nullptr)) {
-            FLog("[TRACE] Hooked OS_FileRead: %s", s);
             CHook::InlineHook(sym, &OS_FileRead_hook, &OS_FileRead);
             break;
         }

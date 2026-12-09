@@ -242,7 +242,6 @@ int CStreaming::AddImageToList(char const* pFileName, bool bNotPlayerImg) {
     strcpy(ms_files[fileIndex].m_szName, pFileName);
     ms_files[fileIndex].m_StreamHandle = CdStreamOpen(pFileName);
     ms_files[fileIndex].m_bNotPlayerImg = bNotPlayerImg;
-    FLog("[TRACE] AddImageToList(%s) -> slot=%d handle=%d", pFileName, fileIndex, ms_files[fileIndex].m_StreamHandle);
     return fileIndex;
 }
 
@@ -935,7 +934,6 @@ bool CStreaming::ConvertBufferToObject(uint8* fileBuffer, int32 modelId) {
                     memcpy(&sz, fileBuffer + i + 4, 4);
                     if (sz > 19 && sz < 128 && i + 12 + sz <= byteSize) {
                         fileBuffer[i + 12 + 19] = '\0';
-                        FLog("[TRACE] Truncated NodeName for model %d (len=%u)", modelId, sz);
                     }
                 }
             }

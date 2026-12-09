@@ -547,10 +547,7 @@ static bool ShouldWriteSampLog(const char* msg)
 			strstr(msg, "WARNING") != nullptr ||
 			strstr(msg, "abort") != nullptr ||
 			strstr(msg, "Blocked") != nullptr ||
-			strstr(msg, "CNetGame") != nullptr ||
-			strstr(msg, "Fallback") != nullptr ||
-			strstr(msg, "forcing DF_") != nullptr ||
-			strstr(msg, "[TRACE]") != nullptr);
+			strstr(msg, "CNetGame") != nullptr);
 }
 
 void FLog(const char* fmt, ...)

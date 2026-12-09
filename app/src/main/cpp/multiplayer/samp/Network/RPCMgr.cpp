@@ -1542,13 +1542,11 @@ void ModelData(RPCParameters *rpcParams)
 		uint8_t unused = 128;
 		bsFinish.Write(unused);
 		pNetGame->GetRakClient()->RPC(&RPC_FinishedDownloading, &bsFinish, HIGH_PRIORITY, RELIABLE, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
-		FLog("[TRACE] ModelData(%u/%u) -> sent RPC_FinishedDownloading(184)", index, count);
 	}
 }
 
 void SrcFinishedDownloading(RPCParameters *rpcParams)
 {
-	FLog("[TRACE] SrcFinishedDownloading(185) received");
 }
 
 void RegisterRPCs(RakClientInterface *pRakClient)

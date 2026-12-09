@@ -170,15 +170,7 @@ void ScrCreateObject(RPCParameters* rpcParams)
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	bsData.Read(ObjectID);
 	bsData.Read(iModel);
-	{
-		static int s_objTrace = 0;
-		int origModel = iModel;
-		iModel = TranslateCustomModelId(iModel);
-		if ((origModel < 0 || origModel >= 20000) && s_objTrace < 5) {
-			s_objTrace++;
-			FLog("[TRACE] ScrCreateObject: orig=%d -> mapped=%d", origModel, iModel);
-		}
-	}
+	iModel = TranslateCustomModelId(iModel);
 	bsData.Read(vecPos.x);
 	bsData.Read(vecPos.y);
 	bsData.Read(vecPos.z);
@@ -438,15 +430,7 @@ void ScrSetPlayerSkin(RPCParameters* rpcParams)
 		bsData.Read(iPlayerID);
 		bsData.Read(iModel);
 	}
-	{
-		static int s_skinTrace = 0;
-		int origSkin = iModel;
-		iModel = TranslateCustomModelId(iModel);
-		if (origSkin >= 20000 && s_skinTrace < 5) {
-			s_skinTrace++;
-			FLog("[TRACE] ScrSetPlayerSkin: player=%d orig=%d -> mapped=%d valid=%d", iPlayerID, origSkin, iModel, (int)IsValidPedModel(iModel));
-		}
-	}
+	iModel = TranslateCustomModelId(iModel);
 
 	if (IsValidPedModel(iModel))
 	{

@@ -380,34 +380,6 @@ int UI::GetBankMoney(){
 
 void UI::ShowSpeed(){
     if (!pJavaWrapper) return;
-
-    if (!pGame || !pNetGame || !pGame->FindPlayerPed()->IsInVehicle()) {
-        pJavaWrapper->HideSpeed();
-        return;
-    }
-    if (pGame->FindPlayerPed()->IsAPassenger()) {
-        pJavaWrapper->HideSpeed();
-        return;
-    }
-
-    int i_speed = 0;
-    float fHealth = 0;
-    CVehicle *pVehicle = nullptr;
-    CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-    CPlayerPed *pPlayerPed = pGame->FindPlayerPed();
-    VEHICLEID id = pVehiclePool->FindIDFromGtaPtr(pPlayerPed->GetGtaVehicle());
-    pVehicle = pVehiclePool->GetAt(id);
-
-    if(pPlayerPed)
-    {
-        if(pVehicle)
-        {
-            CVector vecMoveSpeed = pVehicle->m_pVehicle->GetMoveSpeed();;
-            i_speed = sqrt((vecMoveSpeed.x * vecMoveSpeed.x) + (vecMoveSpeed.y * vecMoveSpeed.y) + (vecMoveSpeed.z * vecMoveSpeed.z)) * 180;
-            bHealth = pVehicle->GetHealth()/10;
-        }
-    }
-    pJavaWrapper->ShowSpeed();
-    pJavaWrapper->UpdateSpeedInfo(i_speed, m_fuel, bHealth, bMeliage, bEngine, bLights, 0, bDoor);
+    pJavaWrapper->HideSpeed();
 }
 

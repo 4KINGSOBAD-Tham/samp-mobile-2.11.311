@@ -60,6 +60,9 @@ void CWidgetButton__Update_hook(CWidgetButton* thiz) {
             bool isEngine = false;
             bool enableshoot = false;
             if (pVehicle) {
+                if (isDriver && pNetGame && pNetGame->m_pNetSet && !pNetGame->m_pNetSet->bManualVehicleEngineAndLight) {
+                    pVehicle->m_bIsEngineOn = 1;
+                }
                 isEngine = pVehicle->m_bIsEngineOn;
 
                 if ((pPlayerPed->GetCurrentWeapon() == WEAPON_MP5 ||pPlayerPed->GetCurrentWeapon() == WEAPON_MICRO_UZI)
@@ -92,11 +95,11 @@ void CWidgetButton__Update_hook(CWidgetButton* thiz) {
             updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_BUTTON_DIVE], bSwimming);
             updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_SPRINT], (bSwimming || isInVehicle) ? false : true);
             updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_PED_MOVE], isInVehicle ? false : true);
-            updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_ACCELERATE], (!bSwimming && isDriver && isEngine) ? true : false);
-            updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_BRAKE], (!bSwimming && isDriver && isEngine) ? true : false);
-            updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_HANDBRAKE], (!bSwimming && isDriver && isEngine) ? true : false);
-            updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_VEHICLE_STEER_ANALOG], (!bSwimming && isDriver && isEngine) ? true : false);
-            updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_HORN], (!bSwimming && isDriver && isEngine) ? true : false);
+            updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_ACCELERATE], (!bSwimming && isDriver) ? true : false);
+            updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_BRAKE], (!bSwimming && isDriver) ? true : false);
+            updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_HANDBRAKE], (!bSwimming && isDriver) ? true : false);
+            updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_VEHICLE_STEER_ANALOG], (!bSwimming && isDriver) ? true : false);
+            updateWidgetVisibility(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_HORN], (!bSwimming && isDriver) ? true : false);
         }
 
         if(CTouchInterface::m_pWidgets[WidgetIDs::WIDGET_ENTER_CAR]->IsTouched(nullptr))
