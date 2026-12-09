@@ -2090,13 +2090,20 @@ TextureDatabaseRuntime* TextureDatabaseRuntime__Load_hook(const char* withName, 
     }
     return TextureDatabaseRuntime__Load_orig(withName, fullyLoad, forcedFormat);
 }
-static const char* RewriteIdeLineModelId(const char* line, char* buf, size_t bufSize) {
+static const char* RewriteIdeLineModelId(const char* line, char* buf, size_t bufSize, bool isPed) {
     if (!line) return line;
+    const char* p = line;
+    while (*p == ' ' || *p == '\t') p++;
     char* endPtr = nullptr;
-    long id = strtol(line, &endPtr, 10);
-    if (endPtr && endPtr != line) {
-        int mapped = TranslateCustomModelId((int)id);
-        if (mapped != (int)id) {
+    long id = strtol(p, &endPtr, 10);
+    if (endPtr && endPtr != p) {
+        int iid = (int)id;
+        if (!g_in4KingIde) {
+            MarkIdeModelIdUsed(iid);
+            return line;
+        }
+        int mapped = (iid < 0 || iid >= 20000) ? RegisterCustomModelId(iid, isPed) : TranslateCustomModelId(iid);
+        if (mapped != iid) {
             snprintf(buf, bufSize, "%d%s", mapped, endPtr);
             return buf;
         }
@@ -2146,9 +2153,13 @@ void (*CFileLoader__LoadObjectTypes_orig)(const char* filename);
 void CFileLoader__LoadObjectTypes_hook(const char* filename) {
     g_inLoadObjectTypes = true;
     g_in4KingIde = (filename && (strstr(filename, "4king") != nullptr || strstr(filename, "4KING") != nullptr));
+    bool was4King = g_in4KingIde;
     FLog("[TRACE] LoadObjectTypes start: %s", filename ? filename : "null");
     CFileLoader__LoadObjectTypes_orig(filename);
     FLog("[TRACE] LoadObjectTypes end: %s", filename ? filename : "null");
+    if (was4King) {
+        FLog("[TRACE] 4king remap check: -1001->%d, 20001->%d", TranslateCustomModelId(-1001), TranslateCustomModelId(20001));
+    }
     g_in4KingIde = false;
     g_inLoadObjectTypes = false;
 }
@@ -2156,7 +2167,7 @@ void CFileLoader__LoadObjectTypes_hook(const char* filename) {
 int (*CFileLoader__LoadObject_orig)(const char* line);
 int CFileLoader__LoadObject_hook(const char* line) {
     char buf[512];
-    const char* target = RewriteIdeLineModelId(line, buf, sizeof(buf));
+    const char* target = RewriteIdeLineModelId(line, buf, sizeof(buf), false);
     if (target != line) {
         FLog("4king.ide LoadObject remap: %s -> %s", line, target);
     }
@@ -2166,7 +2177,7 @@ int CFileLoader__LoadObject_hook(const char* line) {
 int (*CFileLoader__LoadPedObject_orig)(const char* line);
 int CFileLoader__LoadPedObject_hook(const char* line) {
     char buf[512];
-    const char* target = RewriteIdeLineModelId(line, buf, sizeof(buf));
+    const char* target = RewriteIdeLineModelId(line, buf, sizeof(buf), true);
     if (target != line) {
         FLog("4king.ide LoadPedObject remap: %s -> %s", line, target);
     }
@@ -2192,6 +2203,10 @@ bool CGame__InitialiseRenderWare_hook() {
     CGame__InitialiseRenderWare();
 
     TextureDatabaseRuntime::Load("samp", false, TextureDatabaseFormat::DF_Default);
+    if (access(BuildStoragePath("texdb/4king/4king.txt").c_str(), F_OK) == 0) {
+        FLog("[TRACE] Loading 4king texture database..");
+        TextureDatabaseRuntime::Load("4king", false, TextureDatabaseFormat::DF_Default);
+    }
 
     InitGui();
     return true;
@@ -2203,7 +2218,16 @@ void InstallSpecialHooks()
     InstallUrezHooks();
 
     CHook::InlineHook("_ZN11CFileLoader15LoadObjectTypesEPKc", &CFileLoader__LoadObjectTypes_hook, &CFileLoader__LoadObjectTypes_orig);
-    CHook::InlineHook("_ZN11CFileLoader8LoadLineEy", &CFileLoader__LoadLine_hook, &CFileLoader__LoadLine_orig);
+    if (void* hGta = dlopen("libGTASA.so", RTLD_LAZY)) {
+        const char* loadLineSyms[] = { "_ZN11CFileLoader8LoadLineEj", "_ZN11CFileLoader8LoadLineEi", "_ZN11CFileLoader8LoadLineEy" };
+        for (const char* s : loadLineSyms) {
+            if (void* sym = dlsym(hGta, s)) {
+                FLog("[TRACE] Hooked LoadLine: %s", s);
+                CHook::InlineHook(sym, &CFileLoader__LoadLine_hook, &CFileLoader__LoadLine_orig);
+                break;
+            }
+        }
+    }
     CHook::InlineHook("_ZN11CFileLoader10LoadObjectEPKc", &CFileLoader__LoadObject_hook, &CFileLoader__LoadObject_orig);
     CHook::InlineHook("_ZN11CFileLoader13LoadPedObjectEPKc", &CFileLoader__LoadPedObject_hook, &CFileLoader__LoadPedObject_orig);
     CHook::InlineHook("_ZN15CAEStreamThread7ServiceEv", &CAEStreamThread__Service_hook, &CAEStreamThread__Service_orig);

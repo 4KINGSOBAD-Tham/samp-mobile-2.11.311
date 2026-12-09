@@ -6,6 +6,8 @@
 #include "vendor/patch/patch.h"
 #include "vendor/log/log.h"
 
+int RegisterCustomModelId(int origId, bool isPed);
+
 CVehicleModelInfo* CModelInfo::AddVehicleModel(int index)
 {
     auto& pInfo = CModelInfo::ms_vehicleModelInfoStore.AddItem();
@@ -22,6 +24,9 @@ CVehicleModelInfo* CModelInfo::AddVehicleModel(int index)
 
 CPedModelInfo* CModelInfo::AddPedModel(int index)
 {
+    if (index < 0 || index >= NUM_MODEL_INFOS) {
+        index = RegisterCustomModelId(index, true);
+    }
 
     auto& pInfo = CModelInfo::ms_pedModelInfoStore.AddItem();
 
@@ -42,6 +47,10 @@ CDamageAtomicModelInfo* CModelInfo::AddDamageAtomicModel(int32 index)
 
 CAtomicModelInfo* CModelInfo::AddAtomicModel(int index)
 {
+    if (index < 0 || index >= NUM_MODEL_INFOS) {
+        index = RegisterCustomModelId(index, false);
+    }
+
     auto& pInfo = ms_atomicModelInfoStore.AddItem();
 
     ((void(*)(CAtomicModelInfo*))(g_libGTASA + 0x5304DC))(&pInfo);
