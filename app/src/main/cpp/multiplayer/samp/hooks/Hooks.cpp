@@ -2239,11 +2239,7 @@ void InstallSpecialHooks()
     CHook::InlineHook("_ZN15CAEStreamThread7ServiceEv", &CAEStreamThread__Service_hook, &CAEStreamThread__Service_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime8RegisterEPS_", &TextureDatabaseRuntime__Register_hook, &TextureDatabaseRuntime__Register_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime4LoadEPKcb21TextureDatabaseFormat", &TextureDatabaseRuntime__Load_hook, &TextureDatabaseRuntime__Load_orig);
-    if (void* hGta = dlopen("libGTASA.so", RTLD_LAZY)) {
-        if (void* sym = dlsym(hGta, "_Z13RLEDecompressPhjPKhjj")) {
-            CHook::InlineHook(sym, &RLEDecompress_hook, &RLEDecompress_orig);
-        }
-    }
+    CHook::InlineHook("_Z13RLEDecompressPhjPKhjj", &RLEDecompress_hook, &RLEDecompress_orig);
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);
     CHook::InstallPLT(g_libGTASA + 0x83DE90, &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);
     CHook::InlineHook("_Z10NvUtilInitv", &NvUtilInit_hook, &NvUtilInit);
