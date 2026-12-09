@@ -21,6 +21,8 @@ int GetVehicleSubtype(CVehicleGTA* pGtaVehicle);
 uintptr_t GetModelInfoByID(int iModelID);
 bool IsExistInfoForModel(int iModelID);
 bool IsValidModel(int iModelID);
+void MarkIdeModelIdUsed(int modelId);
+int RegisterCustomModelId(int origId, bool isPed);
 int TranslateCustomModelId(int modelId);
 int GetModelRefCounts(int iModel);
 bool IsValidPedModel(uint modelID);

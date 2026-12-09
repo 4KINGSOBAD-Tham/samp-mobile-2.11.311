@@ -1,3 +1,4 @@
+#include <unordered_map>
 #include "samp/main.h"
 #include "samp/Multiplayer/Multiplayer.h"
 #include "gta-reversed/game_sa/RenderWare/RenderWare.h"
@@ -1972,14 +1973,40 @@ bool IsValidPedModel(uint modelID)
     return false;
 }
 
+static bool g_usedIdeModelIds[20000] = { false };
+static std::unordered_map<int, int> g_customModelMap;
+
+void MarkIdeModelIdUsed(int modelId)
+{
+    if (modelId >= 0 && modelId < 20000)
+    {
+        g_usedIdeModelIds[modelId] = true;
+    }
+}
+
+int RegisterCustomModelId(int origId, bool isPed)
+{
+    auto it = g_customModelMap.find(origId);
+    if (it != g_customModelMap.end()) return it->second;
+
+    int startId = isPed ? 312 : 700;
+    int endId = isPed ? 399 : 18630;
+    for (int cand = startId; cand <= endId; ++cand)
+    {
+        if (!g_usedIdeModelIds[cand])
+        {
+            g_usedIdeModelIds[cand] = true;
+            g_customModelMap[origId] = cand;
+            return cand;
+        }
+    }
+    return origId;
+}
+
 int TranslateCustomModelId(int modelId)
 {
-    // Map 4king negative object IDs (-1001..-1214) into unused object slots 18500..18584 (>= 615)
-    // and 20001..20009 peds into unused ped slots 391..399
-    if (modelId <= -1001 && modelId >= -1049) return 18500 + (-modelId - 1001);
-    if (modelId <= -1100 && modelId >= -1114) return 18550 + (-modelId - 1100);
-    if (modelId <= -1200 && modelId >= -1214) return 18570 + (-modelId - 1200);
-    if (modelId >= 20001 && modelId <= 20009) return 391 + (modelId - 20001);
+    auto it = g_customModelMap.find(modelId);
+    if (it != g_customModelMap.end()) return it->second;
     return modelId;
 }
 

@@ -2076,6 +2076,7 @@ static const char* RewriteIdeLineModelId(const char* line, char* buf, size_t buf
 }
 
 static bool g_inLoadObjectTypes = false;
+static bool g_in4KingIde = false;
 
 static void RewriteIdeLineInPlace(char* line) {
     if (!line || !line[0]) return;
@@ -2084,13 +2085,21 @@ static void RewriteIdeLineInPlace(char* line) {
     char* endPtr = nullptr;
     long id = strtol(p, &endPtr, 10);
     if (endPtr && endPtr != p && (*endPtr == ',' || *endPtr == ' ' || *endPtr == '\t')) {
-        int mapped = TranslateCustomModelId((int)id);
-        if (mapped != (int)id) {
-            char rest[512];
-            strncpy(rest, endPtr, sizeof(rest) - 1);
-            rest[sizeof(rest) - 1] = '\0';
-            snprintf(p, 512 - (p - line), "%d%s", mapped, rest);
-            FLog("4king.ide LoadLine remap: %ld -> %d", id, mapped);
+        int iid = (int)id;
+        if (!g_in4KingIde) {
+            MarkIdeModelIdUsed(iid);
+            return;
+        }
+        if (iid < 0 || iid >= 20000) {
+            bool isPed = (iid >= 20000);
+            int mapped = RegisterCustomModelId(iid, isPed);
+            if (mapped != iid) {
+                char rest[512];
+                strncpy(rest, endPtr, sizeof(rest) - 1);
+                rest[sizeof(rest) - 1] = '\0';
+                snprintf(p, 512 - (p - line), "%d%s", mapped, rest);
+                FLog("4king.ide LoadLine remap: %ld -> %d", id, mapped);
+            }
         }
     }
 }
@@ -2107,8 +2116,10 @@ char* CFileLoader__LoadLine_hook(uintptr_t file) {
 void (*CFileLoader__LoadObjectTypes_orig)(const char* filename);
 void CFileLoader__LoadObjectTypes_hook(const char* filename) {
     g_inLoadObjectTypes = true;
+    g_in4KingIde = (filename && (strstr(filename, "4king") != nullptr || strstr(filename, "4KING") != nullptr));
     FLog("CFileLoader::LoadObjectTypes(%s)", filename ? filename : "null");
     CFileLoader__LoadObjectTypes_orig(filename);
+    g_in4KingIde = false;
     g_inLoadObjectTypes = false;
 }
 
