@@ -2209,14 +2209,12 @@ bool CGame__InitialiseRenderWare_hook() {
     InitGui();
     return true;
 }
-void (*TextureDatabaseRuntime__LoadFullTexture_orig)(uint32_t idx);
-void TextureDatabaseRuntime__LoadFullTexture_hook(uint32_t idx) {
-    static uint32_t s_count = 0;
-    s_count++;
-    if (s_count > 10) {
-        FLog("[TRACE] LoadFullTexture(idx=%u)", idx);
+uintptr_t (*RLEDecompress_orig)(uint8_t* dst, uint32_t dstSize, const uint8_t* src, uint32_t srcSize, uint32_t step);
+uintptr_t RLEDecompress_hook(uint8_t* dst, uint32_t dstSize, const uint8_t* src, uint32_t srcSize, uint32_t step) {
+    if (dstSize >= 524288 || srcSize >= 200000) {
+        FLog("[TRACE] RLEDecompress(dst=%p, dstSize=%u, src=%p, srcSize=%u, step=%u)", dst, dstSize, src, srcSize, step);
     }
-    TextureDatabaseRuntime__LoadFullTexture_orig(idx);
+    return RLEDecompress_orig(dst, dstSize, src, srcSize, step);
 }
 
 void InstallSpecialHooks()
@@ -2241,7 +2239,11 @@ void InstallSpecialHooks()
     CHook::InlineHook("_ZN15CAEStreamThread7ServiceEv", &CAEStreamThread__Service_hook, &CAEStreamThread__Service_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime8RegisterEPS_", &TextureDatabaseRuntime__Register_hook, &TextureDatabaseRuntime__Register_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime4LoadEPKcb21TextureDatabaseFormat", &TextureDatabaseRuntime__Load_hook, &TextureDatabaseRuntime__Load_orig);
-    CHook::InlineHook(g_libGTASA + 0x79590C, &TextureDatabaseRuntime__LoadFullTexture_hook, &TextureDatabaseRuntime__LoadFullTexture_orig);
+    if (void* hGta = dlopen("libGTASA.so", RTLD_LAZY)) {
+        if (void* sym = dlsym(hGta, "_Z13RLEDecompressPhjPKhjj")) {
+            CHook::InlineHook(sym, &RLEDecompress_hook, &RLEDecompress_orig);
+        }
+    }
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);
     CHook::InstallPLT(g_libGTASA + 0x83DE90, &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);
     CHook::InlineHook("_Z10NvUtilInitv", &NvUtilInit_hook, &NvUtilInit);
