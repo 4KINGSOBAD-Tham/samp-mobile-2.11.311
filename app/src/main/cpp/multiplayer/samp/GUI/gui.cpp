@@ -169,34 +169,69 @@ void UI::drawList()
         ImVec2 disp = ImGui::GetIO().DisplaySize;
         if (dl && disp.x > 0.0f && disp.y > 0.0f)
         {
+            static bool s_loggedWidgetDebug = false;
             for (int id : kBtnIds)
             {
                 CWidgetGta* w = CTouchInterface::m_pWidgets[id];
-                if (!w || !w->m_bEnabled || w->m_fOriginY < 0.0f || w->m_fOriginY > 5000.0f)
+                if (!w) continue;
+
+                if (!s_loggedWidgetDebug && (id == WidgetIDs::WIDGET_ATTACK || id == WidgetIDs::WIDGET_SPRINT || id == WidgetIDs::WIDGET_BUTTON_SPRINT))
+                {
+                    FLog("WIDGET[%d] en=%d orig=(%.3f,%.3f) scale=(%.3f,%.3f) rect=(%.3f,%.3f,%.3f,%.3f) pad=(%.3f,%.3f,%.3f,%.3f) disp=(%.0f,%.0f)",
+                        id, (int)w->m_bEnabled, w->m_fOriginX, w->m_fOriginY, w->m_fScaleX, w->m_fScaleY,
+                        w->m_RectScreen.left, w->m_RectScreen.top, w->m_RectScreen.right, w->m_RectScreen.bottom,
+                        w->m_RectPaddedScreen.left, w->m_RectPaddedScreen.top, w->m_RectPaddedScreen.right, w->m_RectPaddedScreen.bottom,
+                        disp.x, disp.y);
+                }
+
+                if (!w->m_bEnabled || w->m_fOriginY < 0.0f || w->m_fOriginY > 5000.0f)
                     continue;
 
-                const CRect* rect = &w->m_RectScreen;
-                float wPx = fabsf(rect->right - rect->left);
-                float hPx = fabsf(rect->bottom - rect->top);
-                if (wPx < 10.0f || hPx < 10.0f || wPx > 600.0f || hPx > 600.0f)
+                float cx = 0.0f, cy = 0.0f, r = 0.0f;
+                const CRect* rects[2] = { &w->m_RectScreen, &w->m_RectPaddedScreen };
+                for (int ri = 0; ri < 2 && r <= 0.0f; ++ri)
                 {
-                    rect = &w->m_RectPaddedScreen;
-                    wPx = fabsf(rect->right - rect->left);
-                    hPx = fabsf(rect->bottom - rect->top);
-                }
-
-                if (wPx >= 10.0f && hPx >= 10.0f && wPx <= 600.0f && hPx <= 600.0f)
-                {
-                    float cx = (rect->left + rect->right) * 0.5f;
-                    float cy = (rect->top + rect->bottom) * 0.5f;
-                    if (cx > 0.0f && cx < disp.x && cy > 0.0f && cy < disp.y)
+                    const CRect* rect = rects[ri];
+                    float wVal = fabsf(rect->right - rect->left);
+                    float hVal = fabsf(rect->bottom - rect->top);
+                    if (wVal >= 10.0f && hVal >= 10.0f && wVal <= 600.0f && hVal <= 600.0f)
                     {
-                        float r = fminf(wPx, hPx) * 0.5f;
-                        dl->AddCircleFilled(ImVec2(cx, cy), r, IM_COL32(12, 15, 22, 95), 36);
-                        dl->AddCircle(ImVec2(cx, cy), r, IM_COL32(255, 255, 255, 110), 36, 1.8f);
+                        cx = (rect->left + rect->right) * 0.5f;
+                        cy = (rect->top + rect->bottom) * 0.5f;
+                        r = fminf(wVal, hVal) * 0.5f;
+                    }
+                    else if (wVal > 0.01f && hVal > 0.01f && wVal <= 1.0f && hVal <= 1.0f)
+                    {
+                        cx = (rect->left + rect->right) * 0.5f * disp.x;
+                        cy = (rect->top + rect->bottom) * 0.5f * disp.y;
+                        r = fminf(wVal * disp.x, hVal * disp.y) * 0.5f;
                     }
                 }
+
+                // Fallback to m_fOriginX/Y + m_fScaleX/Y if CRect offsets differ in 2.11.311
+                if (r <= 0.0f && w->m_fOriginX > 0.0f && w->m_fScaleX > 0.0f && w->m_fScaleY > 0.0f)
+                {
+                    if (w->m_fOriginX <= 1.0f && w->m_fOriginY <= 1.0f && w->m_fScaleX <= 1.0f)
+                    {
+                        cx = w->m_fOriginX * disp.x;
+                        cy = w->m_fOriginY * disp.y;
+                        r = fminf(w->m_fScaleX * disp.x, w->m_fScaleY * disp.y);
+                    }
+                    else if (w->m_fOriginX < disp.x && w->m_fOriginY < disp.y && w->m_fScaleX <= 300.0f)
+                    {
+                        cx = w->m_fOriginX;
+                        cy = w->m_fOriginY;
+                        r = fminf(w->m_fScaleX, w->m_fScaleY);
+                    }
+                }
+
+                if (r >= 8.0f && r <= 250.0f && cx > 0.0f && cx < disp.x && cy > 0.0f && cy < disp.y)
+                {
+                    dl->AddCircleFilled(ImVec2(cx, cy), r, IM_COL32(12, 15, 22, 105), 36);
+                    dl->AddCircle(ImVec2(cx, cy), r, IM_COL32(255, 255, 255, 130), 36, 2.0f);
+                }
             }
+            s_loggedWidgetDebug = true;
         }
     }
     //if (pNetGame && pNetGame->GetPlayerBubblePool()) pNetGame->GetPlayerBubblePool()->Render(renderer());

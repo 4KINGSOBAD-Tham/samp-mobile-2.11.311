@@ -134,15 +134,35 @@ void RenderEffects() {
 
 
 
+extern void (*CHud__DrawRadar_orig)();
+extern void (*DrawCrosshair)(uintptr_t* thiz);
+extern void DrawCrosshair_hook(uintptr_t* thiz);
+
 void ShowHud()
 {
-    *(uint8_t*)(g_libGTASA + 0x9F13E8) = 1;
+    *(uint8_t*)(g_libGTASA + 0x9F13E8) = (pNetGame != nullptr) ? 0 : 1;
 }
 void MainLoop();
 void(*Render2dStuff)();
 void Render2dStuff_hook()
 {
     Render2dStuff();
+    if (pNetGame && pGame)
+    {
+        CPlayerPed* pPlayerPed = pGame->FindPlayerPed();
+        if (pPlayerPed && pPlayerPed->m_pPed && pPlayerPed->m_pPed->IsInVehicle() && CHud__DrawRadar_orig)
+        {
+            *(uint8_t*)(g_libGTASA + 0x9F13E8) = 1;
+            CHud__DrawRadar_orig();
+            *(uint8_t*)(g_libGTASA + 0x9F13E8) = 0;
+        }
+        if (DrawCrosshair)
+        {
+            *(uint8_t*)(g_libGTASA + 0x9F13E8) = 1;
+            DrawCrosshair_hook(nullptr);
+            *(uint8_t*)(g_libGTASA + 0x9F13E8) = 0;
+        }
+    }
     MainLoop();
     ShowHud();
     if(pNetGame)
@@ -1280,19 +1300,6 @@ void CHud__DrawRadar_hook()
     CHud__DrawRadar_orig();
 }
 
-void (*CHud__Draw_orig)();
-void CHud__Draw_hook()
-{
-    // Hide all vanilla top-right HUD (clock, money, health/armour, weapon icon);
-    // only draw Radar (when in vehicle) and Crosshairs (when aiming).
-    if (CHud__DrawRadar_orig) {
-        CHud__DrawRadar_hook();
-    }
-    if (DrawCrosshair) {
-        DrawCrosshair_hook(nullptr);
-    }
-}
-
 static char szLastBufferedName[40];
 int (*cHandlingDataMgr__FindExactWord)(uintptr_t *thiz, char* line, char* nameTable, int entrySize, int entryCount);
 int cHandlingDataMgr__FindExactWord_hook(uintptr_t *thiz, char* line, char* nameTable, int entrySize, int entryCount)
@@ -2269,9 +2276,6 @@ void InstallSpecialHooks()
     CHook::InlineHook("_Z27AtomicDefaultRenderCallBackP8RpAtomic", &AtomicDefaultRenderCallBack_hook, &AtomicDefaultRenderCallBack_orig);
     CHook::InlineHook("_ZN18CVisibilityPlugins12RenderEntityEPvf", &CVisibilityPlugins_RenderEntity_hook, &CVisibilityPlugins_RenderEntity_orig);
     CHook::InstallPLT(g_libGTASA+0x846B00, &CPlaceable_InitMatrixArray_hook, &CPlaceable_InitMatrixArray);
-    if (uintptr_t sym = GlossSymbolEx(g_libGTASA, "_ZN4CHud4DrawEv", nullptr)) {
-        CHook::InlineHook(sym, &CHud__Draw_hook, &CHud__Draw_orig);
-    }
     if (uintptr_t sym = GlossSymbolEx(g_libGTASA, "_ZN4CHud9DrawRadarEv", nullptr)) {
         CHook::InlineHook(sym, &CHud__DrawRadar_hook, &CHud__DrawRadar_orig);
     }
