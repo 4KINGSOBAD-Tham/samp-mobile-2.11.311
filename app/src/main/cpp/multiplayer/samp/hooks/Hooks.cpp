@@ -1,6 +1,7 @@
 #include <GLES2/gl2.h>
 #include <cmath>
 #include <unistd.h>
+#include <dlfcn.h>
 #include "samp/main.h"
 #include "vendor/patch/patch.h"
 #include "samp/Multiplayer/Multiplayer.h"
@@ -1899,11 +1900,32 @@ float CDraw__SetFOV_hook(float thiz, float a2)
 void(*CStreaming__Init2)();
 void CStreaming__Init2_hook()
 {
-    FLog("[TRACE] CStreaming::Init2 start");
+    FLog("[TRACE] CStreaming::Init2 start | stores: ped=%zu atomic=%zu clump=%zu veh=%zu wep=%zu",
+        CModelInfo::ms_pedModelInfoStore.m_nCount,
+        CModelInfo::ms_atomicModelInfoStore.m_nCount,
+        CModelInfo::ms_clumpModelInfoStore.m_nCount,
+        CModelInfo::ms_vehicleModelInfoStore.m_nCount,
+        CModelInfo::ms_weaponModelInfoStore.m_nCount);
     CStreaming__Init2();
     auto &msAvailable = CStreaming::ms_memoryAvailable;
     msAvailable = 0x20000000;
     FLog("[TRACE] CStreaming::Init2 end");
+}
+
+void (*CStreaming__LoadCdDirectory_archive_orig)(const char* filename, int archiveId);
+void CStreaming__LoadCdDirectory_archive_hook(const char* filename, int archiveId)
+{
+    FLog("[TRACE] LoadCdDirectory(%s, %d) start", filename ? filename : "null", archiveId);
+    CStreaming__LoadCdDirectory_archive_orig(filename, archiveId);
+    FLog("[TRACE] LoadCdDirectory(%s, %d) end", filename ? filename : "null", archiveId);
+}
+
+void (*CStreaming__LoadCdDirectory_all_orig)();
+void CStreaming__LoadCdDirectory_all_hook()
+{
+    FLog("[TRACE] LoadCdDirectory_all start");
+    CStreaming__LoadCdDirectory_all_orig();
+    FLog("[TRACE] LoadCdDirectory_all end");
 }
 
 int(*mpg123_param)(void* mh, int key, long val, int ZERO, double fval);
@@ -2190,6 +2212,14 @@ void InstallSpecialHooks()
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);
     CHook::InstallPLT(g_libGTASA + 0x83DE90, &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);
     CHook::InlineHook("_Z10NvUtilInitv", &NvUtilInit_hook, &NvUtilInit);
+    if (void* hGta = dlopen("libGTASA.so", RTLD_LAZY)) {
+        if (void* sym = dlsym(hGta, "_ZN10CStreaming15LoadCdDirectoryEPKci")) {
+            CHook::InlineHook(sym, &CStreaming__LoadCdDirectory_archive_hook, &CStreaming__LoadCdDirectory_archive_orig);
+        }
+        if (void* sym = dlsym(hGta, "_ZN10CStreaming15LoadCdDirectoryEv")) {
+            CHook::InlineHook(sym, &CStreaming__LoadCdDirectory_all_hook, &CStreaming__LoadCdDirectory_all_orig);
+        }
+    }
 
     CHook::RET("_ZN12CCutsceneMgr16LoadCutsceneDataEPKc"); // LoadCutsceneData
     CHook::RET("_ZN12CCutsceneMgr10InitialiseEv");			// CCutsceneMgr::Initialise
