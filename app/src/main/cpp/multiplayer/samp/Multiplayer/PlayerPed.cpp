@@ -544,7 +544,9 @@ void CPlayerPed::SetModelIndex(uint uiModel)
         CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo((int)uiModel);
         if (!pModelInfo || !pModelInfo->m_pRwObject)
         {
-            FLog("SetModelIndex: model %u missing m_pRwObject, fallback to 0", uiModel);
+            FLog("SetModelIndex: model %u (%s) missing m_pRwObject (loadState=%d), fallback to 0",
+                uiModel, (pModelInfo && pModelInfo->m_modelName[0]) ? pModelInfo->m_modelName : "null",
+                (int)CStreaming::GetInfo((int)uiModel).m_nLoadState);
             if (uiModel != 0 && CStreaming::TryLoadModel(0))
             {
                 uiModel = 0;

@@ -1993,7 +1993,8 @@ int RegisterCustomModelId(int origId, bool isPed)
     int endId = isPed ? 399 : 18630;
     for (int cand = startId; cand <= endId; ++cand)
     {
-        if (!g_usedIdeModelIds[cand])
+        if (isPed && cand >= 384 && cand <= 393) continue; // reserve CJ clothes slots
+        if (!g_usedIdeModelIds[cand] && CModelInfo::GetModelInfo(cand) == nullptr)
         {
             g_usedIdeModelIds[cand] = true;
             g_customModelMap[origId] = cand;
