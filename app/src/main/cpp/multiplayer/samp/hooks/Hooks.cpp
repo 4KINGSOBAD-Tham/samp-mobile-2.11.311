@@ -1789,7 +1789,7 @@ static uint32_t dwRLEDecompressSourceSize = 0;
 size_t (*OS_FileRead)(OSFile a1, void *buffer, size_t numBytes);
 size_t OS_FileRead_hook(OSFile a1, void *buffer, size_t numBytes)
 {
-    //dwRLEDecompressSourceSize = numBytes;
+    dwRLEDecompressSourceSize = (uint32_t)numBytes;
 
     return OS_FileRead(a1, buffer, numBytes);
 }
@@ -1798,8 +1798,13 @@ void (*RLEDecompress)(uint8_t* pDest, size_t uiDestSize, uint8_t const* pSrc, si
 void RLEDecompress_hook(uint8_t* pDest, size_t uiDestSize, const uint8_t* pSrc, size_t uiSegSize, uint32_t uiEscape) {
 
     if (!pDest || !pSrc || uiDestSize == 0 || uiSegSize == 0) {
-        // Обработка некорректных входных данных или размеров
-        // Здесь можно сгенерировать исключение или вернуть код ошибки
+        return;
+    }
+
+    if (dwRLEDecompressSourceSize == 0) {
+        if (RLEDecompress) {
+            RLEDecompress(pDest, uiDestSize, pSrc, uiSegSize, uiEscape);
+        }
         return;
     }
 
@@ -2209,13 +2214,6 @@ bool CGame__InitialiseRenderWare_hook() {
     InitGui();
     return true;
 }
-uintptr_t (*RLEDecompress_orig)(uint8_t* dst, uint32_t dstSize, const uint8_t* src, uint32_t srcSize, uint32_t step);
-uintptr_t RLEDecompress_hook(uint8_t* dst, uint32_t dstSize, const uint8_t* src, uint32_t srcSize, uint32_t step) {
-    if (dstSize >= 524288 || srcSize >= 200000) {
-        FLog("[TRACE] RLEDecompress(dst=%p, dstSize=%u, src=%p, srcSize=%u, step=%u)", dst, dstSize, src, srcSize, step);
-    }
-    return RLEDecompress_orig(dst, dstSize, src, srcSize, step);
-}
 
 void InstallSpecialHooks()
 {
@@ -2239,7 +2237,6 @@ void InstallSpecialHooks()
     CHook::InlineHook("_ZN15CAEStreamThread7ServiceEv", &CAEStreamThread__Service_hook, &CAEStreamThread__Service_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime8RegisterEPS_", &TextureDatabaseRuntime__Register_hook, &TextureDatabaseRuntime__Register_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime4LoadEPKcb21TextureDatabaseFormat", &TextureDatabaseRuntime__Load_hook, &TextureDatabaseRuntime__Load_orig);
-    CHook::InlineHook("_Z13RLEDecompressPhjPKhjj", &RLEDecompress_hook, &RLEDecompress_orig);
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);
     CHook::InstallPLT(g_libGTASA + 0x83DE90, &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);
     CHook::InlineHook("_Z10NvUtilInitv", &NvUtilInit_hook, &NvUtilInit);
@@ -2261,9 +2258,18 @@ void InstallSpecialHooks()
 
     CHook::RET("_ZN4CPed31RemoveWeaponWhenEnteringVehicleEi"); // CPed::RemoveWeaponWhenEnteringVehicle
 
-    //CHook::InstallPLT(g_libGTASA + 0x840708, &RLEDecompress_hook, &RLEDecompress);
-
-   // CHook::InlineHook("_Z11OS_FileReadPvS_i", &OS_FileRead_hook, &OS_FileRead);
+    if (void* hGta = dlopen("libGTASA.so", RTLD_LAZY)) {
+        if (void* sym = dlsym(hGta, "_Z13RLEDecompressPhjPKhjj")) {
+            CHook::InlineHook(reinterpret_cast<uintptr_t>(sym), &RLEDecompress_hook, &RLEDecompress);
+        }
+        const char* osReadSyms[] = { "_Z11OS_FileReadPvS_i", "_Z11OS_FileReadPvS_m", "_Z11OS_FileReadPvS_j" };
+        for (const char* s : osReadSyms) {
+            if (void* sym = dlsym(hGta, s)) {
+                CHook::InlineHook(reinterpret_cast<uintptr_t>(sym), &OS_FileRead_hook, &OS_FileRead);
+                break;
+            }
+        }
+    }
 
 	//CHook::InlineHook("_Z32_rxOpenGLDefaultAllInOneRenderCBP10RwResEntryPvhj", &rxOpenGLDefaultAllInOneRenderCB_hook, &rxOpenGLDefaultAllInOneRenderCB);
 	//CHook::InlineHook("_ZN25CCustomBuildingDNPipeline18CustomPipeRenderCBEP10RwResEntryPvhj", &CCustomBuildingDNPipeline__CustomPipeRenderCB_hook, &CCustomBuildingDNPipeline__CustomPipeRenderCB);
