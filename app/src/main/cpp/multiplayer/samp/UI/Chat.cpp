@@ -208,22 +208,6 @@ void Chat::draw(ImGuiRenderer* renderer)
         }
     }
 
-    ImVec2 pos = absolutePosition();
-    ImVec2 sz = size();
-    ImVec2 pMin(pos.x - 10.0f, pos.y - 6.0f);
-    ImVec2 pMax(pos.x + sz.x + 10.0f, pos.y + sz.y + 6.0f);
-
-    renderer->drawRect(pMin, pMax, ImColor(12, 14, 18, 145), true, 10.0f, 0.0f);
-    renderer->drawRect(pMin, pMax, ImColor(245, 196, 81, 110), false, 10.0f, 1.5f);
-    renderer->drawRect(
-        ImVec2(pMin.x + 1.0f, pMin.y + 8.0f),
-        ImVec2(pMin.x + 4.0f, pMax.y - 8.0f),
-        ImColor(245, 196, 81, 220),
-        true,
-        2.0f,
-        0.0f
-    );
-
     ListBox::draw(renderer);
 }
 

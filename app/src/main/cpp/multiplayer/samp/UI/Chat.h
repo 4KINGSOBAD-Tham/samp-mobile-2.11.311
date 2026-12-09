@@ -32,6 +32,23 @@ private:
 
     bool m_showingChat = true;
 
+    static void drawLinePill(ImGuiRenderer* renderer, float xMin, float yMin, float xMax, float yMax)
+    {
+        if (xMax <= xMin || yMax <= yMin) return;
+        ImVec2 pMin(xMin, yMin);
+        ImVec2 pMax(xMax, yMax);
+        renderer->drawRect(pMin, pMax, ImColor(12, 14, 18, 145), true, 6.0f, 0.0f);
+        renderer->drawRect(pMin, pMax, ImColor(245, 196, 81, 95), false, 6.0f, 1.0f);
+        renderer->drawRect(
+            ImVec2(pMin.x + 1.0f, pMin.y + 3.0f),
+            ImVec2(pMin.x + 3.5f, pMax.y - 3.0f),
+            ImColor(245, 196, 81, 220),
+            true,
+            1.5f,
+            0.0f
+        );
+    }
+
     class MessageItem : public ListBoxItem
     {
     public:
@@ -44,7 +61,17 @@ private:
         void performLayout() override
         {
             m_text->performLayout();
-            m_text->setPosition(ImVec2(0.0f, (height() - m_text->height()) / 2));
+            m_text->setPosition(ImVec2(8.0f, (height() - m_text->height()) / 2));
+        }
+
+        void draw(ImGuiRenderer* renderer) override
+        {
+            ImVec2 pos = m_text->absolutePosition();
+            ImVec2 sz = m_text->size();
+            if (sz.x > 1.0f) {
+                drawLinePill(renderer, pos.x - 6.0f, pos.y - 1.5f, pos.x + sz.x + 8.0f, pos.y + sz.y + 1.5f);
+            }
+            ListBoxItem::draw(renderer);
         }
 
     private:
@@ -65,10 +92,21 @@ private:
         void performLayout() override
         {
             m_nick->performLayout();
-            m_nick->setPosition(ImVec2(0.0f, (height() - m_nick->height()) / 2));
+            m_nick->setPosition(ImVec2(8.0f, (height() - m_nick->height()) / 2));
 
             m_text->performLayout();
             m_text->setPosition(ImVec2(m_nick->position().x + m_nick->width(), (height() - m_text->height()) / 2));
+        }
+
+        void draw(ImGuiRenderer* renderer) override
+        {
+            ImVec2 nPos = m_nick->absolutePosition();
+            ImVec2 tPos = m_text->absolutePosition();
+            ImVec2 tSz = m_text->size();
+            float yMin = (nPos.y < tPos.y) ? nPos.y : tPos.y;
+            float yMax = (nPos.y + m_nick->height() > tPos.y + tSz.y) ? (nPos.y + m_nick->height()) : (tPos.y + tSz.y);
+            drawLinePill(renderer, nPos.x - 6.0f, yMin - 1.5f, tPos.x + tSz.x + 8.0f, yMax + 1.5f);
+            ListBoxItem::draw(renderer);
         }
 
     private:

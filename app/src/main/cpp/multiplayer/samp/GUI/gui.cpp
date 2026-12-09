@@ -17,6 +17,7 @@
 #include "gta-reversed/game_sa/Pools.h"
 #include "samp/Multiplayer/CGPS.h"
 #include "samp/Utils/JNIUtil.h"
+#include "gta-reversed/game_sa/Widgets/TouchInterface.h"
 
 extern GPS* pGPS;
 
@@ -146,6 +147,42 @@ void UI::drawList()
 
     if (pPlayerTags) pPlayerTags->Render(renderer());
     if (pNetGame && pNetGame->GetTextLabelPool()) pNetGame->GetTextLabelPool()->Render(renderer());
+
+    if (CTouchInterface::m_pWidgets && pGame && pNetGame)
+    {
+        static const int kBtnIds[] = {
+            WidgetIDs::WIDGET_ENTER_CAR,
+            WidgetIDs::WIDGET_ATTACK,
+            WidgetIDs::WIDGET_ACCELERATE,
+            WidgetIDs::WIDGET_BRAKE,
+            WidgetIDs::WIDGET_HANDBRAKE,
+            WidgetIDs::WIDGET_HORN,
+            WidgetIDs::WIDGET_CAM_TOGGLE,
+            WidgetIDs::WIDGET_NITRO,
+            WidgetIDs::WIDGET_BUTTON_SPRINT,
+            WidgetIDs::WIDGET_BUTTON_CROUCH,
+            WidgetIDs::WIDGET_BUTTON_DIVE,
+            WidgetIDs::WIDGET_BUTTON_SWIM
+        };
+        ImDrawList* dl = ImGui::GetBackgroundDrawList();
+        if (dl)
+        {
+            for (int id : kBtnIds)
+            {
+                CWidgetGta* w = CTouchInterface::m_pWidgets[id];
+                if (w && w->m_bEnabled && w->m_fOriginY >= 0.0f &&
+                    w->m_RectScreen.right > w->m_RectScreen.left &&
+                    w->m_RectScreen.bottom > w->m_RectScreen.top)
+                {
+                    float cx = (w->m_RectScreen.left + w->m_RectScreen.right) * 0.5f;
+                    float cy = (w->m_RectScreen.top + w->m_RectScreen.bottom) * 0.5f;
+                    float r = (w->m_RectScreen.right - w->m_RectScreen.left) * 0.5f;
+                    dl->AddCircleFilled(ImVec2(cx, cy), r, IM_COL32(15, 22, 35, 70), 32);
+                    dl->AddCircle(ImVec2(cx, cy), r, IM_COL32(255, 255, 255, 115), 32, 2.0f);
+                }
+            }
+        }
+    }
     //if (pNetGame && pNetGame->GetPlayerBubblePool()) pNetGame->GetPlayerBubblePool()->Render(renderer());
 
     if (pGPS) pGPS->DoPathDraw();

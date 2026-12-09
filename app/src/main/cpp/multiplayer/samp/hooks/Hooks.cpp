@@ -2259,6 +2259,9 @@ void InstallSpecialHooks()
     if (uintptr_t sym = GlossSymbolEx(g_libGTASA, "_ZN4CHud9DrawRadarEv", nullptr)) {
         CHook::InlineHook(sym, &CHud__DrawRadar_hook, &CHud__DrawRadar_orig);
     }
+    if (uintptr_t sym = GlossSymbolEx(g_libGTASA, "_ZN4CHud14DrawPlayerInfoEv", nullptr)) {
+        CHook::RET(sym);
+    }
 
 }
 RwFrame * (*CClumpModelInfo__GetFrameFromId)(RpClump * a1, int32 a2);
