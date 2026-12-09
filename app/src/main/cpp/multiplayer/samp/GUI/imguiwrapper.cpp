@@ -1,3 +1,4 @@
+#include <unistd.h>
 #include "samp/main.h"
 #include "imguiwrapper.h"
 #include "uisettings.h"
@@ -58,8 +59,39 @@ bool ImGuiWrapper::initialize()
         0
     };
 
-    ImFont* font = io.Fonts->AddFontFromFileTTF(m_fontPath.c_str(),
-                                                UISettings::fontSize(), &fontCfg, ranges);
+    ImFont* font = nullptr;
+    if (access(m_fontPath.c_str(), F_OK) == 0)
+    {
+        font = io.Fonts->AddFontFromFileTTF(m_fontPath.c_str(),
+                                            UISettings::fontSize(), &fontCfg, ranges);
+    }
+    if (font == nullptr && access("/system/fonts/Roboto-Regular.ttf", F_OK) == 0)
+    {
+        FLog("Font %s missing, falling back to /system/fonts/Roboto-Regular.ttf", m_fontPath.c_str());
+        static const ImWchar latinRanges[] = { 0x0020, 0x00FF, 0x2010, 0x205E, 0 };
+        font = io.Fonts->AddFontFromFileTTF("/system/fonts/Roboto-Regular.ttf",
+                                            UISettings::fontSize(), &fontCfg, latinRanges);
+        if (font != nullptr && access("/system/fonts/NotoSansThai-Regular.ttf", F_OK) == 0)
+        {
+            ImFontConfig thaiCfg = fontCfg;
+            thaiCfg.MergeMode = true;
+            static const ImWchar thaiRanges[] = { 0x0E00, 0x0E5B, 0 };
+            io.Fonts->AddFontFromFileTTF("/system/fonts/NotoSansThai-Regular.ttf",
+                                         UISettings::fontSize(), &thaiCfg, thaiRanges);
+        }
+    }
+    if (font == nullptr && access("/system/fonts/DroidSans.ttf", F_OK) == 0)
+    {
+        FLog("Falling back to /system/fonts/DroidSans.ttf");
+        static const ImWchar latinRanges[] = { 0x0020, 0x00FF, 0 };
+        font = io.Fonts->AddFontFromFileTTF("/system/fonts/DroidSans.ttf",
+                                            UISettings::fontSize(), &fontCfg, latinRanges);
+    }
+    if (font == nullptr)
+    {
+        FLog("Using ImGui default font");
+        font = io.Fonts->AddFontDefault();
+    }
 
     if (font == nullptr)
     {
