@@ -186,6 +186,44 @@ bool Chat::commandClient(const std::string& command)
 void Chat::draw(ImGuiRenderer* renderer)
 {
     if (!m_showingChat) return;
+
+    bool inVeh = (pGame && pGame->FindPlayerPed() && pGame->FindPlayerPed()->m_pPed && pGame->FindPlayerPed()->m_pPed->IsInVehicle());
+    ImVec2 targetChatPos = inVeh
+        ? UISettings::chatPos()
+        : ImVec2(UISettings::buttonPanelPos().x + 12.0f, UISettings::chatPos().y * 0.35f);
+    ImVec2 targetBtnPos = inVeh
+        ? UISettings::buttonPanelPos()
+        : ImVec2(targetChatPos.x, targetChatPos.y + size().y + 12.0f);
+
+    if (position().x != targetChatPos.x || position().y != targetChatPos.y)
+    {
+        setPosition(targetChatPos);
+    }
+    if (pUI && pUI->buttonpanel())
+    {
+        ImVec2 bp = pUI->buttonpanel()->position();
+        if (bp.x != targetBtnPos.x || bp.y != targetBtnPos.y)
+        {
+            pUI->buttonpanel()->setPosition(targetBtnPos);
+        }
+    }
+
+    ImVec2 pos = absolutePosition();
+    ImVec2 sz = size();
+    ImVec2 pMin(pos.x - 10.0f, pos.y - 6.0f);
+    ImVec2 pMax(pos.x + sz.x + 10.0f, pos.y + sz.y + 6.0f);
+
+    renderer->drawRect(pMin, pMax, ImColor(12, 14, 18, 145), true, 10.0f, 0.0f);
+    renderer->drawRect(pMin, pMax, ImColor(245, 196, 81, 110), false, 10.0f, 1.5f);
+    renderer->drawRect(
+        ImVec2(pMin.x + 1.0f, pMin.y + 8.0f),
+        ImVec2(pMin.x + 4.0f, pMax.y - 8.0f),
+        ImColor(245, 196, 81, 220),
+        true,
+        2.0f,
+        0.0f
+    );
+
     ListBox::draw(renderer);
 }
 

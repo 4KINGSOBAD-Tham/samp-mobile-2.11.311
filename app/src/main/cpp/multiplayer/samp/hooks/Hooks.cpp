@@ -1266,6 +1266,20 @@ void DrawRadarMask_hook()
 //#endif
 }
 
+void (*CHud__DrawRadar_orig)();
+void CHud__DrawRadar_hook()
+{
+    if (pGame && pNetGame)
+    {
+        CPlayerPed* pPlayerPed = pGame->FindPlayerPed();
+        if (pPlayerPed && pPlayerPed->m_pPed && !pPlayerPed->m_pPed->IsInVehicle())
+        {
+            return;
+        }
+    }
+    CHud__DrawRadar_orig();
+}
+
 static char szLastBufferedName[40];
 int (*cHandlingDataMgr__FindExactWord)(uintptr_t *thiz, char* line, char* nameTable, int entrySize, int entryCount);
 int cHandlingDataMgr__FindExactWord_hook(uintptr_t *thiz, char* line, char* nameTable, int entrySize, int entryCount)
@@ -2242,6 +2256,9 @@ void InstallSpecialHooks()
     CHook::InlineHook("_Z27AtomicDefaultRenderCallBackP8RpAtomic", &AtomicDefaultRenderCallBack_hook, &AtomicDefaultRenderCallBack_orig);
     CHook::InlineHook("_ZN18CVisibilityPlugins12RenderEntityEPvf", &CVisibilityPlugins_RenderEntity_hook, &CVisibilityPlugins_RenderEntity_orig);
     CHook::InstallPLT(g_libGTASA+0x846B00, &CPlaceable_InitMatrixArray_hook, &CPlaceable_InitMatrixArray);
+    if (uintptr_t sym = GlossSymbolEx(g_libGTASA, "_ZN4CHud9DrawRadarEv", nullptr)) {
+        CHook::InlineHook(sym, &CHud__DrawRadar_hook, &CHud__DrawRadar_orig);
+    }
 
 }
 RwFrame * (*CClumpModelInfo__GetFrameFromId)(RpClump * a1, int32 a2);
