@@ -2052,6 +2052,19 @@ TextureDatabaseRuntime* TextureDatabaseRuntime__Load_hook(const char* withName, 
     }
     return TextureDatabaseRuntime__Load_orig(withName, fullyLoad, forcedFormat);
 }
+void (*CAEStreamThread__Service_orig)(void* thiz);
+void CAEStreamThread__Service_hook(void* thiz) {
+    static int hasStreams = -1;
+    if (hasStreams == -1) {
+        std::string p = BuildStoragePath("audio/streams/ambience.osw");
+        hasStreams = (access(p.c_str(), F_OK) == 0) ? 1 : 0;
+        if (!hasStreams) {
+            FLog("audio/streams/ambience.osw missing, skipping CAEStreamThread::Service to prevent ZIPFile crash");
+        }
+    }
+    if (!hasStreams) return;
+    CAEStreamThread__Service_orig(thiz);
+}
 bool (*CGame__InitialiseRenderWare)();
 bool CGame__InitialiseRenderWare_hook() {
     FLog("Loading SAMP texture database..");
@@ -2068,6 +2081,7 @@ void InstallSpecialHooks()
 
     InstallUrezHooks();
 
+    CHook::InlineHook("_ZN15CAEStreamThread7ServiceEv", &CAEStreamThread__Service_hook, &CAEStreamThread__Service_orig);
     CHook::InlineHook("_ZN22TextureDatabaseRuntime4LoadEPKcb21TextureDatabaseFormat", &TextureDatabaseRuntime__Load_hook, &TextureDatabaseRuntime__Load_orig);
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);
     CHook::InstallPLT(g_libGTASA + 0x83DE90, &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);
