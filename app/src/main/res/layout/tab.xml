@@ -127,13 +127,13 @@
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
-                    android:layout_width="95dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="21dp"
                     android:layout_marginTop="12dp"
                     android:layout_marginEnd="212dp"
                     android:fontFamily="@font/montserrat_bold"
                     android:gravity="center_vertical"
-                    android:text="Kurdish RolePlay"
+                    android:text="4 KING OF LEGEND"
                     android:textColor="@color/progress_gray"
                     android:textSize="10sp"
                     app:layout_constraintEnd_toEndOf="parent"
