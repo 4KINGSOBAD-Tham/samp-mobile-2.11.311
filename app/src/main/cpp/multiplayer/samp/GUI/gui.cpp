@@ -148,7 +148,7 @@ void UI::drawList()
     if (pPlayerTags) pPlayerTags->Render(renderer());
     if (pNetGame && pNetGame->GetTextLabelPool()) pNetGame->GetTextLabelPool()->Render(renderer());
 
-    if (CTouchInterface::m_pWidgets && pGame && pNetGame)
+    if (CTouchInterface::m_pWidgets && pNetGame)
     {
         static const int kBtnIds[] = {
             WidgetIDs::WIDGET_ENTER_CAR,
