@@ -1525,7 +1525,7 @@ static uint32_t s_dlModelsSeen = 0;
 
 void ModelData(RPCParameters *rpcParams)
 {
-	if (!pNetGame || !pNetGame->m_pRakClient) return;
+	if (!pNetGame || !pNetGame->GetRakClient()) return;
 	RakNet::BitStream bsData(rpcParams->input, (rpcParams->numberOfBitsOfData / 8) + 1, false);
 	uint32_t index = 0;
 	uint32_t count = 0;
@@ -1541,7 +1541,7 @@ void ModelData(RPCParameters *rpcParams)
 		RakNet::BitStream bsFinish;
 		uint8_t unused = 128;
 		bsFinish.Write(unused);
-		pNetGame->m_pRakClient->RPC(&RPC_FinishedDownloading, &bsFinish, HIGH_PRIORITY, RELIABLE, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
+		pNetGame->GetRakClient()->RPC(&RPC_FinishedDownloading, &bsFinish, HIGH_PRIORITY, RELIABLE, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
 		FLog("[TRACE] ModelData(%u/%u) -> sent RPC_FinishedDownloading(184)", index, count);
 	}
 }
