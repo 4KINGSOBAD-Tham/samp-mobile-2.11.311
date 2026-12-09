@@ -126,6 +126,12 @@ void ScrSetSpawnInfo(RPCParameters *rpcParams)
 	PLAYER_SPAWN_INFO spawnInfo;
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	bsData.Read((char*)&spawnInfo, sizeof(PLAYER_SPAWN_INFO));
+	if (iBitLength >= (int)(sizeof(PLAYER_SPAWN_INFO) + 4) * 8) {
+		int32_t iCustomSkin = 0;
+		bsData.Read(iCustomSkin);
+		if (iCustomSkin != 0) spawnInfo.iSkin = iCustomSkin;
+	}
+	spawnInfo.iSkin = TranslateCustomModelId(spawnInfo.iSkin);
 
 	pNetGame->GetPlayerPool()->GetLocalPlayer()->SetSpawnInfo(&spawnInfo);
 

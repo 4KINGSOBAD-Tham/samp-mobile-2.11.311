@@ -531,14 +531,32 @@ void CPlayerPed::SetModelIndex(uint uiModel)
         auto oldModelId = m_pPed->m_nModelIndex;
 
         if (!CStreaming::TryLoadModel(uiModel))
-            return;
+        {
+            if (uiModel == 0 || !CStreaming::TryLoadModel(0))
+                return;
+            uiModel = 0;
+        }
+
+        CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo((int)uiModel);
+        if (!pModelInfo || !pModelInfo->m_pRwObject)
+        {
+            FLog("SetModelIndex: model %u missing m_pRwObject, fallback to 0", uiModel);
+            if (uiModel != 0 && CStreaming::TryLoadModel(0))
+            {
+                uiModel = 0;
+                pModelInfo = CModelInfo::GetModelInfo(0);
+            }
+            if (!pModelInfo || !pModelInfo->m_pRwObject)
+                return;
+        }
 
         // CEntity::DeleteRwObject();
         m_pPed->m_nModelIndex = uiModel;
 
         m_pPed->SetModelIndex(uiModel);
 
-        CStreaming::RemoveModelIfNoRefs(oldModelId);
+        if (oldModelId != uiModel)
+            CStreaming::RemoveModelIfNoRefs(oldModelId);
     }
 }
 

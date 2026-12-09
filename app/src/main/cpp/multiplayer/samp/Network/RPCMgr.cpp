@@ -351,6 +351,11 @@ void RequestClass(RPCParameters *rpcParams)
 
 	bsData.Read(byteRequestOutcome);
 	bsData.Read((char*)&SpawnInfo, sizeof(PLAYER_SPAWN_INFO));
+	if (iBitLength >= (int)(1 + sizeof(PLAYER_SPAWN_INFO) + 4) * 8) {
+		int32_t iCustomSkin = 0;
+		bsData.Read(iCustomSkin);
+		if (iCustomSkin != 0) SpawnInfo.iSkin = iCustomSkin;
+	}
 	SpawnInfo.iSkin = TranslateCustomModelId(SpawnInfo.iSkin);
 
 	Log::addParameter("byteRequestOutcome", byteRequestOutcome);
@@ -603,6 +608,11 @@ void WorldPlayerAdd(RPCParameters *rpcParams)
 	bsData.Read(playerId);
 	bsData.Read(byteTeam);
 	bsData.Read(iSkin);
+	if (iBitLength >= 432) {
+		int32_t iCustomSkin = 0;
+		bsData.Read(iCustomSkin);
+		if (iCustomSkin != 0) iSkin = iCustomSkin;
+	}
 	iSkin = TranslateCustomModelId(iSkin);
 	bsData.Read(vecPos.x);
 	bsData.Read(vecPos.y);
