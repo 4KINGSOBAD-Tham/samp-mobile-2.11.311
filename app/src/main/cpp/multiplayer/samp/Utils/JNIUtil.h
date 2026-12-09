@@ -51,6 +51,7 @@ public:
 
 	void ShowEditObject();
 	void HideEditObject();
+	void HandleCefMessage(const char* msg);
 
     jobject activity;
     jmethodID s_setPauseState;
@@ -71,6 +72,7 @@ public:
     jmethodID s_updateSpeedInfo;
     jmethodID s_showSpeed;
     jmethodID s_hideSpeed;
+    jmethodID s_handleCefMessage;
 };
 
 extern CJavaWrapper* g_pJavaWrapper;

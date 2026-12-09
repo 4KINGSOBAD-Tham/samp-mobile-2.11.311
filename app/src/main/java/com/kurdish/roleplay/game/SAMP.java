@@ -11,6 +11,7 @@ import android.widget.Toast;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.joom.paranoid.Obfuscate;
 import com.kurdish.roleplay.game.ui.AttachEdit;
+import com.kurdish.roleplay.game.ui.CefOverlayManager;
 import com.kurdish.roleplay.game.ui.CustomKeyboard;
 import com.kurdish.roleplay.game.ui.Hud;
 import com.kurdish.roleplay.game.ui.LoadingScreen;
@@ -35,6 +36,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     private AttachEdit mAttachEdit;
     private LoadingScreen mLoadingScreen;
+    private CefOverlayManager mCefOverlay;
     Tab mTab = null;
     Hud mHud = null;
     Speedometer mSpeedometer = null;
@@ -222,6 +224,23 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         runOnUiThread(() -> mAttachEdit.hide());
     }
 
+    private native void nativeSendCefCommand(String cmd);
+
+    public void sendCefCommand(String cmd) {
+        if (cmd == null || cmd.isEmpty()) return;
+        try {
+            nativeSendCefCommand(cmd);
+        } catch (UnsatisfiedLinkError e) {
+            Log.e(TAG, "nativeSendCefCommand missing", e);
+        }
+    }
+
+    public void handleCefMessage(String msg) {
+        if (mCefOverlay != null && msg != null) {
+            mCefOverlay.handleServerMessage(msg);
+        }
+    }
+
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -240,6 +259,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
         mSpeedometer = new Speedometer(this);
         mTab = new Tab(this);
+        mCefOverlay = new CefOverlayManager(this);
         instance = this;
 
         try {

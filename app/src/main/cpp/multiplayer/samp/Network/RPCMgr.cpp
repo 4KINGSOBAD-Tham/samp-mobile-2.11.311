@@ -332,6 +332,11 @@ void ClientMessage(RPCParameters *rpcParams)
 	{
 		bsData.Read(szMsg, dwStrLen);
 		szMsg[dwStrLen] = '\0';
+		if (strncmp(szMsg, "$cef:", 5) == 0)
+		{
+			if (pJavaWrapper) pJavaWrapper->HandleCefMessage(szMsg);
+			return;
+		}
 		Log::addParameter("szMsg", szMsg);
 		if (pUI) pUI->chat()->addClientMessage(Encoding::cp2utf(szMsg), UI::fixcolor(dwColor));
 	}

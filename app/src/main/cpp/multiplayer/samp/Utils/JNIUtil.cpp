@@ -67,6 +67,7 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
     s_updateSpeedInfo = env->GetMethodID(clas, "updateSpeedInfo", "(IIIIIIII)V");
     s_showSpeed = env->GetMethodID(clas, "showSpeed", "()V");
     s_hideSpeed = env->GetMethodID(clas, "hideSpeed", "()V");
+    s_handleCefMessage = env->GetMethodID(clas, "handleCefMessage", "(Ljava/lang/String;)V");
 
     env->DeleteLocalRef(clas);
 }
@@ -84,6 +85,19 @@ void CJavaWrapper::HideKeyboard()
     JNIEnv* p;
     javaVM->GetEnv((void**)&p, JNI_VERSION_1_6);
     p->CallVoidMethod(activity, s_hideInputLayout);
+    EXCEPTION_CHECK(p);
+}
+
+void CJavaWrapper::HandleCefMessage(const char* msg)
+{
+    if (!msg || !msg[0] || !s_handleCefMessage) return;
+    JNIEnv* p = GetEnv();
+    if (!p) return;
+    jstring jMsg = p->NewStringUTF(msg);
+    if (jMsg) {
+        p->CallVoidMethod(activity, s_handleCefMessage, jMsg);
+        p->DeleteLocalRef(jMsg);
+    }
     EXCEPTION_CHECK(p);
 }
 

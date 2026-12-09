@@ -351,6 +351,16 @@ extern "C" {
 			pUI->keyboard()->sendForGB(pEnv, thiz, str);
 		}
 	}
+	JNIEXPORT void JNICALL Java_com_kurdish_roleplay_game_SAMP_nativeSendCefCommand(JNIEnv *pEnv, jobject thiz, jstring cmd)
+	{
+		if (!cmd) return;
+		const char* utfCmd = pEnv->GetStringUTFChars(cmd, nullptr);
+		if (utfCmd) {
+			extern void EnqueueCefCommand(const char* cmd);
+			EnqueueCefCommand(utfCmd);
+			pEnv->ReleaseStringUTFChars(cmd, utfCmd);
+		}
+	}
 	JNIEXPORT void JNICALL Java_com_kurdish_roleplay_game_SAMP_onEventBackPressed(JNIEnv *pEnv, jobject thiz)
 	{
 		if(pSettings)
@@ -401,6 +411,35 @@ extern "C"
     }
 }
 
+#include <mutex>
+#include <queue>
+
+static std::mutex g_cefCmdMutex;
+static std::queue<std::string> g_cefCmdQueue;
+
+void EnqueueCefCommand(const char* cmd)
+{
+	if (!cmd || !cmd[0]) return;
+	std::lock_guard<std::mutex> lock(g_cefCmdMutex);
+	if (g_cefCmdQueue.size() < 64) {
+		g_cefCmdQueue.emplace(cmd);
+	}
+}
+
+static void ProcessCefCommandQueue()
+{
+	if (!pNetGame) return;
+	std::queue<std::string> local;
+	{
+		std::lock_guard<std::mutex> lock(g_cefCmdMutex);
+		std::swap(local, g_cefCmdQueue);
+	}
+	while (!local.empty()) {
+		pNetGame->SendChatCommand(local.front().c_str());
+		local.pop();
+	}
+}
+
 void MainLoop()
 {
 	if (pGame->bIsGameExiting) return;
@@ -415,6 +454,7 @@ void MainLoop()
 
 	if (pNetGame) {
 		pNetGame->Process();
+		ProcessCefCommandQueue();
 	}
 
 	if (pAudioStream) {
