@@ -1974,10 +1974,11 @@ bool IsValidPedModel(uint modelID)
 
 int TranslateCustomModelId(int modelId)
 {
-    // Map 4king negative object IDs (-1001..-1214) and 20001..20009 peds into unused GTA:SA slots 312..399
-    if (modelId <= -1001 && modelId >= -1049) return 312 + (-modelId - 1001);
-    if (modelId <= -1100 && modelId >= -1114) return 361 + (-modelId - 1100);
-    if (modelId <= -1200 && modelId >= -1214) return 376 + (-modelId - 1200);
+    // Map 4king negative object IDs (-1001..-1214) into unused object slots 18500..18584 (>= 615)
+    // and 20001..20009 peds into unused ped slots 391..399
+    if (modelId <= -1001 && modelId >= -1049) return 18500 + (-modelId - 1001);
+    if (modelId <= -1100 && modelId >= -1114) return 18550 + (-modelId - 1100);
+    if (modelId <= -1200 && modelId >= -1214) return 18570 + (-modelId - 1200);
     if (modelId >= 20001 && modelId <= 20009) return 391 + (modelId - 20001);
     return modelId;
 }
