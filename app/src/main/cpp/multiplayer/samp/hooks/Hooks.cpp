@@ -1,5 +1,6 @@
 #include <GLES2/gl2.h>
 #include <cmath>
+#include <unistd.h>
 #include "samp/main.h"
 #include "vendor/patch/patch.h"
 #include "samp/Multiplayer/Multiplayer.h"
@@ -2006,6 +2007,32 @@ void InstallCrashFixHooks()
 
 }
 void InitGui();
+TextureDatabaseRuntime* (*TextureDatabaseRuntime__Load_orig)(const char* withName, bool fullyLoad, TextureDatabaseFormat forcedFormat);
+TextureDatabaseRuntime* TextureDatabaseRuntime__Load_hook(const char* withName, bool fullyLoad, TextureDatabaseFormat forcedFormat) {
+    if (withName && withName[0]) {
+        std::string dxtPath = BuildStoragePath(string_format("texdb/%s/%s.dxt.tmb", withName, withName).c_str());
+        if (access(dxtPath.c_str(), F_OK) != 0 &&
+            (forcedFormat == TextureDatabaseFormat::DF_Default || forcedFormat == TextureDatabaseFormat::DF_DXT)) {
+            std::string pvrPath = BuildStoragePath(string_format("texdb/%s/%s.pvr.tmb", withName, withName).c_str());
+            std::string etcPath = BuildStoragePath(string_format("texdb/%s/%s.etc.tmb", withName, withName).c_str());
+            std::string uncPath = BuildStoragePath(string_format("texdb/%s/%s.unc.tmb", withName, withName).c_str());
+            if (access(pvrPath.c_str(), F_OK) == 0) {
+                FLog("texdb/%s: .dxt.tmb missing, using DF_PVR", withName);
+                forcedFormat = TextureDatabaseFormat::DF_PVR;
+            } else if (access(etcPath.c_str(), F_OK) == 0) {
+                FLog("texdb/%s: .dxt.tmb missing, using DF_ETC", withName);
+                forcedFormat = TextureDatabaseFormat::DF_ETC;
+            } else if (access(uncPath.c_str(), F_OK) == 0) {
+                FLog("texdb/%s: .dxt.tmb missing, using DF_UNC", withName);
+                forcedFormat = TextureDatabaseFormat::DF_UNC;
+            } else if (strcmp(withName, "samp") == 0) {
+                FLog("texdb/samp not found, skipping load to prevent crash");
+                return nullptr;
+            }
+        }
+    }
+    return TextureDatabaseRuntime__Load_orig(withName, fullyLoad, forcedFormat);
+}
 bool (*CGame__InitialiseRenderWare)();
 bool CGame__InitialiseRenderWare_hook() {
     FLog("Loading SAMP texture database..");
@@ -2022,6 +2049,7 @@ void InstallSpecialHooks()
 
     InstallUrezHooks();
 
+    CHook::InlineHook("_ZN22TextureDatabaseRuntime4LoadEPKcb21TextureDatabaseFormat", &TextureDatabaseRuntime__Load_hook, &TextureDatabaseRuntime__Load_orig);
     CHook::InlineHook("_ZN5CGame20InitialiseRenderWareEv", &CGame__InitialiseRenderWare_hook, &CGame__InitialiseRenderWare);
     CHook::InstallPLT(g_libGTASA + 0x83DE90, &StartGameScreen__OnNewGameCheck_hook, &StartGameScreen__OnNewGameCheck);
     CHook::InlineHook("_Z10NvUtilInitv", &NvUtilInit_hook, &NvUtilInit);
