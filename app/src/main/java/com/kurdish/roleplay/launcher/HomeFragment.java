@@ -1,5 +1,6 @@
 package com.kurdish.roleplay.launcher;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -15,6 +16,7 @@ import androidx.fragment.app.Fragment;
 
 import com.kurdish.roleplay.R;
 import com.kurdish.roleplay.game.SAMP;
+import com.kurdish.roleplay.launcher.util.FileIntegrityChecker;
 import com.kurdish.roleplay.launcher.util.GameStorage;
 import com.kurdish.roleplay.launcher.util.RemoteConfigManager;
 import com.kurdish.roleplay.launcher.util.SampQueryAPI;
@@ -61,14 +63,53 @@ public class HomeFragment extends Fragment {
                 return;
             }
             saveNicknameToIni(nick);
-
-            Intent intent = new Intent(requireActivity(), SAMP.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-            requireActivity().overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            verifyAndLaunchGame();
         });
 
         return view;
+    }
+
+    private void verifyAndLaunchGame() {
+        if (!isAdded()) return;
+        final AlertDialog progressDialog = new AlertDialog.Builder(requireContext())
+                .setTitle("กำลังตรวจสอบไฟล์เกม")
+                .setMessage("กำลังเชื่อมต่อเซิร์ฟเวอร์ตรวจสอบ...")
+                .setCancelable(false)
+                .create();
+        progressDialog.show();
+
+        FileIntegrityChecker.verifyAsync(requireContext(), new FileIntegrityChecker.Callback() {
+            @Override
+            public void onProgress(int checked, int total, String currentFile) {
+                if (!isAdded()) return;
+                progressDialog.setMessage("กำลังตรวจสอบ (" + checked + "/" + total + ")\n" + currentFile);
+            }
+
+            @Override
+            public void onResult(boolean passed, String message, java.util.List<String> issues) {
+                if (progressDialog.isShowing()) {
+                    progressDialog.dismiss();
+                }
+                if (!isAdded()) return;
+
+                if (passed) {
+                    Intent intent = new Intent(requireActivity(), SAMP.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    startActivity(intent);
+                    requireActivity().overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+                } else {
+                    StringBuilder sb = new StringBuilder(message).append("\n\n");
+                    for (String issue : issues) {
+                        sb.append("• ").append(issue).append("\n");
+                    }
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle("ไม่สามารถเข้าเกมได้")
+                            .setMessage(sb.toString().trim())
+                            .setPositiveButton("ตกลง", null)
+                            .show();
+                }
+            }
+        });
     }
 
     private void loadNicknameFromIni() {
