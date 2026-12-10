@@ -8,7 +8,6 @@
 #include <vector>
 #include <string>
 #include <cctype>
-#include <new>
 #include "gta-reversed/game_sa/Collision/ColModel.h"
 #include "samp/main.h"
 #include "vendor/patch/patch.h"
@@ -2323,9 +2322,9 @@ CColModel* Load4KingModelCollision(int modelId) {
     ColCacheEntry& entry = itCol->second;
     if (entry.payload.empty()) return nullptr;
 
-    void* rawMem = calloc(1, sizeof(CColModel));
-    if (!rawMem) return nullptr;
-    CColModel* cm = new (rawMem) CColModel();
+    CColModel* cm = (CColModel*)calloc(1, sizeof(CColModel));
+    if (!cm) return nullptr;
+    cm->m_bIsActive = 1;
 
     bool ok = false;
     if (entry.ver == '3' && fnVer3) {
@@ -2343,7 +2342,7 @@ CColModel* Load4KingModelCollision(int modelId) {
     }
 
     if (!ok) {
-        free(rawMem);
+        free(cm);
         return nullptr;
     }
 

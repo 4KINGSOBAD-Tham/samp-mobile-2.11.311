@@ -5,6 +5,7 @@
 #include "gta-reversed/game_sa/RenderWare/RenderWare.h"
 #include "gta-reversed/game_sa/Streaming.h"
 #include "gta-reversed/game_sa/Models/ModelInfo.h"
+#include "gta-reversed/game_sa/Collision/ColModel.h"
 
 #include <algorithm>
 #include <cmath>
