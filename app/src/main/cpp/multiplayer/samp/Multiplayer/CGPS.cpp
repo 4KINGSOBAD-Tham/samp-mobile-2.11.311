@@ -323,7 +323,7 @@ void GPS::RenderWazeOnRadar() {
     if (wazePoints.empty()) return;
     if (!pGame) return;
 
-    uint32_t wazeColor = 0x880000BD;
+    uint32_t wazeColor = 0xFF2222FF;
     float zoneSize = 4.0f;
 
     for (size_t i = 0; i < wazePoints.size(); i++) {
@@ -382,6 +382,29 @@ void GPS::RenderMarker() {
 
     auto drawList = ImGui::GetBackgroundDrawList();
     if (!drawList) return;
+
+    // Bright red 3D ground ring so checkpoint is clearly visible even if game cylinder is dark
+    {
+        const int segs = 20;
+        const float ringRadius = 2.0f;
+        ImVec2 ringPts[20];
+        bool allOk = true;
+        for (int i = 0; i < segs; i++) {
+            float a = (float)i * (2.0f * 3.1415926f / (float)segs);
+            CVector wp(GPS::to.x + ringRadius * cosf(a), GPS::to.y + ringRadius * sinf(a), GPS::to.z + 0.15f);
+            CVector sp;
+            CSprite::CalcScreenCoors(wp, &sp, nullptr, nullptr, false, false);
+            if (sp.z < 1.0f) {
+                allOk = false;
+                break;
+            }
+            ringPts[i] = ImVec2(sp.x, sp.y);
+        }
+        if (allOk) {
+            drawList->AddConvexPolyFilled(ringPts, segs, IM_COL32(255, 35, 35, 75));
+            drawList->AddPolyline(ringPts, segs, IM_COL32(255, 50, 50, 235), true, 3.0f);
+        }
+    }
 
     float boxSize = 60.0f;
     float t = (float)ImGui::GetTime();

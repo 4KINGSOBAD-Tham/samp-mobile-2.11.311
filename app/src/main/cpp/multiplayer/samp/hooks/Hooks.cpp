@@ -2178,29 +2178,43 @@ char* CFileLoader__LoadLine_hook(uintptr_t file) {
 }
 
 static void Load4KingCollisionFolder() {
-    typedef bool (*LoadColFn)(const char*, unsigned char);
-    static LoadColFn fnLoadCol = nullptr;
+    typedef bool (*LoadColPathFn)(const char*, unsigned char);
+    typedef bool (*LoadColMemFn)(unsigned char*, unsigned int, unsigned char);
+    static LoadColPathFn fnLoadColPath = nullptr;
+    static LoadColMemFn fnLoadColMem = nullptr;
     static bool triedResolve = false;
+
     if (!triedResolve) {
         triedResolve = true;
-        void* handle = dlopen("libGTASA.so", RTLD_NOLOAD);
-        if (handle) {
-            const char* syms[] = {
-                "_ZN11CFileLoader17LoadCollisionFileEPKch",
-                "_ZN11CFileLoader17LoadCollisionFileEPKcb",
-                "_ZN11CFileLoader17LoadCollisionFileEPKci"
+        const char* pathSyms[] = {
+            "_ZN11CFileLoader17LoadCollisionFileEPKch",
+            "_ZN11CFileLoader17LoadCollisionFileEPKcb",
+            "_ZN11CFileLoader17LoadCollisionFileEPKci"
+        };
+        for (const char* s : pathSyms) {
+            if (uintptr_t sym = GlossSymbolEx(g_libGTASA, s, nullptr)) {
+                fnLoadColPath = (LoadColPathFn)sym;
+                break;
+            }
+        }
+        if (!fnLoadColPath) {
+            const char* memSyms[] = {
+                "_ZN11CFileLoader17LoadCollisionFileEPhjh",
+                "_ZN11CFileLoader17LoadCollisionFileEPKhjh",
+                "_ZN11CFileLoader17LoadCollisionFileEPhji",
+                "_ZN11CFileLoader26LoadCollisionFileFirstTimeEPhjh"
             };
-            for (const char* s : syms) {
-                void* p = dlsym(handle, s);
-                if (p) {
-                    fnLoadCol = (LoadColFn)p;
+            for (const char* s : memSyms) {
+                if (uintptr_t sym = GlossSymbolEx(g_libGTASA, s, nullptr)) {
+                    fnLoadColMem = (LoadColMemFn)sym;
                     break;
                 }
             }
         }
     }
-    if (!fnLoadCol) {
-        FLog("4king.col: LoadCollisionFile symbol not found");
+
+    if (!fnLoadColPath && !fnLoadColMem) {
+        FLog("4king.col: LoadCollisionFile symbol not found via GlossSymbolEx");
         return;
     }
 
@@ -2218,14 +2232,32 @@ static void Load4KingCollisionFolder() {
         if (!name || name[0] == '.') continue;
         size_t len = strlen(name);
         if (len > 4 && strcasecmp(name + len - 4, ".col") == 0) {
-            char relPath[256];
-            snprintf(relPath, sizeof(relPath), "texdb/4king/%s", name);
-            fnLoadCol(relPath, 0);
-            count++;
+            if (fnLoadColPath) {
+                char relPath[256];
+                snprintf(relPath, sizeof(relPath), "texdb/4king/%s", name);
+                fnLoadColPath(relPath, 0);
+                count++;
+            } else if (fnLoadColMem) {
+                std::string fullPath = dirPath + "/" + name;
+                FILE* f = fopen(fullPath.c_str(), "rb");
+                if (f) {
+                    fseek(f, 0, SEEK_END);
+                    long sz = ftell(f);
+                    fseek(f, 0, SEEK_SET);
+                    if (sz > 0 && sz < 16 * 1024 * 1024) {
+                        std::vector<unsigned char> buf((size_t)sz);
+                        if (fread(buf.data(), 1, (size_t)sz, f) == (size_t)sz) {
+                            fnLoadColMem(buf.data(), (unsigned int)sz, 0);
+                            count++;
+                        }
+                    }
+                    fclose(f);
+                }
+            }
         }
     }
     closedir(dir);
-    FLog("4king.col: auto-loaded %d .col files from texdb/4king", count);
+    FLog("4king.col: auto-loaded %d .col files (path=%p mem=%p)", count, (void*)fnLoadColPath, (void*)fnLoadColMem);
 }
 
 void (*CFileLoader__LoadObjectTypes_orig)(const char* filename);
