@@ -22,6 +22,7 @@
 
 extern GPS* pGPS;
 
+extern CGame* pGame;
 extern CNetGame* pNetGame;
 extern CPlayerTags* pPlayerTags;
 extern UI* pUI;
