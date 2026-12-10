@@ -256,7 +256,7 @@ void UI::drawList()
             const float rightEdge = disp.x - disp.x * 0.014f;
             const float topY = disp.y * 0.145f;
 
-            const char* labels[3] = { "N", u8"กระเป๋า", u8"ตั้งค่า" };
+            const char* labels[3] = { "N", "กระเป๋า", "ตั้งค่า" };
             float widths[3];
             for (int i = 0; i < 3; ++i)
             {
@@ -325,7 +325,7 @@ void UI::touchEvent(const ImVec2& pos, TouchType type)
             const float rightEdge = disp.x - disp.x * 0.014f;
             const float topY = disp.y * 0.145f;
 
-            const char* labels[3] = { "N", u8"กระเป๋า", u8"ตั้งค่า" };
+            const char* labels[3] = { "N", "กระเป๋า", "ตั้งค่า" };
             float widths[3];
             for (int i = 0; i < 3; ++i)
             {
