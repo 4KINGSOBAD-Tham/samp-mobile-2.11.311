@@ -93,8 +93,12 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 		if (!mi || !CStreaming::IsModelLoaded(iModel)) return;
 		if (mi->GetColModel() == nullptr)
 		{
-			extern bool Load4KingModelCollision(int modelId, CBaseModelInfo* mi);
-			Load4KingModelCollision(iModel, mi);
+			extern CColModel* Load4KingModelCollision(int modelId);
+			if (CColModel* customCol = Load4KingModelCollision(iModel))
+			{
+				mi->m_pColModel = customCol;
+				mi->bDoWeOwnTheColModel = 0;
+			}
 		}
 		if (mi->GetColModel() == nullptr)
 		{

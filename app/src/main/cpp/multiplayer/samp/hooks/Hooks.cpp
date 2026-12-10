@@ -8,6 +8,7 @@
 #include <vector>
 #include <string>
 #include <cctype>
+#include <new>
 #include "gta-reversed/game_sa/Collision/ColModel.h"
 #include "samp/main.h"
 #include "vendor/patch/patch.h"
@@ -2288,10 +2289,9 @@ static void EnsureColCacheLoaded() {
     FLog("4king.col: cached %d entries from %d .col files", (int)g_ColCache.size(), fileCount);
 }
 
-bool Load4KingModelCollision(int modelId, CBaseModelInfo* mi) {
-    if (!mi) return false;
+CColModel* Load4KingModelCollision(int modelId) {
     auto itName = g_CustomModelNames.find(modelId);
-    if (itName == g_CustomModelNames.end()) return false;
+    if (itName == g_CustomModelNames.end()) return nullptr;
 
     EnsureColCacheLoaded();
     auto itCol = g_ColCache.find(itName->second);
@@ -2304,7 +2304,7 @@ bool Load4KingModelCollision(int modelId, CBaseModelInfo* mi) {
             }
         }
     }
-    if (itCol == g_ColCache.end()) return false;
+    if (itCol == g_ColCache.end()) return nullptr;
 
     typedef void (*LoadVer234Fn)(unsigned char*, unsigned int, CColModel&, const char*);
     typedef void (*LoadVer1Fn)(unsigned char*, CColModel&);
@@ -2321,10 +2321,10 @@ bool Load4KingModelCollision(int modelId, CBaseModelInfo* mi) {
     }
 
     ColCacheEntry& entry = itCol->second;
-    if (entry.payload.empty()) return false;
+    if (entry.payload.empty()) return nullptr;
 
     void* rawMem = calloc(1, sizeof(CColModel));
-    if (!rawMem) return false;
+    if (!rawMem) return nullptr;
     CColModel* cm = new (rawMem) CColModel();
 
     bool ok = false;
@@ -2344,13 +2344,11 @@ bool Load4KingModelCollision(int modelId, CBaseModelInfo* mi) {
 
     if (!ok) {
         free(rawMem);
-        return false;
+        return nullptr;
     }
 
-    mi->m_pColModel = cm;
-    mi->bDoWeOwnTheColModel = 0;
     FLog("4king.col: attached model=%d (%s) ver=COL%c", modelId, itName->second.c_str(), entry.ver);
-    return true;
+    return cm;
 }
 
 void (*CFileLoader__LoadObjectTypes_orig)(const char* filename);
