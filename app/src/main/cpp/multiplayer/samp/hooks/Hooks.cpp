@@ -4,6 +4,11 @@
 #include <dlfcn.h>
 #include <dirent.h>
 #include <strings.h>
+#include <unordered_map>
+#include <vector>
+#include <string>
+#include <cctype>
+#include "gta-reversed/game_sa/Collision/ColModel.h"
 #include "samp/main.h"
 #include "vendor/patch/patch.h"
 #include "samp/Multiplayer/Multiplayer.h"
@@ -2142,6 +2147,31 @@ static const char* RewriteIdeLineModelId(const char* line, char* buf, size_t buf
     return line;
 }
 
+static std::unordered_map<int, std::string> g_CustomModelNames;
+
+static std::string ToLowerAscii(const char* s) {
+    std::string out;
+    if (!s) return out;
+    for (; *s; ++s) out.push_back((char)std::tolower((unsigned char)*s));
+    return out;
+}
+
+static void RecordIdeModelName(int mappedId, const char* restAfterId) {
+    if (!restAfterId) return;
+    const char* p = restAfterId;
+    while (*p == ' ' || *p == '\t' || *p == ',') p++;
+    if (!*p) return;
+    char nameBuf[64];
+    int idx = 0;
+    while (*p && *p != ',' && *p != ' ' && *p != '\t' && *p != '\r' && *p != '\n' && idx < 63) {
+        nameBuf[idx++] = *p++;
+    }
+    nameBuf[idx] = '\0';
+    if (idx > 0) {
+        g_CustomModelNames[mappedId] = ToLowerAscii(nameBuf);
+    }
+}
+
 static void RewriteIdeLineInPlace(char* line) {
     if (!line || !line[0]) return;
     char* p = line;
@@ -2157,6 +2187,9 @@ static void RewriteIdeLineInPlace(char* line) {
         if (iid < 0 || iid >= 20000) {
             bool isPed = (iid >= 20000);
             int mapped = RegisterCustomModelId(iid, isPed);
+            if (!isPed) {
+                RecordIdeModelName(mapped, endPtr);
+            }
             if (mapped != iid) {
                 char rest[512];
                 strncpy(rest, endPtr, sizeof(rest) - 1);
@@ -2177,46 +2210,18 @@ char* CFileLoader__LoadLine_hook(uintptr_t file) {
     return line;
 }
 
-static void Load4KingCollisionFolder() {
-    typedef bool (*LoadColPathFn)(const char*, unsigned char);
-    typedef bool (*LoadColMemFn)(unsigned char*, unsigned int, unsigned char);
-    static LoadColPathFn fnLoadColPath = nullptr;
-    static LoadColMemFn fnLoadColMem = nullptr;
-    static bool triedResolve = false;
+struct ColCacheEntry {
+    char ver;
+    std::string modelName;
+    std::vector<unsigned char> payload;
+};
 
-    if (!triedResolve) {
-        triedResolve = true;
-        const char* pathSyms[] = {
-            "_ZN11CFileLoader17LoadCollisionFileEPKch",
-            "_ZN11CFileLoader17LoadCollisionFileEPKcb",
-            "_ZN11CFileLoader17LoadCollisionFileEPKci"
-        };
-        for (const char* s : pathSyms) {
-            if (uintptr_t sym = GlossSymbolEx(g_libGTASA, s, nullptr)) {
-                fnLoadColPath = (LoadColPathFn)sym;
-                break;
-            }
-        }
-        if (!fnLoadColPath) {
-            const char* memSyms[] = {
-                "_ZN11CFileLoader17LoadCollisionFileEPhjh",
-                "_ZN11CFileLoader17LoadCollisionFileEPKhjh",
-                "_ZN11CFileLoader17LoadCollisionFileEPhji",
-                "_ZN11CFileLoader26LoadCollisionFileFirstTimeEPhjh"
-            };
-            for (const char* s : memSyms) {
-                if (uintptr_t sym = GlossSymbolEx(g_libGTASA, s, nullptr)) {
-                    fnLoadColMem = (LoadColMemFn)sym;
-                    break;
-                }
-            }
-        }
-    }
+static std::unordered_map<std::string, ColCacheEntry> g_ColCache;
+static bool g_ColCacheLoaded = false;
 
-    if (!fnLoadColPath && !fnLoadColMem) {
-        FLog("4king.col: LoadCollisionFile symbol not found via GlossSymbolEx");
-        return;
-    }
+static void EnsureColCacheLoaded() {
+    if (g_ColCacheLoaded) return;
+    g_ColCacheLoaded = true;
 
     std::string dirPath = BuildStoragePath("texdb/4king");
     DIR* dir = opendir(dirPath.c_str());
@@ -2225,52 +2230,136 @@ static void Load4KingCollisionFolder() {
         return;
     }
 
-    int count = 0;
+    int fileCount = 0;
     struct dirent* ent = nullptr;
     while ((ent = readdir(dir)) != nullptr) {
         const char* name = ent->d_name;
         if (!name || name[0] == '.') continue;
         size_t len = strlen(name);
-        if (len > 4 && strcasecmp(name + len - 4, ".col") == 0) {
-            if (fnLoadColPath) {
-                char relPath[256];
-                snprintf(relPath, sizeof(relPath), "texdb/4king/%s", name);
-                fnLoadColPath(relPath, 0);
-                count++;
-            } else if (fnLoadColMem) {
-                std::string fullPath = dirPath + "/" + name;
-                FILE* f = fopen(fullPath.c_str(), "rb");
-                if (f) {
-                    fseek(f, 0, SEEK_END);
-                    long sz = ftell(f);
-                    fseek(f, 0, SEEK_SET);
-                    if (sz > 0 && sz < 16 * 1024 * 1024) {
-                        std::vector<unsigned char> buf((size_t)sz);
-                        if (fread(buf.data(), 1, (size_t)sz, f) == (size_t)sz) {
-                            fnLoadColMem(buf.data(), (unsigned int)sz, 0);
-                            count++;
-                        }
+        if (len <= 4 || strcasecmp(name + len - 4, ".col") != 0) continue;
+
+        std::string fullPath = dirPath + "/" + name;
+        FILE* f = fopen(fullPath.c_str(), "rb");
+        if (!f) continue;
+
+        fseek(f, 0, SEEK_END);
+        long sz = ftell(f);
+        fseek(f, 0, SEEK_SET);
+        if (sz >= 32 && sz < 16 * 1024 * 1024) {
+            std::vector<unsigned char> buf((size_t)sz);
+            if (fread(buf.data(), 1, (size_t)sz, f) == (size_t)sz) {
+                fileCount++;
+                std::string stem = ToLowerAscii(std::string(name, len - 4).c_str());
+                size_t offset = 0;
+                int entriesInFile = 0;
+                while (offset + 32 <= buf.size()) {
+                    const unsigned char* hdr = buf.data() + offset;
+                    if (hdr[0] != 'C' || hdr[1] != 'O' || hdr[2] != 'L') break;
+                    char ver = (char)hdr[3];
+                    if (ver != 'L' && ver != '2' && ver != '3' && ver != '4') break;
+
+                    uint32_t bodySize = *(const uint32_t*)(hdr + 4);
+                    if (bodySize < 24 || offset + 8 + bodySize > buf.size()) break;
+
+                    char mName[23];
+                    memcpy(mName, hdr + 8, 22);
+                    mName[22] = '\0';
+                    std::string key = ToLowerAscii(mName);
+
+                    ColCacheEntry entry;
+                    entry.ver = ver;
+                    entry.modelName = mName;
+                    entry.payload.assign(hdr + 32, hdr + 8 + bodySize);
+
+                    if (!key.empty()) {
+                        g_ColCache[key] = entry;
                     }
-                    fclose(f);
+                    if (entriesInFile == 0 && !stem.empty() && g_ColCache.find(stem) == g_ColCache.end()) {
+                        g_ColCache[stem] = entry;
+                    }
+                    entriesInFile++;
+                    offset += 8 + bodySize;
                 }
             }
         }
+        fclose(f);
     }
     closedir(dir);
-    FLog("4king.col: auto-loaded %d .col files (path=%p mem=%p)", count, (void*)fnLoadColPath, (void*)fnLoadColMem);
+    FLog("4king.col: cached %d entries from %d .col files", (int)g_ColCache.size(), fileCount);
+}
+
+bool Load4KingModelCollision(int modelId, CBaseModelInfo* mi) {
+    if (!mi) return false;
+    auto itName = g_CustomModelNames.find(modelId);
+    if (itName == g_CustomModelNames.end()) return false;
+
+    EnsureColCacheLoaded();
+    auto itCol = g_ColCache.find(itName->second);
+    if (itCol == g_ColCache.end()) {
+        // Fallback: match stem like cement.col for cement_4kings
+        for (const auto& kv : g_ColCache) {
+            if (itName->second.rfind(kv.first, 0) == 0 || kv.first.rfind(itName->second, 0) == 0) {
+                itCol = g_ColCache.find(kv.first);
+                break;
+            }
+        }
+    }
+    if (itCol == g_ColCache.end()) return false;
+
+    typedef void (*LoadVer234Fn)(unsigned char*, unsigned int, CColModel&, const char*);
+    typedef void (*LoadVer1Fn)(unsigned char*, CColModel&);
+    static LoadVer234Fn fnVer2 = nullptr, fnVer3 = nullptr, fnVer4 = nullptr;
+    static LoadVer1Fn fnVer1 = nullptr;
+    static bool symsTried = false;
+    if (!symsTried) {
+        symsTried = true;
+        fnVer2 = (LoadVer234Fn)GlossSymbolEx(g_libGTASA, "_ZN11CFileLoader22LoadCollisionModelVer2EPhjR9CColModelPKc", nullptr);
+        fnVer3 = (LoadVer234Fn)GlossSymbolEx(g_libGTASA, "_ZN11CFileLoader22LoadCollisionModelVer3EPhjR9CColModelPKc", nullptr);
+        fnVer4 = (LoadVer234Fn)GlossSymbolEx(g_libGTASA, "_ZN11CFileLoader22LoadCollisionModelVer4EPhjR9CColModelPKc", nullptr);
+        fnVer1 = (LoadVer1Fn)GlossSymbolEx(g_libGTASA, "_ZN11CFileLoader18LoadCollisionModelEPhR9CColModel", nullptr);
+        FLog("4king.col: syms v1=%p v2=%p v3=%p v4=%p", (void*)fnVer1, (void*)fnVer2, (void*)fnVer3, (void*)fnVer4);
+    }
+
+    ColCacheEntry& entry = itCol->second;
+    if (entry.payload.empty()) return false;
+
+    void* rawMem = calloc(1, sizeof(CColModel));
+    if (!rawMem) return false;
+    CColModel* cm = new (rawMem) CColModel();
+
+    bool ok = false;
+    if (entry.ver == '3' && fnVer3) {
+        fnVer3(entry.payload.data(), (unsigned int)entry.payload.size(), *cm, entry.modelName.c_str());
+        ok = true;
+    } else if (entry.ver == '2' && fnVer2) {
+        fnVer2(entry.payload.data(), (unsigned int)entry.payload.size(), *cm, entry.modelName.c_str());
+        ok = true;
+    } else if (entry.ver == '4' && fnVer4) {
+        fnVer4(entry.payload.data(), (unsigned int)entry.payload.size(), *cm, entry.modelName.c_str());
+        ok = true;
+    } else if (entry.ver == 'L' && fnVer1) {
+        fnVer1(entry.payload.data(), *cm);
+        ok = true;
+    }
+
+    if (!ok) {
+        free(rawMem);
+        return false;
+    }
+
+    mi->m_pColModel = cm;
+    mi->bDoWeOwnTheColModel = 0;
+    FLog("4king.col: attached model=%d (%s) ver=COL%c", modelId, itName->second.c_str(), entry.ver);
+    return true;
 }
 
 void (*CFileLoader__LoadObjectTypes_orig)(const char* filename);
 void CFileLoader__LoadObjectTypes_hook(const char* filename) {
     g_inLoadObjectTypes = true;
     g_in4KingIde = (filename && (strstr(filename, "4king") != nullptr || strstr(filename, "4KING") != nullptr));
-    bool was4King = g_in4KingIde;
     CFileLoader__LoadObjectTypes_orig(filename);
     g_in4KingIde = false;
     g_inLoadObjectTypes = false;
-    if (was4King) {
-        Load4KingCollisionFolder();
-    }
 }
 
 int (*CFileLoader__LoadObject_orig)(const char* line);

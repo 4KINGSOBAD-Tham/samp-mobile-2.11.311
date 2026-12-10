@@ -93,6 +93,11 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 		if (!mi || !CStreaming::IsModelLoaded(iModel)) return;
 		if (mi->GetColModel() == nullptr)
 		{
+			extern bool Load4KingModelCollision(int modelId, CBaseModelInfo* mi);
+			Load4KingModelCollision(iModel, mi);
+		}
+		if (mi->GetColModel() == nullptr)
+		{
 			if (!CStreaming::IsModelLoaded(1337))
 			{
 				CStreaming::RequestModel(1337, 0x2);
