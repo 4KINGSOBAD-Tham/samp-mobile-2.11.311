@@ -242,6 +242,12 @@ void UI::drawList()
 
     if (pGPS) pGPS->DoPathDraw();
 
+    for (const auto& renderCallback : CVoiceRender::renderCallbacks) {
+        if (renderCallback != nullptr) {
+            renderCallback();
+        }
+    }
+
     // 4 KINGS Quick Action Pills (N, กระเป๋า, ตั้งค่า) under top-right HUD
     if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
     {
