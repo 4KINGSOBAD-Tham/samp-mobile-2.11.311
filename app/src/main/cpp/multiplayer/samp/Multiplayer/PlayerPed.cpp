@@ -2376,6 +2376,12 @@ void CPlayerPed::ProcessAttach()
 
         if (!m_pPed->IsAdded() || !m_pPed->m_pRwClump || !needRender)
         {
+            static uint32_t s_skipLog = 0;
+            uint32_t now = GetTickCount();
+            if (now - s_skipLog >= 2000) {
+                s_skipLog = now;
+                FLog("ProcessAttach skip: added=%d clump=%p needRender=%d", (int)m_pPed->IsAdded(), m_pPed->m_pRwClump, (int)needRender);
+            }
             continue;
         }
 
@@ -2461,6 +2467,18 @@ void CPlayerPed::ProcessAttach()
         pObject->m_pEntity->UpdateRW();
         pObject->m_pEntity->UpdateRwFrame();
         pObject->m_pEntity->Add();
+
+        static uint32_t s_okLog = 0;
+        uint32_t now = GetTickCount();
+        if (now - s_okLog >= 2000) {
+            s_okLog = now;
+            CVector pedPos = m_pPed->GetPosition();
+            FLog("ProcessAttach OK: model=%u bone=%u iID=%d ped=(%.2f,%.2f,%.2f) bonePos=(%.2f,%.2f,%.2f) final=(%.2f,%.2f,%.2f)",
+                 attach.dwModelId, attach.dwBone, iID,
+                 pedPos.x, pedPos.y, pedPos.z,
+                 boneMatrix->pos.x, boneMatrix->pos.y, boneMatrix->pos.z,
+                 finalPos.x, finalPos.y, finalPos.z);
+        }
     }
 }
 
