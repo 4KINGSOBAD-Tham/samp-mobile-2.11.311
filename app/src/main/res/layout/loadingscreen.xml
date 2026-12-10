@@ -3,8 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_gradient_modern"
+    android:background="#08040A"
     android:id="@+id/mainLayoutContainer">
+
+    <!-- 60fps Canvas Effects Layer (Lightning, Shockwaves, Embers) -->
+    <FrameLayout
+        android:id="@+id/effectsLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
     <!-- Animated Background Elements -->
     <ImageView
@@ -36,10 +42,10 @@
         android:padding="3dp"
         android:layout_marginTop="0dp"
         app:cardBackgroundColor="@android:color/transparent"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="10dp"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="14dp"
 
-        app:layout_constraintWidth_percent="0.44"
+        app:layout_constraintWidth_percent="0.46"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"

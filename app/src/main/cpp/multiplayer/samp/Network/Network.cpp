@@ -486,6 +486,10 @@ void CNetGame::ProcessPools()
 		GetMenuPool()->Process();
 	}
 
+	if (GetObjectPool()) {
+		GetObjectPool()->Process();
+	}
+
 }	
 // 0.3.7
 void CNetGame::ProcessLoadingScreen()

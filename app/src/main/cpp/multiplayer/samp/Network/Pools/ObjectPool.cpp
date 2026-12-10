@@ -63,6 +63,8 @@ void CObjectPool::Process()
 
     uint32_t dwThisTick = GetTickCount();
     float fElapsedTime = (dwThisTick - s_dwLastTick) / 1000.0f;
+    if (fElapsedTime < 0.0f) fElapsedTime = 0.0f;
+    if (fElapsedTime > 0.1f) fElapsedTime = 0.1f;
 
     for (OBJECTID i = 0; i < MAX_OBJECTS; i++)
     {
