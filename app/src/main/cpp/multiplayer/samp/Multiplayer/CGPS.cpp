@@ -319,7 +319,7 @@ void GPS::UpdateWazePath() {
     }
 }
 
-void GPS::RenderWazeOnRadar() {
+void GPS::RenderWazeOnRadar(uint32_t unk) {
     if (wazePoints.empty()) return;
     if (!pGame) return;
 
@@ -335,7 +335,7 @@ void GPS::RenderWazeOnRadar() {
         zoneCoords[2] = wazePoints[i].x + zoneSize;
         zoneCoords[3] = wazePoints[i].y + zoneSize;
 
-        pGame->DrawGangZone(zoneCoords, wazeColor, 1);
+        pGame->DrawGangZone(zoneCoords, wazeColor, unk);
     }
 }
 

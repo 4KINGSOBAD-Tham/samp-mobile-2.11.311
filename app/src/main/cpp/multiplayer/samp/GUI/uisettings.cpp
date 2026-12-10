@@ -56,7 +56,7 @@ float UISettings::m_dialogListItemHeight = 30.0f;
 
 /* buttonpanel */
 ImVec2 UISettings::m_buttonPanelPos = ImVec2(5.0f, 150.0f/*150.0f*/);
-ImVec2 UISettings::m_buttonPanelSize = ImVec2(620.0f, 50.0f);
+ImVec2 UISettings::m_buttonPanelSize = ImVec2(380.0f, 50.0f);
 
 /* voice button */
 ImVec2 UISettings::m_buttonVoicePos = ImVec2(500.0f, 180.0f/*170.0f*/);

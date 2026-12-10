@@ -55,7 +55,7 @@ public:
     static void DoPathDraw();
     static void Set(CVector pos, bool toggle);
     static void RenderMarker();
-    static void RenderWazeOnRadar();
+    static void RenderWazeOnRadar(uint32_t unk = 0);
     static bool LoadGPSData();
 
 private:

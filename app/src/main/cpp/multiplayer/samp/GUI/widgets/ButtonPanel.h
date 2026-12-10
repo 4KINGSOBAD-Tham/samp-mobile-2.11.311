@@ -11,9 +11,6 @@ public:
     OButton* m_bOpen;
     Button* m_bTab;
     Button* m_bSV;
-    Button* m_bQuickN;
-    Button* m_bBag;
-    Button* m_bSettings;
 
 private:
     Button* m_bAlt;

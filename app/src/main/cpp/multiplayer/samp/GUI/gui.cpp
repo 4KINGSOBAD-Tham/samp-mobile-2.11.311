@@ -1,6 +1,7 @@
 #include "samp/main.h"
 #include "samp/Multiplayer/Multiplayer.h"
 #include "samp/Network/Network.h"
+#include "samp/Network/LocalPlayer.h"
 #include "gui.h"
 #include "samp/UI/PlayerTags.h"
 #include "samp/Network/Pools/PlayerBubblePool.h"
@@ -240,6 +241,50 @@ void UI::drawList()
 
     if (pGPS) pGPS->DoPathDraw();
 
+    // 4 KINGS Quick Action Pills (N, กระเป๋า, ตั้งค่า) under top-right HUD
+    if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+    {
+        ImDrawList* dl = ImGui::GetBackgroundDrawList();
+        ImVec2 disp = ImGui::GetIO().DisplaySize;
+        ImFont* font = ImGui::GetFont();
+        if (dl && font && disp.x > 0.0f && disp.y > 0.0f)
+        {
+            const float fontSize = fmaxf(14.0f, disp.y * 0.022f);
+            const float btnH = fmaxf(30.0f, disp.y * 0.048f);
+            const float padX = btnH * 0.45f;
+            const float gap = disp.x * 0.007f;
+            const float rightEdge = disp.x - disp.x * 0.014f;
+            const float topY = disp.y * 0.145f;
+
+            const char* labels[3] = { "N", u8"กระเป๋า", u8"ตั้งค่า" };
+            float widths[3];
+            for (int i = 0; i < 3; ++i)
+            {
+                ImVec2 ts = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, labels[i]);
+                widths[i] = fmaxf(btnH * 1.15f, ts.x + padX * 2.0f);
+            }
+
+            float curRight = rightEdge;
+            for (int i = 2; i >= 0; --i)
+            {
+                ImVec2 bMin(curRight - widths[i], topY);
+                ImVec2 bMax(curRight, topY + btnH);
+
+                // Dark obsidian glass + 4 KINGS gold accent border
+                dl->AddRectFilled(ImVec2(bMin.x, bMin.y + 2.0f), ImVec2(bMax.x, bMax.y + 2.0f), IM_COL32(0, 0, 0, 110), 9.0f);
+                dl->AddRectFilled(bMin, bMax, IM_COL32(14, 18, 26, 210), 9.0f);
+                dl->AddRect(bMin, bMax, IM_COL32(212, 175, 55, 200), 9.0f, 0, 1.5f);
+
+                ImVec2 ts = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, labels[i]);
+                ImVec2 tPos(bMin.x + (widths[i] - ts.x) * 0.5f, bMin.y + (btnH - ts.y) * 0.5f);
+                dl->AddText(font, fontSize, ImVec2(tPos.x + 1.0f, tPos.y + 1.0f), IM_COL32(0, 0, 0, 190), labels[i]);
+                dl->AddText(font, fontSize, tPos, (i == 0) ? IM_COL32(255, 215, 100, 255) : IM_COL32(245, 247, 250, 255), labels[i]);
+
+                curRight = bMin.x - gap;
+            }
+        }
+    }
+
     draw(renderer());
 
     if (pNetGame && pNetGame->GetMenuPool())
@@ -265,6 +310,52 @@ void UI::touchEvent(const ImVec2& pos, TouchType type)
     {
         m_dialog->touchEvent(pos, type);
         return;
+    }
+
+    if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+    {
+        ImVec2 disp = ImGui::GetIO().DisplaySize;
+        ImFont* font = ImGui::GetFont();
+        if (font && disp.x > 0.0f && disp.y > 0.0f)
+        {
+            const float fontSize = fmaxf(14.0f, disp.y * 0.022f);
+            const float btnH = fmaxf(30.0f, disp.y * 0.048f);
+            const float padX = btnH * 0.45f;
+            const float gap = disp.x * 0.007f;
+            const float rightEdge = disp.x - disp.x * 0.014f;
+            const float topY = disp.y * 0.145f;
+
+            const char* labels[3] = { "N", u8"กระเป๋า", u8"ตั้งค่า" };
+            float widths[3];
+            for (int i = 0; i < 3; ++i)
+            {
+                ImVec2 ts = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, labels[i]);
+                widths[i] = fmaxf(btnH * 1.15f, ts.x + padX * 2.0f);
+            }
+
+            float curRight = rightEdge;
+            for (int i = 2; i >= 0; --i)
+            {
+                ImVec2 bMin(curRight - widths[i], topY);
+                ImVec2 bMax(curRight, topY + btnH);
+                if (pos.x >= bMin.x && pos.x <= bMax.x && pos.y >= bMin.y && pos.y <= bMax.y)
+                {
+                    if (type == TouchType::pop)
+                    {
+                        if (i == 0) {
+                            LocalPlayerKeys.bKeys[ePadKeys::KEY_NO] = true;
+                        } else if (i == 1) {
+                            pNetGame->SendChatCommand("/cefkey I");
+                        } else if (i == 2) {
+                            extern void OpenMobilePauseMenu();
+                            OpenMobilePauseMenu();
+                        }
+                    }
+                    return;
+                }
+                curRight = bMin.x - gap;
+            }
+        }
     }
 
     Widget::touchEvent(pos, type);

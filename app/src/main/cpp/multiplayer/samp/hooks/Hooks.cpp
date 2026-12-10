@@ -194,7 +194,7 @@ void CRadar_DrawRadarGangOverlay_hook(uint32_t unk)
 	{
 		if (GPS::enabled)
 		{
-			GPS::RenderWazeOnRadar();
+			GPS::RenderWazeOnRadar(unk);
 		}
 		//CGangZonePool *pGangZonePool = pNetGame->GetGangZonePool();
 	//	if (pGangZonePool) {
