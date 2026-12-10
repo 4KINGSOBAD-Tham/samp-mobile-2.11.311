@@ -1,6 +1,7 @@
 package com.kurdish.roleplay.game.ui;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
@@ -8,6 +9,7 @@ import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -30,9 +32,28 @@ public class CefOverlayManager {
     private final FrameLayout mContainer;
     private final Handler mMainHandler = new Handler(Looper.getMainLooper());
 
+    private static class OverlayWebView extends WebView {
+        boolean allowTouch = false;
+
+        OverlayWebView(Context context) {
+            super(context);
+        }
+
+        @Override
+        public boolean dispatchTouchEvent(MotionEvent ev) {
+            return allowTouch && super.dispatchTouchEvent(ev);
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        @Override
+        public boolean onTouchEvent(MotionEvent event) {
+            return allowTouch && super.onTouchEvent(event);
+        }
+    }
+
     private static class BrowserEntry {
         int id;
-        WebView webView;
+        OverlayWebView webView;
         boolean loaded = false;
         boolean focused = false;
         boolean hidden = false;
@@ -121,6 +142,10 @@ public class CefOverlayManager {
         int browserId = parseIntSafe(payload.trim(), -1);
         BrowserEntry entry = mBrowsers.remove(browserId);
         if (entry != null && entry.webView != null) {
+            if (entry.focused) {
+                hideKeyboard(entry.webView);
+                entry.webView.clearFocus();
+            }
             mContainer.removeView(entry.webView);
             entry.webView.destroy();
         }
@@ -221,7 +246,7 @@ public class CefOverlayManager {
         final BrowserEntry entry = new BrowserEntry();
         entry.id = browserId;
 
-        WebView wv = new WebView(mActivity);
+        OverlayWebView wv = new OverlayWebView(mActivity);
         wv.setBackgroundColor(Color.TRANSPARENT);
         wv.setLayerType(View.LAYER_TYPE_HARDWARE, null);
 
@@ -268,8 +293,10 @@ public class CefOverlayManager {
     @SuppressLint("ClickableViewAccessibility")
     private void applyBrowserState(final BrowserEntry entry) {
         if (entry == null || entry.webView == null) return;
+        final boolean canTouch = (entry.focused && !entry.hidden);
+        entry.webView.allowTouch = canTouch;
         entry.webView.setVisibility(entry.hidden ? View.GONE : View.VISIBLE);
-        if (entry.focused && !entry.hidden) {
+        if (canTouch) {
             entry.webView.bringToFront();
             entry.webView.setFocusable(true);
             entry.webView.setFocusableInTouchMode(true);
@@ -277,10 +304,22 @@ public class CefOverlayManager {
             entry.webView.setOnTouchListener(null);
             entry.webView.requestFocus();
         } else {
+            hideKeyboard(entry.webView);
+            entry.webView.clearFocus();
             entry.webView.setFocusable(false);
             entry.webView.setFocusableInTouchMode(false);
             entry.webView.setClickable(false);
             entry.webView.setOnTouchListener((v, event) -> false);
+        }
+    }
+
+    private void hideKeyboard(View view) {
+        try {
+            InputMethodManager imm = (InputMethodManager) mActivity.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null && view != null) {
+                imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+            }
+        } catch (Exception ignored) {
         }
     }
 
