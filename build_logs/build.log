@@ -1,0 +1,1291 @@
+
+Welcome to Gradle 8.13!
+
+Here are the highlights of this release:
+ - Daemon JVM auto-provisioning
+ - Enhancements for Scala plugin and JUnit testing
+ - Improvements for build authors and plugin developers
+
+For more details see https://docs.gradle.org/8.13/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.13/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+
+> Task :app:configureCMakeDebug[arm64-v8a]
+C/C++: CMake Warning (dev) in CMakeLists.txt:
+C/C++:   No project() command is present.  The top-level CMakeLists.txt file must
+C/C++:   contain a literal, direct call to the project() command.  Add a line of
+C/C++:   code such as
+C/C++:     project(ProjectName)
+C/C++:   near the top of the file, but after cmake_minimum_required().
+C/C++:   CMake is pretending there is a "project(Project)" command on the first
+C/C++:   line.
+C/C++: This warning is for project developers.  Use -Wno-dev to suppress it.
+
+> Task :app:buildCMakeDebug[arm64-v8a]
+C/C++: ninja: Entering directory `/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/.cxx/Debug/194p3c2o/arm64-v8a'
+C/C++: /usr/local/lib/android/sdk/ndk/26.2.11394342/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android28 --sysroot=/usr/local/lib/android/sdk/ndk/26.2.11394342/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dsamp_EXPORTS -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/opus/include -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/../opus/include -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/extensions -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Animation -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/entities -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/hardware -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/loaders -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/managers -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Collision -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Core -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Dummy -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Object -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Ped -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Vehicle -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Enums -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Events -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Fx -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Memory -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Mobile/MobileMenu -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Mobile/MobileSettings -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Models -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Pipelines/CustomBuilding -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Pipelines/CustomCar -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Pipelines -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Plugins/NodeNamePlugin -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Plugins/PipelinePlugin -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Plugins/RpAnimBlendPlugin -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Render -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/RenderWare -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/RenderWare/opengl -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/RenderWare/pipe -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Tasks -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Tasks/TaskTypes -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Textures -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Widgets -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Audio -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/widgets -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/widgets/dialogs -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Graphics -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Multiplayer -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Network -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Network/Pools -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Settings -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/UI -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Utils -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice/include -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice/include/audio -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice/include/util -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/performance -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/bass -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/encoding -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/imgui -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/ini -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/log -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/patch -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/raknet -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/speex -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/trace -isystem /home/runner/.gradle/caches/8.13/transforms/6eeb3263eba5b3c0d6803c2e94905d5b/transformed/shadowhook-1.0.9/prefab/modules/shadowhook/include -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -w -s -g -fvisibility=hidden -pthread -Wall -O3 -fexceptions -fstack-protector-strong -fno-limit-debug-info  -fPIC -fvisibility=default -std=c++20 -MD -MT multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o -MF multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o.d -o multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o -c /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp
+C/C++: /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:245:74: error: use of undeclared identifier 'pGame'
+C/C++:     if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+C/C++:                                                                          ^
+C/C++: /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:245:84: error: use of undeclared identifier 'pGame'
+C/C++:     if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+C/C++:                                                                                    ^
+C/C++: /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:315:74: error: use of undeclared identifier 'pGame'
+C/C++:     if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+C/C++:                                                                          ^
+C/C++: /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:315:84: error: use of undeclared identifier 'pGame'
+C/C++:     if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+C/C++:                                                                                    ^
+C/C++: 4 errors generated.
+
+> Task :app:buildCMakeDebug[arm64-v8a] FAILED
+
+[Incubating] Problems report is available at: file:///home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:buildCMakeDebug[arm64-v8a]'.
+> com.android.ide.common.process.ProcessException: ninja: Entering directory `/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/.cxx/Debug/194p3c2o/arm64-v8a'
+  [0/2] Re-checking globbed directories...
+  [1/462] Building C object opus/CMakeFiles/opus.dir/src/opus_multistream.c.o
+  [2/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_quant_pred.c.o
+  [3/462] Building C object opus/CMakeFiles/opus.dir/src/opus.c.o
+  [4/462] Building C object opus/CMakeFiles/opus.dir/src/opus_projection_encoder.c.o
+  [5/462] Building C object opus/CMakeFiles/opus.dir/src/repacketizer.c.o
+  [6/462] Building C object opus/CMakeFiles/opus.dir/src/opus_multistream_decoder.c.o
+  [7/462] Building C object opus/CMakeFiles/opus.dir/src/opus_projection_decoder.c.o
+  [8/462] Building C object opus/CMakeFiles/opus.dir/src/opus_decoder.c.o
+  [9/462] Building C object opus/CMakeFiles/opus.dir/src/mapping_matrix.c.o
+  [10/462] Building C object opus/CMakeFiles/opus.dir/src/mlp_data.c.o
+  [11/462] Building C object opus/CMakeFiles/opus.dir/src/opus_multistream_encoder.c.o
+  [12/462] Building C object opus/CMakeFiles/opus.dir/silk/code_signs.c.o
+  [13/462] Building C object opus/CMakeFiles/opus.dir/silk/CNG.c.o
+  [14/462] Building C object opus/CMakeFiles/opus.dir/src/mlp.c.o
+  [15/462] Building C object opus/CMakeFiles/opus.dir/silk/init_decoder.c.o
+  [16/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_parameters.c.o
+  [17/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_frame.c.o
+  [18/462] Building C object opus/CMakeFiles/opus.dir/src/opus_encoder.c.o
+  [19/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_indices.c.o
+  [20/462] Building C object opus/CMakeFiles/opus.dir/silk/decoder_set_fs.c.o
+  [21/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_pulses.c.o
+  [22/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_core.c.o
+  [23/462] Building C object opus/CMakeFiles/opus.dir/src/analysis.c.o
+  [24/462] Building C object opus/CMakeFiles/opus.dir/silk/encode_indices.c.o
+  [25/462] Building C object opus/CMakeFiles/opus.dir/silk/interpolate.c.o
+  [26/462] Building C object opus/CMakeFiles/opus.dir/silk/dec_API.c.o
+  [27/462] Building C object opus/CMakeFiles/opus.dir/silk/LP_variable_cutoff.c.o
+  [28/462] Building C object opus/CMakeFiles/opus.dir/silk/gain_quant.c.o
+  [29/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_decode.c.o
+  [30/462] Building C object opus/CMakeFiles/opus.dir/silk/encode_pulses.c.o
+  [31/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_gain.c.o
+  [32/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_LTP.c.o
+  [33/462] Building C object opus/CMakeFiles/opus.dir/silk/shell_coder.c.o
+  [34/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_NLSF_CB_WB.c.o
+  [35/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_NLSF_CB_NB_MB.c.o
+  [36/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_other.c.o
+  [37/462] Building C object opus/CMakeFiles/opus.dir/silk/PLC.c.o
+  [38/462] Building C object opus/CMakeFiles/opus.dir/silk/NSQ.c.o
+  [39/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_pitch_lag.c.o
+  [40/462] Building C object opus/CMakeFiles/opus.dir/silk/enc_API.c.o
+  [41/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_pulses_per_block.c.o
+  [42/462] Building C object opus/CMakeFiles/opus.dir/silk/NSQ_del_dec.c.o
+  [43/462] Building C object opus/CMakeFiles/opus.dir/silk/control_audio_bandwidth.c.o
+  [44/462] Building C object opus/CMakeFiles/opus.dir/silk/VQ_WMat_EC.c.o
+  [45/462] Building C object opus/CMakeFiles/opus.dir/silk/HP_variable_cutoff.c.o
+  [46/462] Building C object opus/CMakeFiles/opus.dir/silk/quant_LTP_gains.c.o
+  [47/462] Building C object opus/CMakeFiles/opus.dir/silk/VAD.c.o
+  [48/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_VQ.c.o
+  [49/462] Building C object opus/CMakeFiles/opus.dir/silk/process_NLSFs.c.o
+  [50/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_encode.c.o
+  [51/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_unpack.c.o
+  [52/462] Building C object opus/CMakeFiles/opus.dir/silk/check_control_input.c.o
+  [53/462] Building C object opus/CMakeFiles/opus.dir/silk/control_SNR.c.o
+  [54/462] Building C object opus/CMakeFiles/opus.dir/silk/init_encoder.c.o
+  [55/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_del_dec_quant.c.o
+  [56/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_MS_to_LR.c.o
+  [57/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_LR_to_MS.c.o
+  [58/462] Building C object opus/CMakeFiles/opus.dir/silk/ana_filt_bank_1.c.o
+  [59/462] Building C object opus/CMakeFiles/opus.dir/silk/bwexpander_32.c.o
+  [60/462] Building C object opus/CMakeFiles/opus.dir/silk/biquad_alt.c.o
+  [61/462] Building C object opus/CMakeFiles/opus.dir/silk/bwexpander.c.o
+  [62/462] Building C object opus/CMakeFiles/opus.dir/silk/debug.c.o
+  [63/462] Building C object opus/CMakeFiles/opus.dir/silk/control_codec.c.o
+  [64/462] Building C object opus/CMakeFiles/opus.dir/silk/lin2log.c.o
+  [65/462] Building C object opus/CMakeFiles/opus.dir/silk/inner_prod_aligned.c.o
+  [66/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_pitch.c.o
+  [67/462] Building C object opus/CMakeFiles/opus.dir/silk/log2lin.c.o
+  [68/462] Building C object opus/CMakeFiles/opus.dir/silk/table_LSF_cos.c.o
+  [69/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_stabilize.c.o
+  [70/462] Building C object opus/CMakeFiles/opus.dir/silk/LPC_analysis_filter.c.o
+  [71/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_VQ_weights_laroia.c.o
+  [72/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF2A.c.o
+  [73/462] Building C object opus/CMakeFiles/opus.dir/silk/pitch_est_tables.c.o
+  [74/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_down2_3.c.o
+  [75/462] Building C object opus/CMakeFiles/opus.dir/silk/A2NLSF.c.o
+  [76/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_down2.c.o
+  [77/462] Building C object opus/CMakeFiles/opus.dir/silk/LPC_inv_pred_gain.c.o
+  [78/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_private_AR2.c.o
+  [79/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_private_up2_HQ.c.o
+  [80/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler.c.o
+  [81/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_rom.c.o
+  [82/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_private_IIR_FIR.c.o
+  [83/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_private_down_FIR.c.o
+  [84/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_decode_pred.c.o
+  [85/462] Building C object opus/CMakeFiles/opus.dir/silk/sigm_Q15.c.o
+  [86/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_encode_pred.c.o
+  [87/462] Building C object opus/CMakeFiles/opus.dir/silk/sum_sqr_shift.c.o
+  [88/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_find_predictor.c.o
+  [89/462] Building C object opus/CMakeFiles/opus.dir/silk/sort.c.o
+  [90/462] Building C object opus/CMakeFiles/opus.dir/silk/LPC_fit.c.o
+  [91/462] Building C object opus/CMakeFiles/opus.dir/celt/celt.c.o
+  [92/462] Building C object opus/CMakeFiles/opus.dir/celt/entcode.c.o
+  [93/462] Building C object opus/CMakeFiles/opus.dir/celt/cwrs.c.o
+  [94/462] Building C object opus/CMakeFiles/opus.dir/celt/entdec.c.o
+  [95/462] Building C object opus/CMakeFiles/opus.dir/celt/entenc.c.o
+  [96/462] Building C object opus/CMakeFiles/opus.dir/celt/laplace.c.o
+  [97/462] Building C object opus/CMakeFiles/opus.dir/celt/mathops.c.o
+  [98/462] Building C object opus/CMakeFiles/opus.dir/celt/mdct.c.o
+  [99/462] Building C object opus/CMakeFiles/opus.dir/celt/modes.c.o
+  [100/462] Building C object opus/CMakeFiles/opus.dir/celt/kiss_fft.c.o
+  [101/462] Building C object opus/CMakeFiles/opus.dir/celt/celt_decoder.c.o
+  [102/462] Building C object opus/CMakeFiles/opus.dir/celt/pitch.c.o
+  [103/462] Building C object opus/CMakeFiles/opus.dir/celt/celt_encoder.c.o
+  [104/462] Building C object opus/CMakeFiles/opus.dir/celt/bands.c.o
+  [105/462] Building C object opus/CMakeFiles/opus.dir/silk/float/apply_sine_window_FLP.c.o
+  [106/462] Building C object opus/CMakeFiles/opus.dir/celt/celt_lpc.c.o
+  [107/462] Building C object opus/CMakeFiles/opus.dir/celt/quant_bands.c.o
+  [108/462] Building C object opus/CMakeFiles/opus.dir/celt/rate.c.o
+  [109/462] Building C object opus/CMakeFiles/opus.dir/silk/float/corrMatrix_FLP.c.o
+  [110/462] Building C object opus/CMakeFiles/opus.dir/celt/vq.c.o
+  [111/462] Building C object opus/CMakeFiles/opus.dir/silk/float/encode_frame_FLP.c.o
+  [112/462] Building C object opus/CMakeFiles/opus.dir/silk/float/find_LPC_FLP.c.o
+  [113/462] Building C object opus/CMakeFiles/opus.dir/silk/float/find_LTP_FLP.c.o
+  [114/462] Building C object opus/CMakeFiles/opus.dir/silk/float/find_pitch_lags_FLP.c.o
+  [115/462] Building C object opus/CMakeFiles/opus.dir/silk/float/find_pred_coefs_FLP.c.o
+  [116/462] Building C object opus/CMakeFiles/opus.dir/silk/float/LTP_scale_ctrl_FLP.c.o
+  [117/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColStore.cpp.o
+  [118/462] Building C object opus/CMakeFiles/opus.dir/silk/float/LTP_analysis_filter_FLP.c.o
+  [119/462] Building C object opus/CMakeFiles/opus.dir/silk/float/LPC_analysis_filter_FLP.c.o
+  [120/462] Building C object opus/CMakeFiles/opus.dir/silk/float/regularize_correlations_FLP.c.o
+  [121/462] Building C object opus/CMakeFiles/opus.dir/silk/float/process_gains_FLP.c.o
+  [122/462] Building C object opus/CMakeFiles/opus.dir/silk/float/residual_energy_FLP.c.o
+  [123/462] Building C object opus/CMakeFiles/opus.dir/silk/float/wrappers_FLP.c.o
+  [124/462] Building C object opus/CMakeFiles/opus.dir/silk/float/autocorrelation_FLP.c.o
+  [125/462] Building C object opus/CMakeFiles/opus.dir/silk/float/warped_autocorrelation_FLP.c.o
+  [126/462] Building C object opus/CMakeFiles/opus.dir/silk/float/burg_modified_FLP.c.o
+  [127/462] Building C object opus/CMakeFiles/opus.dir/silk/float/bwexpander_FLP.c.o
+  [128/462] Building C object opus/CMakeFiles/opus.dir/silk/float/energy_FLP.c.o
+  [129/462] Building C object opus/CMakeFiles/opus.dir/silk/float/inner_product_FLP.c.o
+  [130/462] Building C object opus/CMakeFiles/opus.dir/silk/float/k2a_FLP.c.o
+  [131/462] Building C object opus/CMakeFiles/opus.dir/silk/float/noise_shape_analysis_FLP.c.o
+  [132/462] Building C object opus/CMakeFiles/opus.dir/silk/float/LPC_inv_pred_gain_FLP.c.o
+  [133/462] Building C object opus/CMakeFiles/opus.dir/silk/float/scale_copy_vector_FLP.c.o
+  [134/462] Building C object opus/CMakeFiles/opus.dir/silk/float/scale_vector_FLP.c.o
+  [135/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Memory/HeapFreeBlockDesc.cpp.o
+  [136/462] Building C object opus/CMakeFiles/opus.dir/silk/float/schur_FLP.c.o
+  [137/462] Building C object opus/CMakeFiles/opus.dir/celt/arm/armcpu.c.o
+  [138/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/arm_silk_map.c.o
+  [139/462] Building C object opus/CMakeFiles/opus.dir/celt/arm/arm_celt_map.c.o
+  [140/462] Building C object opus/CMakeFiles/opus.dir/silk/float/sort_FLP.c.o
+  [141/462] Building C object opus/CMakeFiles/opus.dir/silk/float/pitch_analysis_core_FLP.c.o
+  [142/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/biquad_alt_neon_intr.c.o
+  [143/462] Building C object opus/CMakeFiles/opus.dir/celt/arm/pitch_neon_intr.c.o
+  [144/462] Building C object opus/CMakeFiles/opus.dir/celt/arm/celt_neon_intr.c.o
+  [145/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/NSQ_neon.c.o
+  [146/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/LPC_inv_pred_gain_neon_intr.c.o
+  [147/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Fx/CarFXRenderer.cpp.o
+  [148/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/NSQ_del_dec_neon_intr.c.o
+  [149/462] Linking C static library opus/libopus.a
+  [150/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendClumpData.cpp.o
+  [151/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendAssociation.cpp.o
+  [152/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimAssocDescriptions.cpp.o
+  [153/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendHierarchy.cpp.o
+  [154/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendSequence.cpp.o
+  [155/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendAssocGroup.cpp.o
+  [156/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendNode.cpp.o
+  [157/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendStaticAssociation.cpp.o
+  [158/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/entities/AEAudioEntity.cpp.o
+  [159/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/entities/AEFireAudioEntity.cpp.o
+  [160/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimManager.cpp.o
+  [161/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/AESound.cpp.o
+  [162/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CTextureDatabaseRuntime.cpp.o
+  [163/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/loaders/AEBankLoader.cpp.o
+  [164/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/loaders/AEMP3BankLoader.cpp.o
+  [165/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/entities/AEVehicleAudioEntity.cpp.o
+  [166/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/hardware/AEAudioHardware.cpp.o
+  [167/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/managers/AESoundManager.cpp.o
+  [168/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CFileMgr.cpp.o
+  [169/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CHandlingDefault.cpp.o
+  [170/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Cam.cpp.o
+  [171/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/COccluder.cpp.o
+  [172/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/COcclusion.cpp.o
+  [173/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColTriangle.cpp.o
+  [174/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/BoundingBox.cpp.o
+  [175/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Camera.cpp.o
+  [176/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CdStreamInfo.cpp.o
+  [177/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColBox.cpp.o
+  [178/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColPoint.cpp.o
+  [179/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/Box.cpp.o
+  [180/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColDisk.cpp.o
+  [181/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColLine.cpp.o
+  [182/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColSphere.cpp.o
+  [183/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColTrianglePlane.cpp.o
+  [184/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColModel.cpp.o
+  [185/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/CollisionData.cpp.o
+  [186/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrListDoubleLink.cpp.o
+  [187/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/UI/Dialog.cpp.o
+  [188/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/Sphere.cpp.o
+  [189/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/ColourSet.cpp.o
+  [190/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/Collision.cpp.o
+  [191/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/UI/Chat.cpp.o
+  [192/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CompressedVector.cpp.o
+  [193/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/EntryInfoList.cpp.o
+  [194/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/KeyGen.cpp.o
+  [195/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/List_c.cpp.o
+  [196/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Matrix.cpp.o
+  [197/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/MatrixLink.cpp.o
+  [198/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrList.cpp.o
+  [199/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Pool.cpp.o
+  [200/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/EntryInfoNode.cpp.o
+  [201/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/MatrixLinkList.cpp.o
+  [202/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrListSingleLink.cpp.o
+  [203/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/RQVector.cpp.o
+  [204/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Rect.cpp.o
+  [205/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Quaternion.cpp.o
+  [206/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrNodeDoubleLink.cpp.o
+  [207/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/QuadTreeNode.cpp.o
+  [208/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrNodeSingleLink.cpp.o
+  [209/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Ped/PlayerPedGta.cpp.o
+  [210/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Vector.cpp.o
+  [211/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Vector2D.cpp.o
+  [212/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Building.cpp.o
+  [213/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Coronas.cpp.o
+  [214/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/CPedGTA.cpp.o
+  [215/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/CEntityGTA.cpp.o
+  [216/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Vehicle/Trailer.cpp.o
+  [217/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Object/Object.cpp.o
+  [218/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/CPhysical.cpp.o
+  [219/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Dummy/Dummy.cpp.o
+  [220/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Vehicle/Bmx.cpp.o
+  [221/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Vehicle/Bike.cpp.o
+  [222/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/CVehicleGTA.cpp.o
+  [223/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Events/EventHandlerHistory.cpp.o
+  [224/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Events/EventHandler.cpp.o
+  [225/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Placeable.cpp.o
+  [226/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Events/EventGroup.cpp.o
+  [227/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Events/Event.cpp.o
+  [228/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Font.cpp.o
+  [229/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Memory/CommonSize.cpp.o
+  [230/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Lines.cpp.o
+  [231/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Memory/HeapBlockDesc.cpp.o
+  [232/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/FileLoader.cpp.o
+  [233/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/IplStore.cpp.o
+  [234/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/General.cpp.o
+  [235/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Mobile/MobileMenu/MobileMenu.cpp.o
+  [236/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Fx/VehicleNeon.cpp.o
+  [237/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/MemoryMgr.cpp.o
+  [238/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Memory/MemoryHeap.cpp.o
+  [239/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Mobile/MobileSettings/MobileSettings.cpp.o
+  [240/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/ClumpModelInfo.cpp.o
+  [241/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/BaseModelInfo.cpp.o
+  [242/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/AtomicModelInfo.cpp.o
+  [243/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/PedModelInfo.cpp.o
+  [244/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/PedIK.cpp.o
+  [245/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/WeaponModelInfo.cpp.o
+  [246/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/VehicleModelInfo.cpp.o
+  [247/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/ModelInfo.cpp.o
+  [248/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pipelines/CustomBuilding/CustomBuildingDNPipeline.cpp.o
+  [249/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/PedIntelligence.cpp.o
+  [250/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pickup.cpp.o
+  [251/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pad.cpp.o
+  [252/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pipelines/CustomBuilding/CustomBuildingRenderer.cpp.o
+  [253/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pipelines/CustomCar/CustomCarEnvMapPipeline.cpp.o
+  [254/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RGB.cpp.o
+  [255/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/PlayerPedData.cpp.o
+  [256/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Plugins/NodeNamePlugin/NodeName.cpp.o
+  [257/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pickups.cpp.o
+  [258/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pipelines/RxPipeline.cpp.o
+  [259/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Plugins/RpAnimBlendPlugin/RpAnimBlend.cpp.o
+  [260/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RGBA.cpp.o
+  [261/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RealTimeShadow.cpp.o
+  [262/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/GraphicsSystem.cpp.o
+  [263/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/References.cpp.o
+  [264/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pools.cpp.o
+  [265/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RealTimeShadowManager.cpp.o
+  [266/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RegisteredCorona.cpp.o
+  [267/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderBuffer.cpp.o
+  [268/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Render/Sprite.cpp.o
+  [269/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/pipe/p2core.cpp.o
+  [270/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskComplexEnterCar.cpp.o
+  [271/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/pipe/p2define.cpp.o
+  [272/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/RenderWare.cpp.o
+  [273/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rphanim.cpp.o
+  [274/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rpworld.cpp.o
+  [275/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rpskin.cpp.o
+  [276/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RwHelper.cpp.o
+  [277/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rtanim.cpp.o
+  [278/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Scene.cpp.o
+  [279/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/ShadowCamera.cpp.o
+  [280/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rtquat.cpp.o
+  [281/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Renderer.cpp.o
+  [282/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rwcore.cpp.o
+  [283/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rwplcore.cpp.o
+  [284/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskComplex.cpp.o
+  [285/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/Task.cpp.o
+  [286/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/SimpleTransform.cpp.o
+  [287/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/StreamingInfo.cpp.o
+  [288/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Sprite2D.cpp.o
+  [289/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTimer.cpp.o
+  [290/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskSimple.cpp.o
+  [291/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskComplexEnterCarAsDriver.cpp.o
+  [292/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskSimpleAnim.cpp.o
+  [293/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Streaming.cpp.o
+  [294/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskSimpleSlideToCoord.cpp.o
+  [295/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskManager.cpp.o
+  [296/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskSimpleRunNamedAnim.cpp.o
+  [297/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureListing.cpp.o
+  [298/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureDatabaseEntry.cpp.o
+  [299/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/AdjustableButton.cpp.o
+  [300/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureDatabaseRuntime.cpp.o
+  [301/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureDatabase.cpp.o
+  [302/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureListingContainer.cpp.o
+  [303/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/TimeCycle.cpp.o
+  [304/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/TouchInterface.cpp.o
+  [305/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/AdjustableHUD.cpp.o
+  [306/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/TxdStore.cpp.o
+  [307/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/VisibilityPlugins.cpp.o
+  [308/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetRegionLook.cpp.o
+  [309/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetButton.cpp.o
+  [310/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Timer.cpp.o
+  [311/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetRegion.cpp.o
+  [312/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetRadar.cpp.o
+  [313/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/World_Helper.cpp.o
+  [314/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetGta.cpp.o
+  [315/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/World.cpp.o
+  [316/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/Audio/AudioStream.cpp.o
+  [317/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/snapshothelper.cpp.o
+  [318/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o
+  FAILED: multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o 
+  /usr/local/lib/android/sdk/ndk/26.2.11394342/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android28 --sysroot=/usr/local/lib/android/sdk/ndk/26.2.11394342/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dsamp_EXPORTS -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/opus/include -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/../opus/include -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/extensions -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Animation -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/entities -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/hardware -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/loaders -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/managers -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Collision -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Core -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Dummy -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Object -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Ped -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Vehicle -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Enums -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Events -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Fx -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Memory -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Mobile/MobileMenu -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Mobile/MobileSettings -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Models -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Pipelines/CustomBuilding -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Pipelines/CustomCar -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Pipelines -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Plugins/NodeNamePlugin -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Plugins/PipelinePlugin -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Plugins/RpAnimBlendPlugin -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Render -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/RenderWare -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/RenderWare/opengl -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/RenderWare/pipe -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Tasks -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Tasks/TaskTypes -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Textures -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Widgets -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Audio -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/widgets -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/widgets/dialogs -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Graphics -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Multiplayer -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Network -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Network/Pools -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Settings -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/UI -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Utils -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice/include -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice/include/audio -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice/include/util -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/performance -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/bass -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/encoding -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/imgui -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/ini -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/log -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/patch -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/raknet -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/speex -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/trace -isystem /home/runner/.gradle/caches/8.13/transforms/6eeb3263eba5b3c0d6803c2e94905d5b/transformed/shadowhook-1.0.9/prefab/modules/shadowhook/include -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -w -s -g -fvisibility=hidden -pthread -Wall -O3 -fexceptions -fstack-protector-strong -fno-limit-debug-info  -fPIC -fvisibility=default -std=c++20 -MD -MT multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o -MF multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o.d -o multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o -c /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp
+  /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:245:74: error: use of undeclared identifier 'pGame'
+      if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+                                                                           ^
+  /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:245:84: error: use of undeclared identifier 'pGame'
+      if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+                                                                                     ^
+  /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:315:74: error: use of undeclared identifier 'pGame'
+      if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+                                                                           ^
+  /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:315:84: error: use of undeclared identifier 'pGame'
+      if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+                                                                                     ^
+  4 errors generated.
+  [319/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/imguirenderer.cpp.o
+  [320/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/uisettings.cpp.o
+  [321/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/imguiwrapper.cpp.o
+  [322/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/widget.cpp.o
+  [323/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/widgets/Keyboard.cpp.o
+  ninja: build stopped: subcommand failed.
+  
+  C++ build system [build] failed while executing:
+      /usr/local/lib/android/sdk/cmake/3.22.1/bin/ninja \
+        -C \
+        /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/.cxx/Debug/194p3c2o/arm64-v8a \
+        samp
+    from /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:buildCMakeDebug[arm64-v8a]'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:130)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:293)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:128)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:40)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+Caused by: org.gradle.internal.UncheckedException: com.android.ide.common.process.ProcessException: ninja: Entering directory `/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/.cxx/Debug/194p3c2o/arm64-v8a'
+[0/2] Re-checking globbed directories...
+[1/462] Building C object opus/CMakeFiles/opus.dir/src/opus_multistream.c.o
+[2/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_quant_pred.c.o
+[3/462] Building C object opus/CMakeFiles/opus.dir/src/opus.c.o
+[4/462] Building C object opus/CMakeFiles/opus.dir/src/opus_projection_encoder.c.o
+[5/462] Building C object opus/CMakeFiles/opus.dir/src/repacketizer.c.o
+[6/462] Building C object opus/CMakeFiles/opus.dir/src/opus_multistream_decoder.c.o
+[7/462] Building C object opus/CMakeFiles/opus.dir/src/opus_projection_decoder.c.o
+[8/462] Building C object opus/CMakeFiles/opus.dir/src/opus_decoder.c.o
+[9/462] Building C object opus/CMakeFiles/opus.dir/src/mapping_matrix.c.o
+[10/462] Building C object opus/CMakeFiles/opus.dir/src/mlp_data.c.o
+[11/462] Building C object opus/CMakeFiles/opus.dir/src/opus_multistream_encoder.c.o
+[12/462] Building C object opus/CMakeFiles/opus.dir/silk/code_signs.c.o
+[13/462] Building C object opus/CMakeFiles/opus.dir/silk/CNG.c.o
+[14/462] Building C object opus/CMakeFiles/opus.dir/src/mlp.c.o
+[15/462] Building C object opus/CMakeFiles/opus.dir/silk/init_decoder.c.o
+[16/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_parameters.c.o
+[17/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_frame.c.o
+[18/462] Building C object opus/CMakeFiles/opus.dir/src/opus_encoder.c.o
+[19/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_indices.c.o
+[20/462] Building C object opus/CMakeFiles/opus.dir/silk/decoder_set_fs.c.o
+[21/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_pulses.c.o
+[22/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_core.c.o
+[23/462] Building C object opus/CMakeFiles/opus.dir/src/analysis.c.o
+[24/462] Building C object opus/CMakeFiles/opus.dir/silk/encode_indices.c.o
+[25/462] Building C object opus/CMakeFiles/opus.dir/silk/interpolate.c.o
+[26/462] Building C object opus/CMakeFiles/opus.dir/silk/dec_API.c.o
+[27/462] Building C object opus/CMakeFiles/opus.dir/silk/LP_variable_cutoff.c.o
+[28/462] Building C object opus/CMakeFiles/opus.dir/silk/gain_quant.c.o
+[29/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_decode.c.o
+[30/462] Building C object opus/CMakeFiles/opus.dir/silk/encode_pulses.c.o
+[31/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_gain.c.o
+[32/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_LTP.c.o
+[33/462] Building C object opus/CMakeFiles/opus.dir/silk/shell_coder.c.o
+[34/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_NLSF_CB_WB.c.o
+[35/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_NLSF_CB_NB_MB.c.o
+[36/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_other.c.o
+[37/462] Building C object opus/CMakeFiles/opus.dir/silk/PLC.c.o
+[38/462] Building C object opus/CMakeFiles/opus.dir/silk/NSQ.c.o
+[39/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_pitch_lag.c.o
+[40/462] Building C object opus/CMakeFiles/opus.dir/silk/enc_API.c.o
+[41/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_pulses_per_block.c.o
+[42/462] Building C object opus/CMakeFiles/opus.dir/silk/NSQ_del_dec.c.o
+[43/462] Building C object opus/CMakeFiles/opus.dir/silk/control_audio_bandwidth.c.o
+[44/462] Building C object opus/CMakeFiles/opus.dir/silk/VQ_WMat_EC.c.o
+[45/462] Building C object opus/CMakeFiles/opus.dir/silk/HP_variable_cutoff.c.o
+[46/462] Building C object opus/CMakeFiles/opus.dir/silk/quant_LTP_gains.c.o
+[47/462] Building C object opus/CMakeFiles/opus.dir/silk/VAD.c.o
+[48/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_VQ.c.o
+[49/462] Building C object opus/CMakeFiles/opus.dir/silk/process_NLSFs.c.o
+[50/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_encode.c.o
+[51/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_unpack.c.o
+[52/462] Building C object opus/CMakeFiles/opus.dir/silk/check_control_input.c.o
+[53/462] Building C object opus/CMakeFiles/opus.dir/silk/control_SNR.c.o
+[54/462] Building C object opus/CMakeFiles/opus.dir/silk/init_encoder.c.o
+[55/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_del_dec_quant.c.o
+[56/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_MS_to_LR.c.o
+[57/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_LR_to_MS.c.o
+[58/462] Building C object opus/CMakeFiles/opus.dir/silk/ana_filt_bank_1.c.o
+[59/462] Building C object opus/CMakeFiles/opus.dir/silk/bwexpander_32.c.o
+[60/462] Building C object opus/CMakeFiles/opus.dir/silk/biquad_alt.c.o
+[61/462] Building C object opus/CMakeFiles/opus.dir/silk/bwexpander.c.o
+[62/462] Building C object opus/CMakeFiles/opus.dir/silk/debug.c.o
+[63/462] Building C object opus/CMakeFiles/opus.dir/silk/control_codec.c.o
+[64/462] Building C object opus/CMakeFiles/opus.dir/silk/lin2log.c.o
+[65/462] Building C object opus/CMakeFiles/opus.dir/silk/inner_prod_aligned.c.o
+[66/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_pitch.c.o
+[67/462] Building C object opus/CMakeFiles/opus.dir/silk/log2lin.c.o
+[68/462] Building C object opus/CMakeFiles/opus.dir/silk/table_LSF_cos.c.o
+[69/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_stabilize.c.o
+[70/462] Building C object opus/CMakeFiles/opus.dir/silk/LPC_analysis_filter.c.o
+[71/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_VQ_weights_laroia.c.o
+[72/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF2A.c.o
+[73/462] Building C object opus/CMakeFiles/opus.dir/silk/pitch_est_tables.c.o
+[74/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_down2_3.c.o
+[75/462] Building C object opus/CMakeFiles/opus.dir/silk/A2NLSF.c.o
+[76/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_down2.c.o
+[77/462] Building C object opus/CMakeFiles/opus.dir/silk/LPC_inv_pred_gain.c.o
+[78/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_private_AR2.c.o
+[79/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_private_up2_HQ.c.o
+[80/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler.c.o
+[81/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_rom.c.o
+[82/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_private_IIR_FIR.c.o
+[83/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_private_down_FIR.c.o
+[84/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_decode_pred.c.o
+[85/462] Building C object opus/CMakeFiles/opus.dir/silk/sigm_Q15.c.o
+[86/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_encode_pred.c.o
+[87/462] Building C object opus/CMakeFiles/opus.dir/silk/sum_sqr_shift.c.o
+[88/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_find_predictor.c.o
+[89/462] Building C object opus/CMakeFiles/opus.dir/silk/sort.c.o
+[90/462] Building C object opus/CMakeFiles/opus.dir/silk/LPC_fit.c.o
+[91/462] Building C object opus/CMakeFiles/opus.dir/celt/celt.c.o
+[92/462] Building C object opus/CMakeFiles/opus.dir/celt/entcode.c.o
+[93/462] Building C object opus/CMakeFiles/opus.dir/celt/cwrs.c.o
+[94/462] Building C object opus/CMakeFiles/opus.dir/celt/entdec.c.o
+[95/462] Building C object opus/CMakeFiles/opus.dir/celt/entenc.c.o
+[96/462] Building C object opus/CMakeFiles/opus.dir/celt/laplace.c.o
+[97/462] Building C object opus/CMakeFiles/opus.dir/celt/mathops.c.o
+[98/462] Building C object opus/CMakeFiles/opus.dir/celt/mdct.c.o
+[99/462] Building C object opus/CMakeFiles/opus.dir/celt/modes.c.o
+[100/462] Building C object opus/CMakeFiles/opus.dir/celt/kiss_fft.c.o
+[101/462] Building C object opus/CMakeFiles/opus.dir/celt/celt_decoder.c.o
+[102/462] Building C object opus/CMakeFiles/opus.dir/celt/pitch.c.o
+[103/462] Building C object opus/CMakeFiles/opus.dir/celt/celt_encoder.c.o
+[104/462] Building C object opus/CMakeFiles/opus.dir/celt/bands.c.o
+[105/462] Building C object opus/CMakeFiles/opus.dir/silk/float/apply_sine_window_FLP.c.o
+[106/462] Building C object opus/CMakeFiles/opus.dir/celt/celt_lpc.c.o
+[107/462] Building C object opus/CMakeFiles/opus.dir/celt/quant_bands.c.o
+[108/462] Building C object opus/CMakeFiles/opus.dir/celt/rate.c.o
+[109/462] Building C object opus/CMakeFiles/opus.dir/silk/float/corrMatrix_FLP.c.o
+[110/462] Building C object opus/CMakeFiles/opus.dir/celt/vq.c.o
+[111/462] Building C object opus/CMakeFiles/opus.dir/silk/float/encode_frame_FLP.c.o
+[112/462] Building C object opus/CMakeFiles/opus.dir/silk/float/find_LPC_FLP.c.o
+[113/462] Building C object opus/CMakeFiles/opus.dir/silk/float/find_LTP_FLP.c.o
+[114/462] Building C object opus/CMakeFiles/opus.dir/silk/float/find_pitch_lags_FLP.c.o
+[115/462] Building C object opus/CMakeFiles/opus.dir/silk/float/find_pred_coefs_FLP.c.o
+[116/462] Building C object opus/CMakeFiles/opus.dir/silk/float/LTP_scale_ctrl_FLP.c.o
+[117/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColStore.cpp.o
+[118/462] Building C object opus/CMakeFiles/opus.dir/silk/float/LTP_analysis_filter_FLP.c.o
+[119/462] Building C object opus/CMakeFiles/opus.dir/silk/float/LPC_analysis_filter_FLP.c.o
+[120/462] Building C object opus/CMakeFiles/opus.dir/silk/float/regularize_correlations_FLP.c.o
+[121/462] Building C object opus/CMakeFiles/opus.dir/silk/float/process_gains_FLP.c.o
+[122/462] Building C object opus/CMakeFiles/opus.dir/silk/float/residual_energy_FLP.c.o
+[123/462] Building C object opus/CMakeFiles/opus.dir/silk/float/wrappers_FLP.c.o
+[124/462] Building C object opus/CMakeFiles/opus.dir/silk/float/autocorrelation_FLP.c.o
+[125/462] Building C object opus/CMakeFiles/opus.dir/silk/float/warped_autocorrelation_FLP.c.o
+[126/462] Building C object opus/CMakeFiles/opus.dir/silk/float/burg_modified_FLP.c.o
+[127/462] Building C object opus/CMakeFiles/opus.dir/silk/float/bwexpander_FLP.c.o
+[128/462] Building C object opus/CMakeFiles/opus.dir/silk/float/energy_FLP.c.o
+[129/462] Building C object opus/CMakeFiles/opus.dir/silk/float/inner_product_FLP.c.o
+[130/462] Building C object opus/CMakeFiles/opus.dir/silk/float/k2a_FLP.c.o
+[131/462] Building C object opus/CMakeFiles/opus.dir/silk/float/noise_shape_analysis_FLP.c.o
+[132/462] Building C object opus/CMakeFiles/opus.dir/silk/float/LPC_inv_pred_gain_FLP.c.o
+[133/462] Building C object opus/CMakeFiles/opus.dir/silk/float/scale_copy_vector_FLP.c.o
+[134/462] Building C object opus/CMakeFiles/opus.dir/silk/float/scale_vector_FLP.c.o
+[135/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Memory/HeapFreeBlockDesc.cpp.o
+[136/462] Building C object opus/CMakeFiles/opus.dir/silk/float/schur_FLP.c.o
+[137/462] Building C object opus/CMakeFiles/opus.dir/celt/arm/armcpu.c.o
+[138/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/arm_silk_map.c.o
+[139/462] Building C object opus/CMakeFiles/opus.dir/celt/arm/arm_celt_map.c.o
+[140/462] Building C object opus/CMakeFiles/opus.dir/silk/float/sort_FLP.c.o
+[141/462] Building C object opus/CMakeFiles/opus.dir/silk/float/pitch_analysis_core_FLP.c.o
+[142/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/biquad_alt_neon_intr.c.o
+[143/462] Building C object opus/CMakeFiles/opus.dir/celt/arm/pitch_neon_intr.c.o
+[144/462] Building C object opus/CMakeFiles/opus.dir/celt/arm/celt_neon_intr.c.o
+[145/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/NSQ_neon.c.o
+[146/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/LPC_inv_pred_gain_neon_intr.c.o
+[147/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Fx/CarFXRenderer.cpp.o
+[148/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/NSQ_del_dec_neon_intr.c.o
+[149/462] Linking C static library opus/libopus.a
+[150/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendClumpData.cpp.o
+[151/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendAssociation.cpp.o
+[152/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimAssocDescriptions.cpp.o
+[153/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendHierarchy.cpp.o
+[154/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendSequence.cpp.o
+[155/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendAssocGroup.cpp.o
+[156/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendNode.cpp.o
+[157/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendStaticAssociation.cpp.o
+[158/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/entities/AEAudioEntity.cpp.o
+[159/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/entities/AEFireAudioEntity.cpp.o
+[160/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimManager.cpp.o
+[161/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/AESound.cpp.o
+[162/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CTextureDatabaseRuntime.cpp.o
+[163/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/loaders/AEBankLoader.cpp.o
+[164/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/loaders/AEMP3BankLoader.cpp.o
+[165/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/entities/AEVehicleAudioEntity.cpp.o
+[166/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/hardware/AEAudioHardware.cpp.o
+[167/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/managers/AESoundManager.cpp.o
+[168/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CFileMgr.cpp.o
+[169/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CHandlingDefault.cpp.o
+[170/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Cam.cpp.o
+[171/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/COccluder.cpp.o
+[172/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/COcclusion.cpp.o
+[173/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColTriangle.cpp.o
+[174/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/BoundingBox.cpp.o
+[175/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Camera.cpp.o
+[176/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CdStreamInfo.cpp.o
+[177/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColBox.cpp.o
+[178/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColPoint.cpp.o
+[179/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/Box.cpp.o
+[180/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColDisk.cpp.o
+[181/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColLine.cpp.o
+[182/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColSphere.cpp.o
+[183/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColTrianglePlane.cpp.o
+[184/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColModel.cpp.o
+[185/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/CollisionData.cpp.o
+[186/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrListDoubleLink.cpp.o
+[187/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/UI/Dialog.cpp.o
+[188/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/Sphere.cpp.o
+[189/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/ColourSet.cpp.o
+[190/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/Collision.cpp.o
+[191/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/UI/Chat.cpp.o
+[192/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CompressedVector.cpp.o
+[193/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/EntryInfoList.cpp.o
+[194/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/KeyGen.cpp.o
+[195/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/List_c.cpp.o
+[196/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Matrix.cpp.o
+[197/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/MatrixLink.cpp.o
+[198/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrList.cpp.o
+[199/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Pool.cpp.o
+[200/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/EntryInfoNode.cpp.o
+[201/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/MatrixLinkList.cpp.o
+[202/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrListSingleLink.cpp.o
+[203/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/RQVector.cpp.o
+[204/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Rect.cpp.o
+[205/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Quaternion.cpp.o
+[206/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrNodeDoubleLink.cpp.o
+[207/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/QuadTreeNode.cpp.o
+[208/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrNodeSingleLink.cpp.o
+[209/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Ped/PlayerPedGta.cpp.o
+[210/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Vector.cpp.o
+[211/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Vector2D.cpp.o
+[212/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Building.cpp.o
+[213/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Coronas.cpp.o
+[214/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/CPedGTA.cpp.o
+[215/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/CEntityGTA.cpp.o
+[216/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Vehicle/Trailer.cpp.o
+[217/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Object/Object.cpp.o
+[218/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/CPhysical.cpp.o
+[219/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Dummy/Dummy.cpp.o
+[220/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Vehicle/Bmx.cpp.o
+[221/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Vehicle/Bike.cpp.o
+[222/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/CVehicleGTA.cpp.o
+[223/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Events/EventHandlerHistory.cpp.o
+[224/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Events/EventHandler.cpp.o
+[225/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Placeable.cpp.o
+[226/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Events/EventGroup.cpp.o
+[227/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Events/Event.cpp.o
+[228/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Font.cpp.o
+[229/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Memory/CommonSize.cpp.o
+[230/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Lines.cpp.o
+[231/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Memory/HeapBlockDesc.cpp.o
+[232/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/FileLoader.cpp.o
+[233/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/IplStore.cpp.o
+[234/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/General.cpp.o
+[235/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Mobile/MobileMenu/MobileMenu.cpp.o
+[236/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Fx/VehicleNeon.cpp.o
+[237/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/MemoryMgr.cpp.o
+[238/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Memory/MemoryHeap.cpp.o
+[239/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Mobile/MobileSettings/MobileSettings.cpp.o
+[240/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/ClumpModelInfo.cpp.o
+[241/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/BaseModelInfo.cpp.o
+[242/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/AtomicModelInfo.cpp.o
+[243/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/PedModelInfo.cpp.o
+[244/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/PedIK.cpp.o
+[245/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/WeaponModelInfo.cpp.o
+[246/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/VehicleModelInfo.cpp.o
+[247/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/ModelInfo.cpp.o
+[248/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pipelines/CustomBuilding/CustomBuildingDNPipeline.cpp.o
+[249/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/PedIntelligence.cpp.o
+[250/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pickup.cpp.o
+[251/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pad.cpp.o
+[252/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pipelines/CustomBuilding/CustomBuildingRenderer.cpp.o
+[253/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pipelines/CustomCar/CustomCarEnvMapPipeline.cpp.o
+[254/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RGB.cpp.o
+[255/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/PlayerPedData.cpp.o
+[256/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Plugins/NodeNamePlugin/NodeName.cpp.o
+[257/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pickups.cpp.o
+[258/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pipelines/RxPipeline.cpp.o
+[259/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Plugins/RpAnimBlendPlugin/RpAnimBlend.cpp.o
+[260/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RGBA.cpp.o
+[261/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RealTimeShadow.cpp.o
+[262/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/GraphicsSystem.cpp.o
+[263/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/References.cpp.o
+[264/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pools.cpp.o
+[265/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RealTimeShadowManager.cpp.o
+[266/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RegisteredCorona.cpp.o
+[267/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderBuffer.cpp.o
+[268/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Render/Sprite.cpp.o
+[269/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/pipe/p2core.cpp.o
+[270/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskComplexEnterCar.cpp.o
+[271/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/pipe/p2define.cpp.o
+[272/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/RenderWare.cpp.o
+[273/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rphanim.cpp.o
+[274/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rpworld.cpp.o
+[275/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rpskin.cpp.o
+[276/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RwHelper.cpp.o
+[277/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rtanim.cpp.o
+[278/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Scene.cpp.o
+[279/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/ShadowCamera.cpp.o
+[280/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rtquat.cpp.o
+[281/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Renderer.cpp.o
+[282/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rwcore.cpp.o
+[283/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rwplcore.cpp.o
+[284/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskComplex.cpp.o
+[285/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/Task.cpp.o
+[286/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/SimpleTransform.cpp.o
+[287/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/StreamingInfo.cpp.o
+[288/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Sprite2D.cpp.o
+[289/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTimer.cpp.o
+[290/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskSimple.cpp.o
+[291/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskComplexEnterCarAsDriver.cpp.o
+[292/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskSimpleAnim.cpp.o
+[293/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Streaming.cpp.o
+[294/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskSimpleSlideToCoord.cpp.o
+[295/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskManager.cpp.o
+[296/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskSimpleRunNamedAnim.cpp.o
+[297/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureListing.cpp.o
+[298/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureDatabaseEntry.cpp.o
+[299/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/AdjustableButton.cpp.o
+[300/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureDatabaseRuntime.cpp.o
+[301/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureDatabase.cpp.o
+[302/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureListingContainer.cpp.o
+[303/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/TimeCycle.cpp.o
+[304/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/TouchInterface.cpp.o
+[305/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/AdjustableHUD.cpp.o
+[306/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/TxdStore.cpp.o
+[307/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/VisibilityPlugins.cpp.o
+[308/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetRegionLook.cpp.o
+[309/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetButton.cpp.o
+[310/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Timer.cpp.o
+[311/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetRegion.cpp.o
+[312/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetRadar.cpp.o
+[313/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/World_Helper.cpp.o
+[314/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetGta.cpp.o
+[315/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/World.cpp.o
+[316/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/Audio/AudioStream.cpp.o
+[317/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/snapshothelper.cpp.o
+[318/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o
+FAILED: multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o 
+/usr/local/lib/android/sdk/ndk/26.2.11394342/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android28 --sysroot=/usr/local/lib/android/sdk/ndk/26.2.11394342/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dsamp_EXPORTS -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/opus/include -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/../opus/include -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/extensions -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Animation -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/entities -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/hardware -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/loaders -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/managers -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Collision -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Core -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Dummy -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Object -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Ped -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Vehicle -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Enums -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Events -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Fx -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Memory -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Mobile/MobileMenu -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Mobile/MobileSettings -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Models -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Pipelines/CustomBuilding -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Pipelines/CustomCar -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Pipelines -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Plugins/NodeNamePlugin -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Plugins/PipelinePlugin -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Plugins/RpAnimBlendPlugin -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Render -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/RenderWare -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/RenderWare/opengl -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/RenderWare/pipe -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Tasks -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Tasks/TaskTypes -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Textures -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Widgets -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Audio -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/widgets -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/widgets/dialogs -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Graphics -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Multiplayer -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Network -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Network/Pools -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Settings -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/UI -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Utils -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice/include -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice/include/audio -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice/include/util -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/performance -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/bass -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/encoding -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/imgui -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/ini -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/log -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/patch -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/raknet -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/speex -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/trace -isystem /home/runner/.gradle/caches/8.13/transforms/6eeb3263eba5b3c0d6803c2e94905d5b/transformed/shadowhook-1.0.9/prefab/modules/shadowhook/include -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -w -s -g -fvisibility=hidden -pthread -Wall -O3 -fexceptions -fstack-protector-strong -fno-limit-debug-info  -fPIC -fvisibility=default -std=c++20 -MD -MT multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o -MF multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o.d -o multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o -c /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp
+/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:245:74: error: use of undeclared identifier 'pGame'
+    if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+                                                                         ^
+/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:245:84: error: use of undeclared identifier 'pGame'
+    if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+                                                                                   ^
+/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:315:74: error: use of undeclared identifier 'pGame'
+    if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+                                                                         ^
+/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:315:84: error: use of undeclared identifier 'pGame'
+    if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+                                                                                   ^
+4 errors generated.
+[319/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/imguirenderer.cpp.o
+[320/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/uisettings.cpp.o
+[321/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/imguiwrapper.cpp.o
+[322/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/widget.cpp.o
+[323/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/widgets/Keyboard.cpp.o
+ninja: build stopped: subcommand failed.
+
+C++ build system [build] failed while executing:
+    /usr/local/lib/android/sdk/cmake/3.22.1/bin/ninja \
+      -C \
+      /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/.cxx/Debug/194p3c2o/arm64-v8a \
+      samp
+  from /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app
+	at org.gradle.internal.UncheckedException.throwAsUncheckedException(UncheckedException.java:69)
+	at org.gradle.internal.UncheckedException.throwAsUncheckedException(UncheckedException.java:42)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:128)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:244)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:229)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:212)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:195)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:162)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:67)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:37)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:40)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:29)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Right.fold(Either.java:175)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:65)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:36)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:107)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:56)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:64)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:43)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:125)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:56)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:289)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:48)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:35)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:61)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:127)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:40)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+Caused by: com.android.ide.common.process.ProcessException: ninja: Entering directory `/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/.cxx/Debug/194p3c2o/arm64-v8a'
+[0/2] Re-checking globbed directories...
+[1/462] Building C object opus/CMakeFiles/opus.dir/src/opus_multistream.c.o
+[2/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_quant_pred.c.o
+[3/462] Building C object opus/CMakeFiles/opus.dir/src/opus.c.o
+[4/462] Building C object opus/CMakeFiles/opus.dir/src/opus_projection_encoder.c.o
+[5/462] Building C object opus/CMakeFiles/opus.dir/src/repacketizer.c.o
+[6/462] Building C object opus/CMakeFiles/opus.dir/src/opus_multistream_decoder.c.o
+[7/462] Building C object opus/CMakeFiles/opus.dir/src/opus_projection_decoder.c.o
+[8/462] Building C object opus/CMakeFiles/opus.dir/src/opus_decoder.c.o
+[9/462] Building C object opus/CMakeFiles/opus.dir/src/mapping_matrix.c.o
+[10/462] Building C object opus/CMakeFiles/opus.dir/src/mlp_data.c.o
+[11/462] Building C object opus/CMakeFiles/opus.dir/src/opus_multistream_encoder.c.o
+[12/462] Building C object opus/CMakeFiles/opus.dir/silk/code_signs.c.o
+[13/462] Building C object opus/CMakeFiles/opus.dir/silk/CNG.c.o
+[14/462] Building C object opus/CMakeFiles/opus.dir/src/mlp.c.o
+[15/462] Building C object opus/CMakeFiles/opus.dir/silk/init_decoder.c.o
+[16/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_parameters.c.o
+[17/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_frame.c.o
+[18/462] Building C object opus/CMakeFiles/opus.dir/src/opus_encoder.c.o
+[19/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_indices.c.o
+[20/462] Building C object opus/CMakeFiles/opus.dir/silk/decoder_set_fs.c.o
+[21/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_pulses.c.o
+[22/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_core.c.o
+[23/462] Building C object opus/CMakeFiles/opus.dir/src/analysis.c.o
+[24/462] Building C object opus/CMakeFiles/opus.dir/silk/encode_indices.c.o
+[25/462] Building C object opus/CMakeFiles/opus.dir/silk/interpolate.c.o
+[26/462] Building C object opus/CMakeFiles/opus.dir/silk/dec_API.c.o
+[27/462] Building C object opus/CMakeFiles/opus.dir/silk/LP_variable_cutoff.c.o
+[28/462] Building C object opus/CMakeFiles/opus.dir/silk/gain_quant.c.o
+[29/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_decode.c.o
+[30/462] Building C object opus/CMakeFiles/opus.dir/silk/encode_pulses.c.o
+[31/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_gain.c.o
+[32/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_LTP.c.o
+[33/462] Building C object opus/CMakeFiles/opus.dir/silk/shell_coder.c.o
+[34/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_NLSF_CB_WB.c.o
+[35/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_NLSF_CB_NB_MB.c.o
+[36/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_other.c.o
+[37/462] Building C object opus/CMakeFiles/opus.dir/silk/PLC.c.o
+[38/462] Building C object opus/CMakeFiles/opus.dir/silk/NSQ.c.o
+[39/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_pitch_lag.c.o
+[40/462] Building C object opus/CMakeFiles/opus.dir/silk/enc_API.c.o
+[41/462] Building C object opus/CMakeFiles/opus.dir/silk/tables_pulses_per_block.c.o
+[42/462] Building C object opus/CMakeFiles/opus.dir/silk/NSQ_del_dec.c.o
+[43/462] Building C object opus/CMakeFiles/opus.dir/silk/control_audio_bandwidth.c.o
+[44/462] Building C object opus/CMakeFiles/opus.dir/silk/VQ_WMat_EC.c.o
+[45/462] Building C object opus/CMakeFiles/opus.dir/silk/HP_variable_cutoff.c.o
+[46/462] Building C object opus/CMakeFiles/opus.dir/silk/quant_LTP_gains.c.o
+[47/462] Building C object opus/CMakeFiles/opus.dir/silk/VAD.c.o
+[48/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_VQ.c.o
+[49/462] Building C object opus/CMakeFiles/opus.dir/silk/process_NLSFs.c.o
+[50/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_encode.c.o
+[51/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_unpack.c.o
+[52/462] Building C object opus/CMakeFiles/opus.dir/silk/check_control_input.c.o
+[53/462] Building C object opus/CMakeFiles/opus.dir/silk/control_SNR.c.o
+[54/462] Building C object opus/CMakeFiles/opus.dir/silk/init_encoder.c.o
+[55/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_del_dec_quant.c.o
+[56/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_MS_to_LR.c.o
+[57/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_LR_to_MS.c.o
+[58/462] Building C object opus/CMakeFiles/opus.dir/silk/ana_filt_bank_1.c.o
+[59/462] Building C object opus/CMakeFiles/opus.dir/silk/bwexpander_32.c.o
+[60/462] Building C object opus/CMakeFiles/opus.dir/silk/biquad_alt.c.o
+[61/462] Building C object opus/CMakeFiles/opus.dir/silk/bwexpander.c.o
+[62/462] Building C object opus/CMakeFiles/opus.dir/silk/debug.c.o
+[63/462] Building C object opus/CMakeFiles/opus.dir/silk/control_codec.c.o
+[64/462] Building C object opus/CMakeFiles/opus.dir/silk/lin2log.c.o
+[65/462] Building C object opus/CMakeFiles/opus.dir/silk/inner_prod_aligned.c.o
+[66/462] Building C object opus/CMakeFiles/opus.dir/silk/decode_pitch.c.o
+[67/462] Building C object opus/CMakeFiles/opus.dir/silk/log2lin.c.o
+[68/462] Building C object opus/CMakeFiles/opus.dir/silk/table_LSF_cos.c.o
+[69/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_stabilize.c.o
+[70/462] Building C object opus/CMakeFiles/opus.dir/silk/LPC_analysis_filter.c.o
+[71/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF_VQ_weights_laroia.c.o
+[72/462] Building C object opus/CMakeFiles/opus.dir/silk/NLSF2A.c.o
+[73/462] Building C object opus/CMakeFiles/opus.dir/silk/pitch_est_tables.c.o
+[74/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_down2_3.c.o
+[75/462] Building C object opus/CMakeFiles/opus.dir/silk/A2NLSF.c.o
+[76/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_down2.c.o
+[77/462] Building C object opus/CMakeFiles/opus.dir/silk/LPC_inv_pred_gain.c.o
+[78/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_private_AR2.c.o
+[79/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_private_up2_HQ.c.o
+[80/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler.c.o
+[81/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_rom.c.o
+[82/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_private_IIR_FIR.c.o
+[83/462] Building C object opus/CMakeFiles/opus.dir/silk/resampler_private_down_FIR.c.o
+[84/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_decode_pred.c.o
+[85/462] Building C object opus/CMakeFiles/opus.dir/silk/sigm_Q15.c.o
+[86/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_encode_pred.c.o
+[87/462] Building C object opus/CMakeFiles/opus.dir/silk/sum_sqr_shift.c.o
+[88/462] Building C object opus/CMakeFiles/opus.dir/silk/stereo_find_predictor.c.o
+[89/462] Building C object opus/CMakeFiles/opus.dir/silk/sort.c.o
+[90/462] Building C object opus/CMakeFiles/opus.dir/silk/LPC_fit.c.o
+[91/462] Building C object opus/CMakeFiles/opus.dir/celt/celt.c.o
+[92/462] Building C object opus/CMakeFiles/opus.dir/celt/entcode.c.o
+[93/462] Building C object opus/CMakeFiles/opus.dir/celt/cwrs.c.o
+[94/462] Building C object opus/CMakeFiles/opus.dir/celt/entdec.c.o
+[95/462] Building C object opus/CMakeFiles/opus.dir/celt/entenc.c.o
+[96/462] Building C object opus/CMakeFiles/opus.dir/celt/laplace.c.o
+[97/462] Building C object opus/CMakeFiles/opus.dir/celt/mathops.c.o
+[98/462] Building C object opus/CMakeFiles/opus.dir/celt/mdct.c.o
+[99/462] Building C object opus/CMakeFiles/opus.dir/celt/modes.c.o
+[100/462] Building C object opus/CMakeFiles/opus.dir/celt/kiss_fft.c.o
+[101/462] Building C object opus/CMakeFiles/opus.dir/celt/celt_decoder.c.o
+[102/462] Building C object opus/CMakeFiles/opus.dir/celt/pitch.c.o
+[103/462] Building C object opus/CMakeFiles/opus.dir/celt/celt_encoder.c.o
+[104/462] Building C object opus/CMakeFiles/opus.dir/celt/bands.c.o
+[105/462] Building C object opus/CMakeFiles/opus.dir/silk/float/apply_sine_window_FLP.c.o
+[106/462] Building C object opus/CMakeFiles/opus.dir/celt/celt_lpc.c.o
+[107/462] Building C object opus/CMakeFiles/opus.dir/celt/quant_bands.c.o
+[108/462] Building C object opus/CMakeFiles/opus.dir/celt/rate.c.o
+[109/462] Building C object opus/CMakeFiles/opus.dir/silk/float/corrMatrix_FLP.c.o
+[110/462] Building C object opus/CMakeFiles/opus.dir/celt/vq.c.o
+[111/462] Building C object opus/CMakeFiles/opus.dir/silk/float/encode_frame_FLP.c.o
+[112/462] Building C object opus/CMakeFiles/opus.dir/silk/float/find_LPC_FLP.c.o
+[113/462] Building C object opus/CMakeFiles/opus.dir/silk/float/find_LTP_FLP.c.o
+[114/462] Building C object opus/CMakeFiles/opus.dir/silk/float/find_pitch_lags_FLP.c.o
+[115/462] Building C object opus/CMakeFiles/opus.dir/silk/float/find_pred_coefs_FLP.c.o
+[116/462] Building C object opus/CMakeFiles/opus.dir/silk/float/LTP_scale_ctrl_FLP.c.o
+[117/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColStore.cpp.o
+[118/462] Building C object opus/CMakeFiles/opus.dir/silk/float/LTP_analysis_filter_FLP.c.o
+[119/462] Building C object opus/CMakeFiles/opus.dir/silk/float/LPC_analysis_filter_FLP.c.o
+[120/462] Building C object opus/CMakeFiles/opus.dir/silk/float/regularize_correlations_FLP.c.o
+[121/462] Building C object opus/CMakeFiles/opus.dir/silk/float/process_gains_FLP.c.o
+[122/462] Building C object opus/CMakeFiles/opus.dir/silk/float/residual_energy_FLP.c.o
+[123/462] Building C object opus/CMakeFiles/opus.dir/silk/float/wrappers_FLP.c.o
+[124/462] Building C object opus/CMakeFiles/opus.dir/silk/float/autocorrelation_FLP.c.o
+[125/462] Building C object opus/CMakeFiles/opus.dir/silk/float/warped_autocorrelation_FLP.c.o
+[126/462] Building C object opus/CMakeFiles/opus.dir/silk/float/burg_modified_FLP.c.o
+[127/462] Building C object opus/CMakeFiles/opus.dir/silk/float/bwexpander_FLP.c.o
+[128/462] Building C object opus/CMakeFiles/opus.dir/silk/float/energy_FLP.c.o
+[129/462] Building C object opus/CMakeFiles/opus.dir/silk/float/inner_product_FLP.c.o
+[130/462] Building C object opus/CMakeFiles/opus.dir/silk/float/k2a_FLP.c.o
+[131/462] Building C object opus/CMakeFiles/opus.dir/silk/float/noise_shape_analysis_FLP.c.o
+[132/462] Building C object opus/CMakeFiles/opus.dir/silk/float/LPC_inv_pred_gain_FLP.c.o
+[133/462] Building C object opus/CMakeFiles/opus.dir/silk/float/scale_copy_vector_FLP.c.o
+[134/462] Building C object opus/CMakeFiles/opus.dir/silk/float/scale_vector_FLP.c.o
+[135/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Memory/HeapFreeBlockDesc.cpp.o
+[136/462] Building C object opus/CMakeFiles/opus.dir/silk/float/schur_FLP.c.o
+[137/462] Building C object opus/CMakeFiles/opus.dir/celt/arm/armcpu.c.o
+[138/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/arm_silk_map.c.o
+[139/462] Building C object opus/CMakeFiles/opus.dir/celt/arm/arm_celt_map.c.o
+[140/462] Building C object opus/CMakeFiles/opus.dir/silk/float/sort_FLP.c.o
+[141/462] Building C object opus/CMakeFiles/opus.dir/silk/float/pitch_analysis_core_FLP.c.o
+[142/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/biquad_alt_neon_intr.c.o
+[143/462] Building C object opus/CMakeFiles/opus.dir/celt/arm/pitch_neon_intr.c.o
+[144/462] Building C object opus/CMakeFiles/opus.dir/celt/arm/celt_neon_intr.c.o
+[145/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/NSQ_neon.c.o
+[146/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/LPC_inv_pred_gain_neon_intr.c.o
+[147/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Fx/CarFXRenderer.cpp.o
+[148/462] Building C object opus/CMakeFiles/opus.dir/silk/arm/NSQ_del_dec_neon_intr.c.o
+[149/462] Linking C static library opus/libopus.a
+[150/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendClumpData.cpp.o
+[151/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendAssociation.cpp.o
+[152/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimAssocDescriptions.cpp.o
+[153/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendHierarchy.cpp.o
+[154/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendSequence.cpp.o
+[155/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendAssocGroup.cpp.o
+[156/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendNode.cpp.o
+[157/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimBlendStaticAssociation.cpp.o
+[158/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/entities/AEAudioEntity.cpp.o
+[159/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/entities/AEFireAudioEntity.cpp.o
+[160/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Animation/AnimManager.cpp.o
+[161/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/AESound.cpp.o
+[162/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CTextureDatabaseRuntime.cpp.o
+[163/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/loaders/AEBankLoader.cpp.o
+[164/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/loaders/AEMP3BankLoader.cpp.o
+[165/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/entities/AEVehicleAudioEntity.cpp.o
+[166/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/hardware/AEAudioHardware.cpp.o
+[167/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Audio/managers/AESoundManager.cpp.o
+[168/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CFileMgr.cpp.o
+[169/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CHandlingDefault.cpp.o
+[170/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Cam.cpp.o
+[171/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/COccluder.cpp.o
+[172/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/COcclusion.cpp.o
+[173/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColTriangle.cpp.o
+[174/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/BoundingBox.cpp.o
+[175/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Camera.cpp.o
+[176/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CdStreamInfo.cpp.o
+[177/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColBox.cpp.o
+[178/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColPoint.cpp.o
+[179/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/Box.cpp.o
+[180/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColDisk.cpp.o
+[181/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColLine.cpp.o
+[182/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColSphere.cpp.o
+[183/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColTrianglePlane.cpp.o
+[184/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/ColModel.cpp.o
+[185/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/CollisionData.cpp.o
+[186/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrListDoubleLink.cpp.o
+[187/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/UI/Dialog.cpp.o
+[188/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/Sphere.cpp.o
+[189/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/ColourSet.cpp.o
+[190/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Collision/Collision.cpp.o
+[191/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/UI/Chat.cpp.o
+[192/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/CompressedVector.cpp.o
+[193/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/EntryInfoList.cpp.o
+[194/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/KeyGen.cpp.o
+[195/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/List_c.cpp.o
+[196/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Matrix.cpp.o
+[197/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/MatrixLink.cpp.o
+[198/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrList.cpp.o
+[199/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Pool.cpp.o
+[200/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/EntryInfoNode.cpp.o
+[201/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/MatrixLinkList.cpp.o
+[202/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrListSingleLink.cpp.o
+[203/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/RQVector.cpp.o
+[204/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Rect.cpp.o
+[205/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Quaternion.cpp.o
+[206/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrNodeDoubleLink.cpp.o
+[207/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/QuadTreeNode.cpp.o
+[208/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/PtrNodeSingleLink.cpp.o
+[209/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Ped/PlayerPedGta.cpp.o
+[210/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Vector.cpp.o
+[211/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Core/Vector2D.cpp.o
+[212/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Building.cpp.o
+[213/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Coronas.cpp.o
+[214/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/CPedGTA.cpp.o
+[215/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/CEntityGTA.cpp.o
+[216/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Vehicle/Trailer.cpp.o
+[217/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Object/Object.cpp.o
+[218/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/CPhysical.cpp.o
+[219/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Dummy/Dummy.cpp.o
+[220/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Vehicle/Bmx.cpp.o
+[221/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Vehicle/Bike.cpp.o
+[222/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/CVehicleGTA.cpp.o
+[223/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Events/EventHandlerHistory.cpp.o
+[224/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Events/EventHandler.cpp.o
+[225/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Entity/Placeable.cpp.o
+[226/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Events/EventGroup.cpp.o
+[227/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Events/Event.cpp.o
+[228/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Font.cpp.o
+[229/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Memory/CommonSize.cpp.o
+[230/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Lines.cpp.o
+[231/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Memory/HeapBlockDesc.cpp.o
+[232/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/FileLoader.cpp.o
+[233/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/IplStore.cpp.o
+[234/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/General.cpp.o
+[235/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Mobile/MobileMenu/MobileMenu.cpp.o
+[236/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Fx/VehicleNeon.cpp.o
+[237/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/MemoryMgr.cpp.o
+[238/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Memory/MemoryHeap.cpp.o
+[239/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Mobile/MobileSettings/MobileSettings.cpp.o
+[240/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/ClumpModelInfo.cpp.o
+[241/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/BaseModelInfo.cpp.o
+[242/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/AtomicModelInfo.cpp.o
+[243/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/PedModelInfo.cpp.o
+[244/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/PedIK.cpp.o
+[245/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/WeaponModelInfo.cpp.o
+[246/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/VehicleModelInfo.cpp.o
+[247/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Models/ModelInfo.cpp.o
+[248/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pipelines/CustomBuilding/CustomBuildingDNPipeline.cpp.o
+[249/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/PedIntelligence.cpp.o
+[250/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pickup.cpp.o
+[251/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pad.cpp.o
+[252/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pipelines/CustomBuilding/CustomBuildingRenderer.cpp.o
+[253/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pipelines/CustomCar/CustomCarEnvMapPipeline.cpp.o
+[254/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RGB.cpp.o
+[255/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/PlayerPedData.cpp.o
+[256/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Plugins/NodeNamePlugin/NodeName.cpp.o
+[257/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pickups.cpp.o
+[258/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pipelines/RxPipeline.cpp.o
+[259/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Plugins/RpAnimBlendPlugin/RpAnimBlend.cpp.o
+[260/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RGBA.cpp.o
+[261/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RealTimeShadow.cpp.o
+[262/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/GraphicsSystem.cpp.o
+[263/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/References.cpp.o
+[264/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Pools.cpp.o
+[265/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RealTimeShadowManager.cpp.o
+[266/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RegisteredCorona.cpp.o
+[267/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderBuffer.cpp.o
+[268/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Render/Sprite.cpp.o
+[269/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/pipe/p2core.cpp.o
+[270/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskComplexEnterCar.cpp.o
+[271/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/pipe/p2define.cpp.o
+[272/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/RenderWare.cpp.o
+[273/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rphanim.cpp.o
+[274/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rpworld.cpp.o
+[275/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rpskin.cpp.o
+[276/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RwHelper.cpp.o
+[277/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rtanim.cpp.o
+[278/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Scene.cpp.o
+[279/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/ShadowCamera.cpp.o
+[280/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rtquat.cpp.o
+[281/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Renderer.cpp.o
+[282/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rwcore.cpp.o
+[283/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/RenderWare/rwplcore.cpp.o
+[284/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskComplex.cpp.o
+[285/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/Task.cpp.o
+[286/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/SimpleTransform.cpp.o
+[287/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/StreamingInfo.cpp.o
+[288/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Sprite2D.cpp.o
+[289/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTimer.cpp.o
+[290/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskSimple.cpp.o
+[291/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskComplexEnterCarAsDriver.cpp.o
+[292/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskSimpleAnim.cpp.o
+[293/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Streaming.cpp.o
+[294/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskSimpleSlideToCoord.cpp.o
+[295/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskManager.cpp.o
+[296/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Tasks/TaskTypes/TaskSimpleRunNamedAnim.cpp.o
+[297/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureListing.cpp.o
+[298/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureDatabaseEntry.cpp.o
+[299/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/AdjustableButton.cpp.o
+[300/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureDatabaseRuntime.cpp.o
+[301/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureDatabase.cpp.o
+[302/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Textures/TextureListingContainer.cpp.o
+[303/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/TimeCycle.cpp.o
+[304/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/TouchInterface.cpp.o
+[305/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/AdjustableHUD.cpp.o
+[306/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/TxdStore.cpp.o
+[307/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/VisibilityPlugins.cpp.o
+[308/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetRegionLook.cpp.o
+[309/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetButton.cpp.o
+[310/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Timer.cpp.o
+[311/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetRegion.cpp.o
+[312/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetRadar.cpp.o
+[313/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/World_Helper.cpp.o
+[314/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/Widgets/WidgetGta.cpp.o
+[315/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/World.cpp.o
+[316/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/Audio/AudioStream.cpp.o
+[317/462] Building CXX object multiplayer/CMakeFiles/samp.dir/gta-reversed/game_sa/snapshothelper.cpp.o
+[318/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o
+FAILED: multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o 
+/usr/local/lib/android/sdk/ndk/26.2.11394342/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android28 --sysroot=/usr/local/lib/android/sdk/ndk/26.2.11394342/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dsamp_EXPORTS -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/opus/include -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/../opus/include -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/extensions -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Animation -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/entities -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/hardware -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/loaders -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Audio/managers -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Collision -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Core -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Dummy -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Object -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Ped -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Entity/Vehicle -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Enums -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Events -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Fx -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Memory -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Mobile/MobileMenu -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Mobile/MobileSettings -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Models -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Pipelines/CustomBuilding -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Pipelines/CustomCar -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Pipelines -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Plugins/NodeNamePlugin -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Plugins/PipelinePlugin -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Plugins/RpAnimBlendPlugin -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Render -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/RenderWare -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/RenderWare/opengl -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/RenderWare/pipe -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Tasks -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Tasks/TaskTypes -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Textures -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/gta-reversed/game_sa/Widgets -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Audio -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/widgets -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/widgets/dialogs -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Graphics -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Multiplayer -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Network -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Network/Pools -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Settings -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/UI -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Utils -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice/include -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice/include/audio -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/Voice/include/util -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/performance -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/bass -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/encoding -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/imgui -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/ini -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/log -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/patch -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/raknet -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/speex -I/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/vendor/trace -isystem /home/runner/.gradle/caches/8.13/transforms/6eeb3263eba5b3c0d6803c2e94905d5b/transformed/shadowhook-1.0.9/prefab/modules/shadowhook/include -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -w -s -g -fvisibility=hidden -pthread -Wall -O3 -fexceptions -fstack-protector-strong -fno-limit-debug-info  -fPIC -fvisibility=default -std=c++20 -MD -MT multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o -MF multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o.d -o multiplayer/CMakeFiles/samp.dir/samp/GUI/gui.cpp.o -c /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp
+/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:245:74: error: use of undeclared identifier 'pGame'
+    if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+                                                                         ^
+/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:245:84: error: use of undeclared identifier 'pGame'
+    if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+                                                                                   ^
+/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:315:74: error: use of undeclared identifier 'pGame'
+    if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+                                                                         ^
+/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp/multiplayer/samp/GUI/gui.cpp:315:84: error: use of undeclared identifier 'pGame'
+    if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
+                                                                                   ^
+4 errors generated.
+[319/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/imguirenderer.cpp.o
+[320/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/uisettings.cpp.o
+[321/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/imguiwrapper.cpp.o
+[322/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/widget.cpp.o
+[323/462] Building CXX object multiplayer/CMakeFiles/samp.dir/samp/GUI/widgets/Keyboard.cpp.o
+ninja: build stopped: subcommand failed.
+
+C++ build system [build] failed while executing:
+    /usr/local/lib/android/sdk/cmake/3.22.1/bin/ninja \
+      -C \
+      /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/.cxx/Debug/194p3c2o/arm64-v8a \
+      samp
+  from /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app
+	at com.android.build.gradle.internal.cxx.process.ExecuteProcessKt.execute(ExecuteProcess.kt:288)
+	at com.android.build.gradle.internal.cxx.process.ExecuteProcessKt$executeProcess$1.invoke(ExecuteProcess.kt:108)
+	at com.android.build.gradle.internal.cxx.process.ExecuteProcessKt$executeProcess$1.invoke(ExecuteProcess.kt:106)
+	at com.android.build.gradle.internal.cxx.timing.TimingEnvironmentKt.time(TimingEnvironment.kt:32)
+	at com.android.build.gradle.internal.cxx.process.ExecuteProcessKt.executeProcess(ExecuteProcess.kt:106)
+	at com.android.build.gradle.internal.cxx.process.ExecuteProcessKt.executeProcess$default(ExecuteProcess.kt:85)
+	at com.android.build.gradle.internal.cxx.build.CxxRegularBuilder.executeProcessBatch(CxxRegularBuilder.kt:332)
+	at com.android.build.gradle.internal.cxx.build.CxxRegularBuilder.build(CxxRegularBuilder.kt:129)
+	at com.android.build.gradle.tasks.ExternalNativeBuildTask.doTaskAction(ExternalNativeBuildTask.kt:72)
+	at com.android.build.gradle.internal.tasks.UnsafeOutputsTask$taskAction$$inlined$recordTaskAction$1.invoke(BaseTask.kt:78)
+	at com.android.build.gradle.internal.tasks.Blocks.recordSpan(Blocks.java:51)
+	at com.android.build.gradle.internal.tasks.UnsafeOutputsTask.taskAction(UnsafeOutputsTask.kt:81)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	... 117 more
+Caused by: com.android.ide.common.process.ProcessException: Error while executing process /usr/local/lib/android/sdk/cmake/3.22.1/bin/ninja with arguments {-C /home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/.cxx/Debug/194p3c2o/arm64-v8a samp}
+	at com.android.build.gradle.internal.process.GradleProcessResult.buildProcessException(GradleProcessResult.java:73)
+	at com.android.build.gradle.internal.process.GradleProcessResult.assertNormalExitValue(GradleProcessResult.java:48)
+	at com.android.build.gradle.internal.cxx.process.ExecuteProcessKt.execute(ExecuteProcess.kt:277)
+	... 132 more
+Caused by: org.gradle.process.internal.ExecException: Process 'command '/usr/local/lib/android/sdk/cmake/3.22.1/bin/ninja'' finished with non-zero exit value 1
+	at org.gradle.process.internal.DefaultExecHandle$ExecResultImpl.assertNormalExitValue(DefaultExecHandle.java:442)
+	at com.android.build.gradle.internal.process.GradleProcessResult.assertNormalExitValue(GradleProcessResult.java:46)
+	... 133 more
+
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m 4s
+2 actionable tasks: 2 executed
