@@ -465,7 +465,8 @@ uint32_t CGame::CreateRadarMarkerIcon(uint8_t byteType, float fPosX, float fPosY
     {
         if(dwColor >= 1004)
         {
-            ScriptCommand(&set_marker_color, dwMarkerID, dwColor);
+            uint32_t scriptColor = (dwColor == 1005) ? 0 : dwColor;
+            ScriptCommand(&set_marker_color, dwMarkerID, scriptColor);
             ScriptCommand(&show_on_radar, dwMarkerID, 3);
         }
         else

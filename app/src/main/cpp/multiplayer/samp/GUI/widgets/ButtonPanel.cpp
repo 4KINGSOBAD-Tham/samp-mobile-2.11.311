@@ -23,6 +23,9 @@ ButtonPanel::ButtonPanel()
 
     m_bTab = new Button("TAB", UISettings::fontSize() / 2);
 	m_bOpen = new OButton(">>", UISettings::fontSize() / 2);
+	m_bQuickN = new Button("N", UISettings::fontSize() / 2);
+	m_bBag = new Button("กระเป๋า", UISettings::fontSize() / 2);
+	m_bSettings = new Button("ตั้งค่า", UISettings::fontSize() / 2);
 	CButton* m_bClose = new CButton("<<", UISettings::fontSize() / 2);
 	CButton* m_bEsc = new CButton("ESC", UISettings::fontSize() / 2);
 	CButton* m_bAlt = new CButton("ALT", UISettings::fontSize() / 2);
@@ -55,6 +58,19 @@ ButtonPanel::ButtonPanel()
     m_bTab->setCallback([]()
     {
         pScoreBoard->Toggle();
+    });
+    m_bQuickN->setCallback([]()
+    {
+        LocalPlayerKeys.bKeys[ePadKeys::KEY_NO] = true;
+    });
+    m_bBag->setCallback([]()
+    {
+        if (pNetGame) pNetGame->SendChatCommand("/cefkey I");
+    });
+    m_bSettings->setCallback([]()
+    {
+        extern void OpenMobilePauseMenu();
+        OpenMobilePauseMenu();
     });
     m_bOpen->setCallback([]() { OpenButton = true; });
     m_bClose->setCallback([]() { OpenButton = false; });
@@ -100,6 +116,9 @@ ButtonPanel::ButtonPanel()
 	//if (Server == 21) this->addChild(m_bGPS);
 	this->addChild(m_b2);
 	this->addChild(m_bOpen);
+	this->addChild(m_bQuickN);
+	this->addChild(m_bBag);
+	this->addChild(m_bSettings);
 
 
 	//m_bOpen->setPosition(ImVec2(5.0f, 140.0f));
@@ -117,5 +136,19 @@ void ButtonPanel::performLayout()
         ImVec2 openPos = m_bOpen->position();
         ImVec2 openSize = m_bOpen->size();
         m_bTab->setPosition(ImVec2(openPos.x + openSize.x + 10.0f, openPos.y));
+
+        float nextX = m_bTab->position().x + m_bTab->size().x + 10.0f;
+        float rowY = openPos.y;
+        if (m_bQuickN) {
+            m_bQuickN->setPosition(ImVec2(nextX, rowY));
+            nextX += m_bQuickN->size().x + 10.0f;
+        }
+        if (m_bBag) {
+            m_bBag->setPosition(ImVec2(nextX, rowY));
+            nextX += m_bBag->size().x + 10.0f;
+        }
+        if (m_bSettings) {
+            m_bSettings->setPosition(ImVec2(nextX, rowY));
+        }
     }
 }

@@ -323,8 +323,8 @@ void GPS::RenderWazeOnRadar() {
     if (wazePoints.empty()) return;
     if (!pGame) return;
 
-    uint32_t wazeColor = 0xFF2222FF;
-    float zoneSize = 9.0f;
+    uint32_t wazeColor = 0xAA2222FF;
+    float zoneSize = 4.5f;
 
     for (size_t i = 0; i < wazePoints.size(); i++) {
         if (!wazePoints[i].created) continue;
@@ -369,8 +369,6 @@ void GPS::RenderMarker() {
         UpdateWazePath();
         lastUpdateTime = currentTime;
     }
-
-    RenderWazeOnRadar();
 
     float camDist = pPlayerPed->m_pPed->GetDistanceFromCamera();
     targetPos.z += 0.25f + (camDist * 0.0475f);

@@ -46,6 +46,13 @@ void CMobileMenu__0CMobileMenu_hook(uintptr* thiz)
     CMobileMenu__0CMobileMenu(thiz);
 }
 
+void OpenMobilePauseMenu()
+{
+    if (gMobileMenu && InitForPause) {
+        InitForPause((uintptr*)gMobileMenu);
+    }
+}
+
 void CMobileMenu::InjectHooks()
 {
     /* เพิ่มจาก sasamp-main: CMobileMenu::InjectHooks */
