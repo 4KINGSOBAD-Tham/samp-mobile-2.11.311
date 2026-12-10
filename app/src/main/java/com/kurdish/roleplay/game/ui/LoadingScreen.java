@@ -120,7 +120,20 @@ public class LoadingScreen {
         progressPercent.setText(progress + "%");
     }
 
+    private boolean mIntegrityChecking = false;
+
+    public void setIntegrityChecking(boolean checking) {
+        mIntegrityChecking = checking;
+    }
+
+    public void setStatusText(final String text) {
+        if (loadingText != null && text != null) {
+            loadingText.setText(text);
+        }
+    }
+
     private void updateLoadingText(int progress) {
+        if (mIntegrityChecking) return;
         String[] loadingMessages = {
                 "กำลังโหลดทรัพยากร...",
                 "กำลังเตรียมระบบเกม...",

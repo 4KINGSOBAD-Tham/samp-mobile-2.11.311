@@ -1,5 +1,6 @@
 package com.kurdish.roleplay.game;
 
+import android.app.AlertDialog;
 import android.os.Build;
 import android.Manifest;
 import android.content.pm.PackageManager;
@@ -22,6 +23,7 @@ import com.kurdish.roleplay.game.ui.LoadingScreen;
 import com.kurdish.roleplay.game.ui.Speedometer;
 import com.kurdish.roleplay.game.ui.dialog.DialogManager;
 import com.kurdish.roleplay.game.ui.tab.Tab;
+import com.kurdish.roleplay.launcher.util.FileIntegrityChecker;
 import com.kurdish.roleplay.launcher.util.GameStorage;
 
 import java.io.UnsupportedEncodingException;
@@ -41,6 +43,9 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private AttachEdit mAttachEdit;
     private LoadingScreen mLoadingScreen;
     private CefOverlayManager mCefOverlay;
+    private volatile boolean mIntegrityPassed = false;
+    private volatile boolean mIntegrityFailed = false;
+    private volatile boolean mPendingHideLoading = false;
     Tab mTab = null;
     Hud mHud = null;
     Speedometer mSpeedometer = null;
@@ -139,7 +144,51 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                if (mIntegrityFailed) return;
+                if (!mIntegrityPassed) {
+                    mPendingHideLoading = true;
+                    return;
+                }
                 mLoadingScreen.hide();
+            }
+        });
+    }
+
+    private void startIntegrityCheck() {
+        mLoadingScreen.setIntegrityChecking(true);
+        mLoadingScreen.setStatusText("กำลังตรวจสอบไฟล์เกม...");
+        FileIntegrityChecker.verifyAsync(this, new FileIntegrityChecker.Callback() {
+            @Override
+            public void onProgress(int checked, int total, String currentFile) {
+                if (isFinishing() || isDestroyed()) return;
+                mLoadingScreen.setStatusText("กำลังตรวจสอบไฟล์เกม (" + checked + "/" + total + ")...");
+            }
+
+            @Override
+            public void onResult(boolean passed, String message, java.util.List<String> issues) {
+                if (isFinishing() || isDestroyed()) return;
+                if (passed) {
+                    mIntegrityPassed = true;
+                    mLoadingScreen.setIntegrityChecking(false);
+                    mLoadingScreen.setStatusText("กำลังเชื่อมต่อเซิร์ฟเวอร์...");
+                    if (mPendingHideLoading) {
+                        mPendingHideLoading = false;
+                        mLoadingScreen.hide();
+                    }
+                } else {
+                    mIntegrityFailed = true;
+                    mLoadingScreen.setStatusText("ตรวจพบไฟล์เกมไม่ถูกต้อง!");
+                    StringBuilder sb = new StringBuilder(message).append("\n\n");
+                    for (String issue : issues) {
+                        sb.append("• ").append(issue).append("\n");
+                    }
+                    new AlertDialog.Builder(SAMP.this)
+                            .setTitle("ไม่สามารถเข้าเกมได้")
+                            .setMessage(sb.toString().trim())
+                            .setCancelable(false)
+                            .setPositiveButton("ตกลง", (d, w) -> finish())
+                            .show();
+                }
             }
         });
     }
@@ -262,6 +311,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         mAttachEdit = new AttachEdit(this);
 
         mLoadingScreen = new LoadingScreen(this);
+        startIntegrityCheck();
 
         mHud = new Hud(this);
 
