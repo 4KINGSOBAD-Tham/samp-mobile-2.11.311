@@ -1550,7 +1550,45 @@ int GetInternalBoneIDFromSampID(int sampid)
 
 void ScrSetPlayerAttachedObject(RPCParameters* rpcParams)
 {
+	if (!pNetGame || !rpcParams) return;
+	CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
+	if (!pPlayerPool) return;
 
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+
+	PLAYERID playerId = INVALID_PLAYER_ID;
+	uint32_t index = 0;
+	bool create = false;
+	if (!bsData.Read(playerId)) return;
+	if (!bsData.Read(index)) return;
+	if (!bsData.Read(create)) return;
+
+	CPlayerPed* pPed = nullptr;
+	if (playerId == pPlayerPool->GetLocalPlayerID()) {
+		if (pPlayerPool->GetLocalPlayer()) pPed = pPlayerPool->GetLocalPlayer()->GetPlayerPed();
+	} else {
+		CRemotePlayer* pRemote = pPlayerPool->GetAt(playerId);
+		if (pRemote) pPed = pRemote->GetPlayerPed();
+	}
+	if (!pPed) return;
+
+	if (create) {
+		ATTACHED_OBJECT_INFO info{};
+		int32_t rawModel = 0;
+		if (!bsData.Read(rawModel)) return;
+		info.dwModelId = (uint32_t)TranslateCustomModelId(rawModel);
+		if (!bsData.Read(info.dwBoneId_MP)) return;
+		if (!bsData.Read(info.vecOffset.x) || !bsData.Read(info.vecOffset.y) || !bsData.Read(info.vecOffset.z)) return;
+		if (!bsData.Read(info.vecRotation.x) || !bsData.Read(info.vecRotation.y) || !bsData.Read(info.vecRotation.z)) return;
+		if (!bsData.Read(info.vecScale.x) || !bsData.Read(info.vecScale.y) || !bsData.Read(info.vecScale.z)) return;
+		bsData.Read(info.dwColor[0]);
+		bsData.Read(info.dwColor[1]);
+		pPed->AttachObject(&info, (int)index);
+	} else {
+		pPed->DeattachObject((int)index);
+	}
 }
 // 0.3.7
 void ScrApplyActorAnimation(RPCParameters* rpcParams)
