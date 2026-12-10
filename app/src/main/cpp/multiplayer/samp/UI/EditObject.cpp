@@ -3,6 +3,7 @@
 //
 
 #include "EditObject.h"
+#include <algorithm>
 #include <jni.h>
 #include "samp/main.h"
 
@@ -15,12 +16,20 @@ extern CJavaWrapper *pJavaWrapper;
 extern UI *pUI;
 extern CNetGame *pNetGame;
 
+static CVector s_origOffset, s_origRot, s_origScale;
+
 void CObjectEditor::startEditPlayerAttach(int slot)
 {
-    if(!pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed()->GetAttachedObject(slot)){
-        pUI->chat()->addDebugMessage("Invalid attach slot %d", slot);
+    auto ped = pNetGame ? pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed() : nullptr;
+    auto attach = ped ? ped->GetAttachedObject(slot) : nullptr;
+    if (!attach) {
+        if (pUI && pUI->chat()) pUI->chat()->addDebugMessage("Invalid attach slot %d", slot);
         return;
     }
+    s_origOffset = attach->vecOffset;
+    s_origRot = attach->vecRotation;
+    s_origScale = attach->vecScale;
+
     CObjectEditor::iEditedId = slot;
     CObjectEditor::editType = TYPE_PLAYER_ATTACH;
     CObjectEditor::time = GetTickCount();
@@ -43,7 +52,27 @@ void CObjectEditor::showGui() {
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_kurdish_roleplay_game_ui_AttachEdit_Exit(JNIEnv *env, jobject thiz) {
-
+    if (CObjectEditor::editType == CObjectEditor::TYPE_PLAYER_ATTACH && pNetGame) {
+        auto ped = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
+        auto attach = ped ? ped->GetAttachedObject(CObjectEditor::iEditedId) : nullptr;
+        if (attach) {
+            attach->vecOffset = s_origOffset;
+            attach->vecRotation = s_origRot;
+            attach->vecScale = s_origScale;
+            CObjectEditor::SendOnEditAttach(
+                CObjectEditor::EDIT_RESPONSE_CANCEL,
+                CObjectEditor::iEditedId,
+                attach->dwModelId,
+                attach->dwSampBone,
+                attach->vecOffset,
+                attach->vecRotation,
+                attach->vecScale
+            );
+        }
+    }
+    CObjectEditor::bIsToggle = false;
+    CObjectEditor::editType = CObjectEditor::TYPE_NONE;
+    CObjectEditor::iEditedId = INVALID_EDITED_SLOT;
 }
 
 void CObjectEditor::SendOnEditAttach(int response, int index, int modelid, int bone, CVector offset, CVector rot, CVector scale){
@@ -66,10 +95,62 @@ extern "C"
 JNIEXPORT void JNICALL
 Java_com_kurdish_roleplay_game_ui_AttachEdit_AttachClick(JNIEnv *env, jobject thiz, jint button_type,
                                                   jboolean button_id) {
+    if (CObjectEditor::editType != CObjectEditor::TYPE_PLAYER_ATTACH || !pNetGame) return;
+    auto ped = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
+    auto attach = ped ? ped->GetAttachedObject(CObjectEditor::iEditedId) : nullptr;
+    if (!attach) return;
 
+    const float dir = button_id ? 1.0f : -1.0f;
+    switch (button_type) {
+        case 0: attach->vecOffset.y += dir * 0.01f; break;   // POSITION_Y
+        case 1: attach->vecOffset.z += dir * 0.01f; break;   // POSITION_Z
+        case 2: attach->vecOffset.x += dir * 0.01f; break;   // POSITION_X
+        case 3: {                                           // SCALE
+            float step = dir * 0.02f;
+            attach->vecScale.x = std::clamp(attach->vecScale.x + step, 0.05f, 5.0f);
+            attach->vecScale.y = std::clamp(attach->vecScale.y + step, 0.05f, 5.0f);
+            attach->vecScale.z = std::clamp(attach->vecScale.z + step, 0.05f, 5.0f);
+            break;
+        }
+        case 4: attach->vecRotation.x += dir * 2.0f; break; // ROT_X
+        case 5: attach->vecRotation.y += dir * 2.0f; break; // ROT_Y
+        case 6: attach->vecRotation.z += dir * 2.0f; break; // ROT_Z
+        default: break;
+    }
+
+    uint32_t now = GetTickCount();
+    if (now - CObjectEditor::time >= 120) {
+        CObjectEditor::time = now;
+        CObjectEditor::SendOnEditAttach(
+            CObjectEditor::EDIT_RESPONSE_UPDATE,
+            CObjectEditor::iEditedId,
+            attach->dwModelId,
+            attach->dwSampBone,
+            attach->vecOffset,
+            attach->vecRotation,
+            attach->vecScale
+        );
+    }
 }
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_kurdish_roleplay_game_ui_AttachEdit_Save(JNIEnv *env, jobject thiz) {
-
+    if (CObjectEditor::editType == CObjectEditor::TYPE_PLAYER_ATTACH && pNetGame) {
+        auto ped = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
+        auto attach = ped ? ped->GetAttachedObject(CObjectEditor::iEditedId) : nullptr;
+        if (attach) {
+            CObjectEditor::SendOnEditAttach(
+                CObjectEditor::EDIT_RESPONSE_FINAL,
+                CObjectEditor::iEditedId,
+                attach->dwModelId,
+                attach->dwSampBone,
+                attach->vecOffset,
+                attach->vecRotation,
+                attach->vecScale
+            );
+        }
+    }
+    CObjectEditor::bIsToggle = false;
+    CObjectEditor::editType = CObjectEditor::TYPE_NONE;
+    CObjectEditor::iEditedId = INVALID_EDITED_SLOT;
 }

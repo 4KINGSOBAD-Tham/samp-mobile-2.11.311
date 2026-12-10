@@ -142,6 +142,10 @@ public class AttachEdit {
 
     public void showWithoutReset()
     {
+        if (active_button == -1) {
+            active_button = POSITION_X;
+            SelectetItem(attach_leftright);
+        }
         attach_main_layot.setVisibility(View.VISIBLE);
     }
 

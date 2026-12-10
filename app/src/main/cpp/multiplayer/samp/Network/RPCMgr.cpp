@@ -1538,7 +1538,11 @@ void SetPlayerSkillLevel(RPCParameters *rpcParams)
 
 #include "samp/UI/EditObject.h"
 void EditAttachedObject(RPCParameters *rpcParams) {
-
+	if (!pNetGame) return;
+	RakNet::BitStream bsData(rpcParams->input, (rpcParams->numberOfBitsOfData / 8) + 1, false);
+	uint32_t slot = 0;
+	if (!bsData.Read(slot)) return;
+	CObjectEditor::startEditPlayerAttach((int)slot);
 }
 
 void EditObject(RPCParameters *rpcParams) {
