@@ -82,15 +82,13 @@ public class AttachEdit {
 
         attach_topbott = activity.findViewById(R.id.attach_topbott);
         attach_topbott.setOnClickListener(view -> {
-            active_button = POSITION_Y;
-            //attach_text_description.setText("Установите смещение по оси Y");
+            active_button = POSITION_Z;
             SelectetItem(view);
         });
 
         attach_pushpull = activity.findViewById(R.id.attach_pushpull);
         attach_pushpull.setOnClickListener(view -> {
-            active_button = POSITION_Z;
-            //attach_text_description.setText("Установите смещение по оси Z");
+            active_button = POSITION_Y;
             SelectetItem(view);
         });
 
@@ -130,6 +128,10 @@ public class AttachEdit {
 
     public void show()
     {
+        if (active_button == -1) {
+            active_button = POSITION_X;
+            SelectetItem(attach_leftright);
+        }
         isShow = true;
         Util.ShowLayout(attach_main_layot, true);
     }

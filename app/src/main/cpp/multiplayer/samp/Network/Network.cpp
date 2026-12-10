@@ -468,6 +468,7 @@ void CNetGame::ProcessPools()
 {
 	if (GetPlayerPool()) {
 		GetPlayerPool()->Process();
+		GetPlayerPool()->ProcessAttachedObjects();
 	}
 
 	if(GetVehiclePool()) {
