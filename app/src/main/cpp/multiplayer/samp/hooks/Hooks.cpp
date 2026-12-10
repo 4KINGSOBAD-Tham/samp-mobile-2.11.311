@@ -2099,6 +2099,9 @@ void TextureDatabaseRuntime__Register_hook(TextureDatabaseRuntime* toRegister) {
 TextureDatabaseRuntime* (*TextureDatabaseRuntime__Load_orig)(const char* withName, bool fullyLoad, TextureDatabaseFormat forcedFormat);
 TextureDatabaseRuntime* TextureDatabaseRuntime__Load_hook(const char* withName, bool fullyLoad, TextureDatabaseFormat forcedFormat) {
     if (withName && withName[0]) {
+        if (strcmp(withName, "mobile") == 0 || strcmp(withName, "txd") == 0 || strcmp(withName, "samp") == 0) {
+            fullyLoad = true;
+        }
         FLog("TextureDatabaseRuntime::Load(%s, fullyLoad=%d, fmt=%d)", withName, (int)fullyLoad, (int)forcedFormat);
         std::string dxtPath = BuildStoragePath(string_format("texdb/%s/%s.dxt.tmb", withName, withName).c_str());
         std::string dxtDatPath = BuildStoragePath(string_format("texdb/%s/%s.dxt.dat", withName, withName).c_str());
@@ -2567,8 +2570,16 @@ void InstallHooks()
     //CHook::InlineHook("_Z13RenderEffectsv", &RenderEffects_hook, &RenderEffects);
     CHook::InlineHook("_Z14AND_TouchEventiiii", &AND_TouchEvent_hook, &AND_TouchEvent);
 
-    CHook::Redirect("_ZN11CHudColours12GetIntColourEh", &CHudColours__GetIntColour); // dangerous
-    CHook::Redirect("_ZN6CRadar19GetRadarTraceColourEjhh", &CRadar__GetRadarTraceColor); // dangerous
+    if (uintptr_t sym = GlossSymbolEx(g_libGTASA, "_ZN11CHudColours12GetIntColourEh", nullptr)) {
+        CHook::Redirect(sym, &CHudColours__GetIntColour);
+    } else {
+        CHook::Redirect("_ZN11CHudColours12GetIntColourEh", &CHudColours__GetIntColour);
+    }
+    if (uintptr_t sym = GlossSymbolEx(g_libGTASA, "_ZN6CRadar19GetRadarTraceColourEjhh", nullptr)) {
+        CHook::Redirect(sym, &CRadar__GetRadarTraceColor);
+    } else {
+        CHook::Redirect("_ZN6CRadar19GetRadarTraceColourEjhh", &CRadar__GetRadarTraceColor);
+    }
     CHook::InlineHook("_ZN6CRadar12SetCoordBlipE9eBlipType7CVectorj12eBlipDisplayPc",
                       &CRadar__SetCoordBlip_hook, &CRadar__SetCoordBlip);
     CHook::InlineHook("_ZN6CRadar20DrawRadarGangOverlayEb", &CRadar_DrawRadarGangOverlay_hook, &CRadar_DrawRadarGangOverlay);

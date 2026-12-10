@@ -48,6 +48,7 @@ CJavaWrapper* pJavaWrapper = nullptr;
 CSettings* pSettings = nullptr;
 CScoreBoard* pScoreBoard = nullptr;
 //CVoice* pVoice = nullptr;
+#include "samp/Multiplayer/CGPS.h"
 GPS*      pGPS= nullptr;
 
 MaterialTextGenerator* pMaterialTextGenerator = nullptr;
@@ -256,6 +257,7 @@ void DoInitStuff()
 		pMaterialTextGenerator = new MaterialTextGenerator();
 		pAudioStream = new CAudioStream();
 		pAudioStream->Initialize();
+		pGPS = new GPS();
 
 		pUI->splashscreen()->setVisible(false);
 		pUI->chat()->setVisible(true);

@@ -324,7 +324,7 @@ void GPS::RenderWazeOnRadar() {
     if (!pGame) return;
 
     uint32_t wazeColor = 0xFF2222FF;
-    float zoneSize = 4.0f;
+    float zoneSize = 9.0f;
 
     for (size_t i = 0; i < wazePoints.size(); i++) {
         if (!wazePoints[i].created) continue;

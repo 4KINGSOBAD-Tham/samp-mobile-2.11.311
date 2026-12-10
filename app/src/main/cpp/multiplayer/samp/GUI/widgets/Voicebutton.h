@@ -36,7 +36,24 @@ public:
 		if (tex && tex->raster) {
 			renderer->drawImage(absolutePosition(), absolutePosition() + size(), tex->raster);
 		} else {
-			Button::draw(renderer);
+			ImDrawList* dl = ImGui::GetBackgroundDrawList();
+			if (dl) {
+				ImVec2 p0 = absolutePosition();
+				ImVec2 sz = size();
+				ImVec2 c(p0.x + sz.x * 0.5f, p0.y + sz.y * 0.5f);
+				float r = (sz.x < sz.y ? sz.x : sz.y) * 0.45f;
+				ImU32 fill = recording() ? IM_COL32(220, 40, 40, 175) : IM_COL32(15, 18, 26, 155);
+				ImU32 border = recording() ? IM_COL32(255, 90, 90, 240) : IM_COL32(255, 255, 255, 190);
+				dl->AddCircleFilled(c, r, fill, 32);
+				dl->AddCircle(c, r, border, 32, 2.2f);
+				// Simple vector microphone glyph
+				float mr = r * 0.24f;
+				dl->AddRectFilled(ImVec2(c.x - mr, c.y - r * 0.42f), ImVec2(c.x + mr, c.y + r * 0.08f), IM_COL32(255, 255, 255, 245), mr);
+				dl->AddLine(ImVec2(c.x, c.y + r * 0.16f), ImVec2(c.x, c.y + r * 0.36f), IM_COL32(255, 255, 255, 245), 2.2f);
+				dl->AddLine(ImVec2(c.x - r * 0.22f, c.y + r * 0.36f), ImVec2(c.x + r * 0.22f, c.y + r * 0.36f), IM_COL32(255, 255, 255, 245), 2.2f);
+			} else {
+				Button::draw(renderer);
+			}
 		}
 
 		//MyLog2("%f,%f",absolutePosition(), absolutePosition() + size());

@@ -147,6 +147,95 @@ void UI::drawList()
 
     if (pPlayerTags) pPlayerTags->Render(renderer());
     if (pNetGame && pNetGame->GetTextLabelPool()) pNetGame->GetTextLabelPool()->Render(renderer());
+
+    if (CTouchInterface::m_pWidgets && pNetGame)
+    {
+        static const int kBtnIds[] = {
+            WidgetIDs::WIDGET_ENTER_CAR,
+            WidgetIDs::WIDGET_ATTACK,
+            WidgetIDs::WIDGET_ACCELERATE,
+            WidgetIDs::WIDGET_BRAKE,
+            WidgetIDs::WIDGET_HANDBRAKE,
+            WidgetIDs::WIDGET_HORN,
+            WidgetIDs::WIDGET_CAM_TOGGLE,
+            WidgetIDs::WIDGET_NITRO,
+            WidgetIDs::WIDGET_SPRINT,
+            WidgetIDs::WIDGET_BUTTON_SPRINT,
+            WidgetIDs::WIDGET_BUTTON_CROUCH,
+            WidgetIDs::WIDGET_BUTTON_DIVE,
+            WidgetIDs::WIDGET_BUTTON_SWIM
+        };
+        ImDrawList* dl = ImGui::GetBackgroundDrawList();
+        ImVec2 disp = ImGui::GetIO().DisplaySize;
+        if (dl && disp.x > 0.0f && disp.y > 0.0f)
+        {
+            ImVec2 drawnCenters[16];
+            int drawnCount = 0;
+
+            for (int id : kBtnIds)
+            {
+                CWidgetGta* w = CTouchInterface::m_pWidgets[id];
+                if (!w) continue;
+                if (!w->m_bEnabled || w->m_fOriginY < 0.0f || w->m_fOriginY > 5000.0f)
+                    continue;
+
+                float cx = 0.0f, cy = 0.0f, r = 0.0f;
+                const CRect* rects[2] = { &w->m_RectScreen, &w->m_RectPaddedScreen };
+                for (int ri = 0; ri < 2 && r <= 0.0f; ++ri)
+                {
+                    const CRect* rect = rects[ri];
+                    float wVal = fabsf(rect->right - rect->left);
+                    float hVal = fabsf(rect->bottom - rect->top);
+                    if (wVal >= 10.0f && hVal >= 10.0f && wVal <= 600.0f && hVal <= 600.0f)
+                    {
+                        cx = (rect->left + rect->right) * 0.5f;
+                        cy = (rect->top + rect->bottom) * 0.5f;
+                        r = fminf(wVal, hVal) * 0.5f;
+                    }
+                    else if (wVal > 0.01f && hVal > 0.01f && wVal <= 1.0f && hVal <= 1.0f)
+                    {
+                        cx = (rect->left + rect->right) * 0.5f * disp.x;
+                        cy = (rect->top + rect->bottom) * 0.5f * disp.y;
+                        r = fminf(wVal * disp.x, hVal * disp.y) * 0.5f;
+                    }
+                }
+
+                if (r <= 0.0f && w->m_fOriginX > 0.0f && w->m_fScaleX > 0.0f && w->m_fScaleY > 0.0f)
+                {
+                    if (w->m_fOriginX <= 1.0f && w->m_fOriginY <= 1.0f && w->m_fScaleX <= 1.0f)
+                    {
+                        cx = w->m_fOriginX * disp.x;
+                        cy = w->m_fOriginY * disp.y;
+                        r = fminf(w->m_fScaleX * disp.x, w->m_fScaleY * disp.y);
+                    }
+                    else if (w->m_fOriginX < disp.x && w->m_fOriginY < disp.y && w->m_fScaleX <= 300.0f)
+                    {
+                        cx = w->m_fOriginX;
+                        cy = w->m_fOriginY;
+                        r = fminf(w->m_fScaleX, w->m_fScaleY);
+                    }
+                }
+
+                if (r >= 8.0f && r <= 250.0f && cx > 0.0f && cx < disp.x && cy > 0.0f && cy < disp.y)
+                {
+                    bool alreadyDrawn = false;
+                    for (int di = 0; di < drawnCount; ++di)
+                    {
+                        if (fabsf(drawnCenters[di].x - cx) < 15.0f && fabsf(drawnCenters[di].y - cy) < 15.0f)
+                        {
+                            alreadyDrawn = true;
+                            break;
+                        }
+                    }
+                    if (alreadyDrawn) continue;
+                    if (drawnCount < 16) drawnCenters[drawnCount++] = ImVec2(cx, cy);
+
+                    dl->AddCircleFilled(ImVec2(cx, cy), r, IM_COL32(12, 15, 22, 45), 36);
+                    dl->AddCircle(ImVec2(cx, cy), r, IM_COL32(255, 255, 255, 130), 36, 2.0f);
+                }
+            }
+        }
+    }
     //if (pNetGame && pNetGame->GetPlayerBubblePool()) pNetGame->GetPlayerBubblePool()->Render(renderer());
 
     if (pGPS) pGPS->DoPathDraw();

@@ -1,4 +1,5 @@
 #include <unistd.h>
+#include <GLES2/gl2.h>
 #include "samp/main.h"
 #include "imguiwrapper.h"
 #include "uisettings.h"
@@ -264,6 +265,10 @@ void ImGuiWrapper::renderDrawData(ImDrawData* draw_data)
 		vtx_offset += cmd_list->VtxBuffer.Size;
 	}
 
+	glDisable(GL_SCISSOR_TEST);
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)0);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)1);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)1);
 }
 
 bool ImGuiWrapper::createFontTexture()
