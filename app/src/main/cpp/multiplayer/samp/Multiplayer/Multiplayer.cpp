@@ -546,6 +546,7 @@ void CGame::SetCheckpointInformation(CVector* vecPos, CVector* vecSize)
 			m_vecCheckpointPos.z,
 			1005, 0);
 	}
+	GPS::Set(m_vecCheckpointPos, true);
 }
 // 0.3.7
 void CGame::SetRaceCheckpointInformation(uint8_t byteType, CVector* vecPos, CVector* vecNextPos, float fRadius)

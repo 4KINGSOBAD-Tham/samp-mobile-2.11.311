@@ -228,7 +228,7 @@ uint32_t TranslateColorCodeToRGBA(uint iCode)
 	case 1004:
 		return 0x89A4C440;
 	case 1005:
-		return 0xAA0000FF;
+		return 0xFF2222FF;
 	case 1006:
 		return 0xE2C063FF;
 	}

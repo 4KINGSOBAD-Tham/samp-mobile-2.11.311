@@ -2,6 +2,8 @@
 #include <cmath>
 #include <unistd.h>
 #include <dlfcn.h>
+#include <dirent.h>
+#include <strings.h>
 #include "samp/main.h"
 #include "vendor/patch/patch.h"
 #include "samp/Multiplayer/Multiplayer.h"
@@ -177,20 +179,24 @@ void Render2dStuff_hook()
 
 /* =============================================================================== */
 
+#include "CGPS.h"
+extern GPS* pGPS;
+
 void(*CRadar_DrawRadarGangOverlay)(uint32_t unk);
 void CRadar_DrawRadarGangOverlay_hook(uint32_t unk)
 {
 	if (pNetGame)
 	{
+		if (GPS::enabled)
+		{
+			GPS::RenderWazeOnRadar();
+		}
 		//CGangZonePool *pGangZonePool = pNetGame->GetGangZonePool();
 	//	if (pGangZonePool) {
 		//	pGangZonePool->Draw(unk);
 		//}
 	}
 }
-
-#include "CGPS.h"
-extern GPS* pGPS;
 
 int (*CRadar__SetCoordBlip)(int r0, float X, float Y, float Z, int r4, int r5, char *name);
 int CRadar__SetCoordBlip_hook(int r0, float X, float Y, float Z, int r4, int r5, char *name)
@@ -2171,13 +2177,68 @@ char* CFileLoader__LoadLine_hook(uintptr_t file) {
     return line;
 }
 
+static void Load4KingCollisionFolder() {
+    typedef bool (*LoadColFn)(const char*, unsigned char);
+    static LoadColFn fnLoadCol = nullptr;
+    static bool triedResolve = false;
+    if (!triedResolve) {
+        triedResolve = true;
+        void* handle = dlopen("libGTASA.so", RTLD_NOLOAD);
+        if (handle) {
+            const char* syms[] = {
+                "_ZN11CFileLoader17LoadCollisionFileEPKch",
+                "_ZN11CFileLoader17LoadCollisionFileEPKcb",
+                "_ZN11CFileLoader17LoadCollisionFileEPKci"
+            };
+            for (const char* s : syms) {
+                void* p = dlsym(handle, s);
+                if (p) {
+                    fnLoadCol = (LoadColFn)p;
+                    break;
+                }
+            }
+        }
+    }
+    if (!fnLoadCol) {
+        FLog("4king.col: LoadCollisionFile symbol not found");
+        return;
+    }
+
+    std::string dirPath = BuildStoragePath("texdb/4king");
+    DIR* dir = opendir(dirPath.c_str());
+    if (!dir) {
+        FLog("4king.col: folder not found (%s)", dirPath.c_str());
+        return;
+    }
+
+    int count = 0;
+    struct dirent* ent = nullptr;
+    while ((ent = readdir(dir)) != nullptr) {
+        const char* name = ent->d_name;
+        if (!name || name[0] == '.') continue;
+        size_t len = strlen(name);
+        if (len > 4 && strcasecmp(name + len - 4, ".col") == 0) {
+            char relPath[256];
+            snprintf(relPath, sizeof(relPath), "texdb/4king/%s", name);
+            fnLoadCol(relPath, 0);
+            count++;
+        }
+    }
+    closedir(dir);
+    FLog("4king.col: auto-loaded %d .col files from texdb/4king", count);
+}
+
 void (*CFileLoader__LoadObjectTypes_orig)(const char* filename);
 void CFileLoader__LoadObjectTypes_hook(const char* filename) {
     g_inLoadObjectTypes = true;
     g_in4KingIde = (filename && (strstr(filename, "4king") != nullptr || strstr(filename, "4KING") != nullptr));
+    bool was4King = g_in4KingIde;
     CFileLoader__LoadObjectTypes_orig(filename);
     g_in4KingIde = false;
     g_inLoadObjectTypes = false;
+    if (was4King) {
+        Load4KingCollisionFolder();
+    }
 }
 
 int (*CFileLoader__LoadObject_orig)(const char* line);

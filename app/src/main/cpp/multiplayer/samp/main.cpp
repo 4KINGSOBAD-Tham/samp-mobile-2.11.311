@@ -589,6 +589,7 @@ static bool ShouldWriteSampLog(const char* msg)
 			strstr(msg, "Blocked") != nullptr ||
 			strstr(msg, "CNetGame") != nullptr ||
 			strstr(msg, "4king.ide") != nullptr ||
+			strstr(msg, "4king.col") != nullptr ||
 			strstr(msg, "SetModelIndex") != nullptr ||
 			strstr(msg, "ScrSetPlayerSkin") != nullptr ||
 			strstr(msg, "ScrCreateObject") != nullptr ||

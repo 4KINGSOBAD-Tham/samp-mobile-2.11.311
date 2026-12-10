@@ -55,13 +55,13 @@ public:
     static void DoPathDraw();
     static void Set(CVector pos, bool toggle);
     static void RenderMarker();
+    static void RenderWazeOnRadar();
     static bool LoadGPSData();
 
 private:
     static void UpdateWazePath();
     static void CreateWazePoints(CVector from, CVector to);
     static void DestroyWazePoints();
-    static void RenderWazeOnRadar();
     static float GetDistance2D(float x1, float y1, float x2, float y2);
     static float GetDistance3D(float x1, float y1, float z1, float x2, float y2, float z2);
     static int GetClosestNode(float x, float y, float z);
