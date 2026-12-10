@@ -770,7 +770,25 @@ void ScrSetObjectPos(RPCParameters* rpcParams)
 // 0.3.7
 void ScrSetObjectRotation(RPCParameters* rpcParams)
 {
+	Log::traceLastFunc("[RPC-IN] ScrSetObjectRotation");
+	if (!pNetGame) return;
 
+	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
+	if (!pObjectPool) return;
+
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+
+	uint16_t wObjectID = INVALID_OBJECT_ID;
+	float fRotX = 0.0f, fRotY = 0.0f, fRotZ = 0.0f;
+	if (!bsData.Read(wObjectID)) return;
+	if (!bsData.Read(fRotX) || !bsData.Read(fRotY) || !bsData.Read(fRotZ)) return;
+
+	CObject* pObject = pObjectPool->GetAt(wObjectID);
+	if (pObject) {
+		pObject->InstantRotate(fRotX, fRotY, fRotZ);
+	}
 }
 // 0.3.7
 void ScrCreateExplosion(RPCParameters* rpcParams)

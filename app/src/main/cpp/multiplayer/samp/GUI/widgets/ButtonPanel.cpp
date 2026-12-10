@@ -76,7 +76,25 @@ ButtonPanel::ButtonPanel()
 	m_bN->setCallback([m_bN]() { if(m_bN->visible()) LocalPlayerKeys.bKeys[ePadKeys::KEY_NO] = true; });
 	m_bF->setCallback([m_bF]() { if(m_bF->visible()) LocalPlayerKeys.bKeys[ePadKeys::KEY_SECONDARY_ATTACK] = true; });
 	m_bP->setCallback([m_bP]() { if(m_bP->visible()) LocalPlayerKeys.bKeys[ePadKeys::KEY_SUBMISSION] = true; });
-	m_bG->setCallback([m_bG]() { if(m_bG->visible()) bNeedEnterVehicle = true; });
+	m_bG->setCallback([m_bG]() {
+		if (!m_bG->visible()) return;
+		bool nearVehicle = false;
+		if (pNetGame) {
+			CVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
+			if (pVehiclePool) {
+				VEHICLEID closestId = pVehiclePool->FindNearestToLocalPlayerPed();
+				CVehicle* pVehicle = pVehiclePool->GetAt(closestId);
+				if (pVehicle && pVehicle->m_pVehicle && pVehicle->m_pVehicle->GetDistanceFromLocalPlayerPed() < 8.0f) {
+					nearVehicle = true;
+				}
+			}
+		}
+		if (nearVehicle) {
+			bNeedEnterVehicle = true;
+		} else if (pNetGame) {
+			pNetGame->SendChatCommand("/cefkey G");
+		}
+	});
 	//m_bFOOD->setCallback([]() { pGame->FindPlayerPed()->SetCuffedOrCarry(1, 0); pGame->FindPlayerPed()->ProcessCuffAndCarry(); });
 	m_bGPS->setCallback([]() { pNetGame->SendChatCommand("/gps"); });
 	m_bD->setCallback([]() { LocalPlayerKeys.bKeys[ePadKeys::KEY_SUBMISSION] = true; });
