@@ -2,6 +2,7 @@ package com.kurdish.roleplay.game.ui;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
@@ -27,6 +28,15 @@ import java.util.Map;
 public class CefOverlayManager {
     private static final String TAG = "CefOverlay";
     private static final String BASE_URL = "http://154.197.69.97/cef/";
+    private static final String CEF_SHIM_JS =
+            "if(typeof window.cef==='undefined'){"
+            + "window.cef={events:{},"
+            + "on:function(e,cb){this.events[e]=cb;},"
+            + "_trigger:function(e,a){if(this.events[e])this.events[e].apply(null,a);},"
+            + "emit:function(e){var a=Array.prototype.slice.call(arguments,1);"
+            + "if(window.androidCef&&window.androidCef.emitEvent)window.androidCef.emitEvent(e,JSON.stringify(a));},"
+            + "set_focus:function(s){if(window.androidCef&&window.androidCef.setFocus)window.androidCef.setFocus(!!s);}"
+            + "};}";
 
     private final SAMP mActivity;
     private final FrameLayout mContainer;
@@ -262,17 +272,16 @@ public class CefOverlayManager {
         wv.setWebChromeClient(new WebChromeClient());
         wv.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                super.onPageStarted(view, url, favicon);
+                view.evaluateJavascript(CEF_SHIM_JS, null);
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                String shim = "if(typeof window.cef==='undefined'){"
-                        + "window.cef={events:{},"
-                        + "on:function(e,cb){this.events[e]=cb;},"
-                        + "_trigger:function(e,a){if(this.events[e])this.events[e].apply(null,a);},"
-                        + "emit:function(e){var a=Array.prototype.slice.call(arguments,1);"
-                        + "if(window.androidCef&&window.androidCef.emitEvent)window.androidCef.emitEvent(e,JSON.stringify(a));},"
-                        + "set_focus:function(s){if(window.androidCef&&window.androidCef.setFocus)window.androidCef.setFocus(!!s);}"
-                        + "};}";
-                view.evaluateJavascript(shim, null);
+                view.evaluateJavascript(CEF_SHIM_JS
+                        + "if(!window.__cefReadySent){window.__cefReadySent=true;window.dispatchEvent(new Event('cefReady'));}", null);
 
                 entry.loaded = true;
                 for (String js : entry.pendingScripts) {
