@@ -118,24 +118,11 @@ Java_com_kurdish_roleplay_game_ui_AttachEdit_AttachClick(JNIEnv *env, jobject th
         default: break;
     }
 
-    uint32_t now = GetTickCount();
     FLog("AttachClick: type=%d dir=%.0f off=(%.2f,%.2f,%.2f) rot=(%.1f,%.1f,%.1f) scale=(%.2f,%.2f,%.2f)",
          (int)button_type, dir,
          attach->vecOffset.x, attach->vecOffset.y, attach->vecOffset.z,
          attach->vecRotation.x, attach->vecRotation.y, attach->vecRotation.z,
          attach->vecScale.x, attach->vecScale.y, attach->vecScale.z);
-    if (now - CObjectEditor::time >= 120) {
-        CObjectEditor::time = now;
-        CObjectEditor::SendOnEditAttach(
-            CObjectEditor::EDIT_RESPONSE_UPDATE,
-            CObjectEditor::iEditedId,
-            attach->dwModelId,
-            attach->dwSampBone,
-            attach->vecOffset,
-            attach->vecRotation,
-            attach->vecScale
-        );
-    }
 }
 extern "C"
 JNIEXPORT void JNICALL
