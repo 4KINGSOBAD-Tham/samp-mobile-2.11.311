@@ -97,11 +97,11 @@ public class LoadingScreen {
 
     private void updateLoadingText(int progress) {
         String[] loadingMessages = {
-                "Loading resources...",
-                "Preparing game...",
-                "Initializing systems...",
-                "Almost ready...",
-                "Starting Game..."
+                "กำลังโหลดทรัพยากร...",
+                "กำลังเตรียมระบบเกม...",
+                "กำลังโหลดโมเดลและแผนที่...",
+                "ใกล้พร้อมแล้ว...",
+                "กำลังเชื่อมต่อเซิร์ฟเวอร์..."
         };
 
         int messageIndex = progress / 20;
@@ -111,33 +111,35 @@ public class LoadingScreen {
     }
 
     private void onLoadingComplete() {
-        Animation fadeOut = AnimationUtils.loadAnimation(activity, R.anim.fade_out);
-        mainLayout.startAnimation(fadeOut);
+        // Keep loading screen up until native CNetGame starts connecting (prevents Rockstar copyright & offline menu flash)
+        if (loadingText != null) {
+            loadingText.setText("กำลังเชื่อมต่อเซิร์ฟเวอร์...");
+        }
+    }
 
+    public void hide() {
+        if (mainLayout.getVisibility() == View.GONE) return;
+        if (handler != null && progressRunnable != null) {
+            handler.removeCallbacks(progressRunnable);
+        }
+
+        Animation fadeOut = AnimationUtils.loadAnimation(activity, R.anim.fade_out);
         fadeOut.setAnimationListener(new Animation.AnimationListener() {
             @Override
             public void onAnimationStart(Animation animation) { }
 
             @Override
             public void onAnimationEnd(Animation animation) {
-                hide();
+                if (dot1 != null) dot1.clearAnimation();
+                if (dot2 != null) dot2.clearAnimation();
+                if (dot3 != null) dot3.clearAnimation();
+                mainLayout.setVisibility(View.GONE);
             }
 
             @Override
             public void onAnimationRepeat(Animation animation) { }
         });
-    }
-
-    public void hide() {
-        if (handler != null && progressRunnable != null) {
-            handler.removeCallbacks(progressRunnable);
-        }
-
-        if (dot1 != null) dot1.clearAnimation();
-        if (dot2 != null) dot2.clearAnimation();
-        if (dot3 != null) dot3.clearAnimation();
-
-        mainLayout.setVisibility(View.GONE);
+        mainLayout.startAnimation(fadeOut);
     }
 
     public void show() {

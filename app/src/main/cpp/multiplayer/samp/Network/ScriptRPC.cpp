@@ -1696,12 +1696,57 @@ void ScrStopAudioStream(RPCParameters* rpcParams)
 
 void ScrMoveObject(RPCParameters* rpcParams)
 {
+	Log::traceLastFunc("[RPC-IN] ScrMoveObject");
+	if (!pNetGame) return;
 
+	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
+	if (!pObjectPool) return;
+
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+
+	uint16_t wObjectID = INVALID_OBJECT_ID;
+	float curX = 0.0f, curY = 0.0f, curZ = 0.0f;
+	float newX = 0.0f, newY = 0.0f, newZ = 0.0f;
+	float fSpeed = 0.0f;
+	float fRotX = -1000.0f, fRotY = -1000.0f, fRotZ = -1000.0f;
+
+	if (!bsData.Read(wObjectID)) return;
+	if (!bsData.Read(curX) || !bsData.Read(curY) || !bsData.Read(curZ)) return;
+	if (!bsData.Read(newX) || !bsData.Read(newY) || !bsData.Read(newZ)) return;
+	if (!bsData.Read(fSpeed)) return;
+	if (bsData.GetNumberOfUnreadBits() >= 96) {
+		bsData.Read(fRotX);
+		bsData.Read(fRotY);
+		bsData.Read(fRotZ);
+	}
+
+	CObject* pObject = pObjectPool->GetAt(wObjectID);
+	if (pObject) {
+		pObject->MoveTo(newX, newY, newZ, fSpeed, fRotX, fRotY, fRotZ);
+	}
 }
 // 0.3.7
 void ScrStopObject(RPCParameters* rpcParams)
 {
+	Log::traceLastFunc("[RPC-IN] ScrStopObject");
+	if (!pNetGame) return;
 
+	CObjectPool* pObjectPool = pNetGame->GetObjectPool();
+	if (!pObjectPool) return;
+
+	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+
+	uint16_t wObjectID = INVALID_OBJECT_ID;
+	if (!bsData.Read(wObjectID)) return;
+
+	CObject* pObject = pObjectPool->GetAt(wObjectID);
+	if (pObject) {
+		pObject->StopMoving();
+	}
 }
 
 void AttachCameraToObject(RPCParameters *rpcParams)

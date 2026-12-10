@@ -98,7 +98,7 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char *szPlayerName, 
 	m_bLanMode = false;
 
 
-    //pJavaWrapper->HideLoadingScreen();
+    if (pJavaWrapper) pJavaWrapper->HideLoadingScreen();
 
     const char* sampVer = SAMP_VERSION;
     if(pSettings)
