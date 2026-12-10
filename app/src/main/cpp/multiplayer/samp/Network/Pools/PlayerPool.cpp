@@ -221,15 +221,13 @@ void CPlayerPool::DeactivateAll()
 }
 // 0.3.7
 void CPlayerPool::ProcessAttachedObjects()
-{/*
+{
 	if (m_pLocalPlayer)
 	{
 		CPlayerPed* pPlayerPed = m_pLocalPlayer->GetPlayerPed();
 		if (pPlayerPed)
 		{
-			pPlayerPed->ProcessSpecialAction(pPlayerPed->iSpecialAction);
 			pPlayerPed->ProcessAttach();
-            pPlayerPed->m_pPed->GetIntelligence()->ProcessAfterPreRender();
 		}
 	}
 
@@ -241,13 +239,10 @@ void CPlayerPool::ProcessAttachedObjects()
 			CPlayerPed* pPlayerPed = pRemotePlayer->GetPlayerPed();
 			if (pPlayerPed && pPlayerPed->m_pPed && !pPlayerPed->m_pPed->m_bRemoveFromWorld)
 			{
-				pPlayerPed->ProcessSpecialAction(pPlayerPed->iSpecialAction);
 				pPlayerPed->ProcessAttach();
-                pPlayerPed->m_pPed->GetIntelligence()->ProcessAfterPreRender();
 			}
 		}
 	}
- */
 }
 // 0.3.7
 void CPlayerPool::ApplyCollisionChecking()
