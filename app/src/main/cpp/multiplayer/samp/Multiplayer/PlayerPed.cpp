@@ -2371,7 +2371,8 @@ void CPlayerPed::ProcessAttach()
             continue;
         }
 
-        pObject->m_pEntity->Remove();
+        // CPhysical::Remove
+        ((void (*)(CEntityGTA*))(*(uintptr_t*)( *(uintptr*)(pObject->m_pEntity) + 0x20 )))(pObject->m_pEntity);
 
         if (!m_pPed->IsAdded() || !m_pPed->m_pRwClump || !needRender)
         {
@@ -2381,12 +2382,14 @@ void CPlayerPed::ProcessAttach()
         auto hierarchy = GetAnimHierarchyFromSkinClump(m_pPed->m_pRwClump);
         if (!hierarchy)
         {
+            FLog("ProcessAttach: hierarchy null (model=%u)", attach.dwModelId);
             continue;
         }
 
         int iID = RpHAnimIDGetIndex(hierarchy, attach.dwBone);
         if (iID == -1)
         {
+            FLog("ProcessAttach: RpHAnimIDGetIndex=-1 (sampBone=%u dwBone=%u)", attach.dwSampBone, attach.dwBone);
             continue;
         }
 
@@ -2449,8 +2452,12 @@ void CPlayerPed::ProcessAttach()
             continue;
         }
 
-        // 7. Apply the final matrix to the object and render it
-        pObject->m_pEntity->SetMatrix((CMatrix&)finalMatrix);
+        // 7. Apply the final matrix directly to entity's CMatrix (preserving m_pAttachMatrix)
+        CMatrix& entMat = pObject->m_pEntity->GetMatrix();
+        entMat.GetRight()    = CVector{ finalMatrix.right.x, finalMatrix.right.y, finalMatrix.right.z };
+        entMat.GetForward()  = CVector{ finalMatrix.up.x,    finalMatrix.up.y,    finalMatrix.up.z };
+        entMat.GetUp()       = CVector{ finalMatrix.at.x,    finalMatrix.at.y,    finalMatrix.at.z };
+        entMat.GetPosition() = CVector{ finalMatrix.pos.x,   finalMatrix.pos.y,   finalMatrix.pos.z };
         pObject->m_pEntity->UpdateRW();
         pObject->m_pEntity->UpdateRwFrame();
         pObject->m_pEntity->Add();
