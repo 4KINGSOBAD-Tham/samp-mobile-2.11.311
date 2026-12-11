@@ -291,7 +291,7 @@ public class UpdateService extends Service {
                         continue;
                     }
 
-                    if (entry.isDirectory()) {
+                    if (entry.isDirectory() || name.endsWith("/")) {
                         outFile.mkdirs();
                     } else {
                         File parent = outFile.getParentFile();
