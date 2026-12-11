@@ -1,130 +1,147 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/mainLayoutContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#08040A"
-    android:id="@+id/mainLayoutContainer">
+    android:background="#03050B">
 
-    <!-- 60fps Canvas Effects Layer (Lightning, Shockwaves, Embers) -->
+    <!-- 60fps Canvas Effects Layer (Cyan/Gold Lightning, Rotating Arcs, Shockwaves, Embers) -->
     <FrameLayout
         android:id="@+id/effectsLayer"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Animated Background Elements -->
-    <ImageView
-        android:id="@+id/bgCircle1"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
-        android:layout_marginTop="-30dp"
-        android:layout_marginEnd="-30dp"
-        android:alpha="0.2"
-        android:src="@drawable/bg_circle_red"
+    <!-- Top Brand Header -->
+    <LinearLayout
+        android:id="@+id/brandHeader"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toTopOf="@id/progressCard"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed">
 
-    <ImageView
-        android:id="@+id/bgCircle2"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:layout_marginStart="-20dp"
-        android:layout_marginBottom="-20dp"
-        android:alpha="0.2"
-        android:src="@drawable/bg_circle_red"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        <ImageView
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:layout_marginEnd="14dp"
+            android:elevation="10dp"
+            android:src="@drawable/ic_app_logo" />
 
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-black"
+                android:letterSpacing="0.08"
+                android:text="4 KINGS OF LEGEND"
+                android:textColor="#FDE047"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.12"
+                android:text="NEW ERA • ROLEPLAY 64-BIT"
+                android:textColor="#38BDF8"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Center Glass Loading Card -->
     <androidx.cardview.widget.CardView
         android:id="@+id/progressCard"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:padding="3dp"
-        android:layout_marginTop="0dp"
+        android:layout_marginTop="20dp"
         app:cardBackgroundColor="@android:color/transparent"
         app:cardCornerRadius="18dp"
         app:cardElevation="14dp"
-
-        app:layout_constraintWidth_percent="0.46"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/loadingText"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintVertical_bias="0.5"
-        app:layout_constraintHorizontal_bias="0.5">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/brandHeader"
+        app:layout_constraintWidth_percent="0.52">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/card_gradient_red"
+            android:background="@drawable/card_4king_glass"
             android:orientation="vertical"
-            android:paddingVertical="16dp"
-            android:paddingHorizontal="18dp">
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="18dp">
 
-            <!-- Progress Bar Header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
+                android:layout_marginBottom="10dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/loadingIcon"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:layout_marginEnd="10dp"
-                    android:color="@android:color/white"
-                    android:src="@drawable/ic_loading" />
+                    android:src="@drawable/ic_loading"
+                    app:tint="#38BDF8" />
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:fontFamily="sans-serif-black"
                     android:text="กำลังเข้าสู่โลก 4 KINGS"
-                    android:textColor="@android:color/white"
+                    android:textColor="#FFFFFF"
                     android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:fontFamily="sans-serif-medium" />
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/progressPercent"
-                    android:layout_width="45dp"
-                    android:layout_height="22dp"
-                    android:background="@drawable/value_indicator"
+                    android:layout_width="52dp"
+                    android:layout_height="24dp"
+                    android:background="@drawable/btn_4king_update_apk"
                     android:gravity="center"
                     android:text="0%"
-                    android:textColor="@android:color/white"
-                    android:textSize="11sp"
+                    android:textColor="#FDE047"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
-
             </LinearLayout>
 
-            <!-- ProgressBar -->
             <ProgressBar
                 android:id="@+id/progressBarr"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
                 android:layout_height="12dp"
+                android:indeterminateOnly="false"
                 android:max="100"
                 android:progress="0"
-                android:indeterminateOnly="false"
-                android:progressDrawable="@drawable/custom_progress" />
-
+                android:progressDrawable="@drawable/progress_4king_gold" />
         </LinearLayout>
-
     </androidx.cardview.widget.CardView>
 
-    <!-- Loading Text with Animation -->
+    <!-- Status Text -->
     <TextView
         android:id="@+id/loadingText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:letterSpacing="0.01"
+        android:layout_marginTop="12dp"
+        android:letterSpacing="0.02"
         android:text="กำลังเตรียมความพร้อม..."
-        android:textColor="#B3FFFFFF"
+        android:textColor="#E2E8F0"
         android:textSize="12sp"
+        app:layout_constraintBottom_toTopOf="@id/loadingDots"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/progressCard" />
@@ -137,42 +154,59 @@
         android:layout_marginTop="6dp"
         android:gravity="center"
         android:orientation="horizontal"
+        app:layout_constraintBottom_toTopOf="@id/tipBar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/loadingText">
 
         <View
             android:id="@+id/dot1"
-            android:layout_width="5dp"
-            android:layout_height="5dp"
-            android:layout_marginHorizontal="2dp"
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_marginHorizontal="3dp"
             android:background="@drawable/loading_dot" />
 
         <View
             android:id="@+id/dot2"
-            android:layout_width="5dp"
-            android:layout_height="5dp"
-            android:layout_marginHorizontal="2dp"
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_marginHorizontal="3dp"
             android:background="@drawable/loading_dot" />
 
         <View
             android:id="@+id/dot3"
-            android:layout_width="5dp"
-            android:layout_height="5dp"
-            android:layout_marginHorizontal="2dp"
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_marginHorizontal="3dp"
             android:background="@drawable/loading_dot" />
-
     </LinearLayout>
+
+    <!-- Tip Pill -->
+    <TextView
+        android:id="@+id/tipBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/card_4king_glass"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="6dp"
+        android:text="TIP: ปุ่ม N เปิดเมนู • ปุ่ม G ชุด/เกราะ • กดปุ่มไมค์เพื่อพูด"
+        android:textColor="#CBD5E1"
+        android:textSize="11sp"
+        app:layout_constraintBottom_toTopOf="@id/versionBar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <!-- Version Info -->
     <LinearLayout
+        android:id="@+id/versionBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="15dp"
+        android:layout_marginBottom="14dp"
         android:background="@drawable/version_bg"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
+        android:paddingHorizontal="14dp"
         android:paddingVertical="4dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -181,10 +215,10 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
+            android:layout_marginEnd="6dp"
             android:text="v2.11.311"
-            android:textColor="#80FFFFFF"
-            android:textSize="8sp"
+            android:textColor="#38BDF8"
+            android:textSize="9sp"
             android:textStyle="bold" />
 
         <View
@@ -197,10 +231,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="4 KINGS OF LEGEND"
-            android:textColor="#CCFFFFFF"
+            android:textColor="#FDE047"
             android:textSize="9sp"
             android:textStyle="bold" />
-
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

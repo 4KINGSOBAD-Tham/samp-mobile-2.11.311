@@ -209,6 +209,9 @@ public class LoadingScreen {
 
         private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint arcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float ringAngle = 0f;
         private final Paint sparkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint boltGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint boltCorePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -230,6 +233,14 @@ public class LoadingScreen {
             setLayerType(View.LAYER_TYPE_SOFTWARE, null);
 
             ringPaint.setStyle(Paint.Style.STROKE);
+
+            gridPaint.setStyle(Paint.Style.STROKE);
+            gridPaint.setStrokeWidth(1.2f);
+            gridPaint.setColor(Color.parseColor("#38BDF8"));
+            gridPaint.setAlpha(18);
+
+            arcPaint.setStyle(Paint.Style.STROKE);
+            arcPaint.setStrokeCap(Paint.Cap.ROUND);
 
             boltGlowPaint.setStyle(Paint.Style.STROKE);
             boltGlowPaint.setStrokeCap(Paint.Cap.ROUND);
@@ -254,20 +265,20 @@ public class LoadingScreen {
             if (w <= 0 || h <= 0) return;
 
             bgPaint.setShader(new RadialGradient(
-                    w * 0.5f, h * 0.5f, Math.max(w, h) * 0.72f,
-                    new int[]{Color.parseColor("#3B0A14"), Color.parseColor("#180612"), Color.parseColor("#070309")},
-                    new float[]{0f, 0.52f, 1f},
+                    w * 0.5f, h * 0.5f, Math.max(w, h) * 0.75f,
+                    new int[]{Color.parseColor("#0D1B3E"), Color.parseColor("#070C1D"), Color.parseColor("#03050B")},
+                    new float[]{0f, 0.55f, 1f},
                     Shader.TileMode.CLAMP
             ));
 
             sparks.clear();
             int[] palette = {
-                    Color.parseColor("#FFD166"),
-                    Color.parseColor("#FF4D4D"),
-                    Color.parseColor("#FF8C42"),
+                    Color.parseColor("#38BDF8"),
+                    Color.parseColor("#FDE047"),
+                    Color.parseColor("#60A5FA"),
                     Color.parseColor("#FFFFFF")
             };
-            for (int i = 0; i < 42; i++) {
+            for (int i = 0; i < 56; i++) {
                 Spark s = new Spark();
                 resetSpark(s, w, h, true);
                 s.color = palette[i % palette.length];
@@ -287,7 +298,7 @@ public class LoadingScreen {
         private void spawnBolt(int w, int h) {
             Bolt b = new Bolt();
             b.alpha = 1.0f;
-            b.color = rng.nextBoolean() ? Color.parseColor("#FF3B3B") : Color.parseColor("#FFC857");
+            b.color = rng.nextBoolean() ? Color.parseColor("#38BDF8") : Color.parseColor("#FDE047");
 
             float startX = w * (0.12f + rng.nextFloat() * 0.76f);
             float startY = 0f;
@@ -318,15 +329,40 @@ public class LoadingScreen {
 
             canvas.drawRect(0, 0, lastW, lastH, bgPaint);
 
+            // Subtle HUD grid lines
+            float step = Math.max(64f, lastW / 16f);
+            for (float gx = 0; gx < lastW; gx += step) {
+                canvas.drawLine(gx, 0, gx, lastH, gridPaint);
+            }
+            for (float gy = 0; gy < lastH; gy += step) {
+                canvas.drawLine(0, gy, lastW, gy, gridPaint);
+            }
+
             float cx = lastW * 0.5f;
             float cy = lastH * 0.5f;
             float maxR = Math.max(lastW, lastH) * 0.52f;
 
+            // Counter-rotating energy arcs around center
+            ringAngle = (ringAngle + 0.65f) % 360f;
+            float rOuter = Math.min(lastW, lastH) * 0.42f;
+            float rInner = Math.min(lastW, lastH) * 0.34f;
+            arcPaint.setColor(Color.parseColor("#38BDF8"));
+            arcPaint.setAlpha(75);
+            arcPaint.setStrokeWidth(3.0f);
+            canvas.drawArc(cx - rOuter, cy - rOuter, cx + rOuter, cy + rOuter, ringAngle, 75f, false, arcPaint);
+            canvas.drawArc(cx - rOuter, cy - rOuter, cx + rOuter, cy + rOuter, ringAngle + 180f, 75f, false, arcPaint);
+
+            arcPaint.setColor(Color.parseColor("#FDE047"));
+            arcPaint.setAlpha(65);
+            arcPaint.setStrokeWidth(2.2f);
+            canvas.drawArc(cx - rInner, cy - rInner, cx + rInner, cy + rInner, -ringAngle * 1.3f, 55f, false, arcPaint);
+            canvas.drawArc(cx - rInner, cy - rInner, cx + rInner, cy + rInner, -ringAngle * 1.3f + 180f, 55f, false, arcPaint);
+
             // Expanding shockwaves
             shock1 = (shock1 + 0.0085f) % 1.0f;
             shock2 = (shock2 + 0.0085f) % 1.0f;
-            drawShockwave(canvas, cx, cy, maxR, shock1, Color.parseColor("#FF3B3B"));
-            drawShockwave(canvas, cx, cy, maxR, shock2, Color.parseColor("#FFC857"));
+            drawShockwave(canvas, cx, cy, maxR, shock1, Color.parseColor("#38BDF8"));
+            drawShockwave(canvas, cx, cy, maxR, shock2, Color.parseColor("#FDE047"));
 
             // Rising embers
             for (Spark s : sparks) {
