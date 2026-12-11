@@ -4,6 +4,8 @@
 
 #include "EditObject.h"
 #include <algorithm>
+#include <mutex>
+#include <queue>
 #include <jni.h>
 #include "samp/main.h"
 
@@ -17,6 +19,18 @@ extern UI *pUI;
 extern CNetGame *pNetGame;
 
 static CVector s_origOffset, s_origRot, s_origScale;
+
+struct PendingAttachRpc {
+    int response;
+    int index;
+    int modelid;
+    int bone;
+    CVector offset;
+    CVector rot;
+    CVector scale;
+};
+static std::mutex s_attachRpcMutex;
+static std::queue<PendingAttachRpc> s_attachRpcQueue;
 
 void CObjectEditor::startEditPlayerAttach(int slot)
 {
@@ -80,29 +94,44 @@ Java_com_kurdish_roleplay_game_ui_AttachEdit_Exit(JNIEnv *env, jobject thiz) {
 }
 
 void CObjectEditor::SendOnEditAttach(int response, int index, int modelid, int bone, CVector offset, CVector rot, CVector scale){
+    std::lock_guard<std::mutex> lock(s_attachRpcMutex);
+    s_attachRpcQueue.push({response, index, modelid, bone, offset, rot, scale});
+    FLog("[CUSTOM] Queued SendOnEditAttach: resp=%d slot=%d model=%d bone=%d", response, index, modelid, bone);
+}
+
+void CObjectEditor::Process() {
+    std::queue<PendingAttachRpc> localQueue;
+    {
+        std::lock_guard<std::mutex> lock(s_attachRpcMutex);
+        if (s_attachRpcQueue.empty()) return;
+        std::swap(localQueue, s_attachRpcQueue);
+    }
+
     if (!pNetGame || !pNetGame->GetRakClient()) {
-        FLog("[CUSTOM] SendOnEditAttach: aborted (no RakClient)");
+        FLog("[CUSTOM] CObjectEditor::Process aborted (no RakClient)");
         return;
     }
 
-    RakNet::BitStream bsSend;
+    while (!localQueue.empty()) {
+        const auto& item = localQueue.front();
+        RakNet::BitStream bsSend;
+        bsSend.Write((uint32_t)item.response);
+        bsSend.Write((uint32_t)item.index);
+        bsSend.Write((int32_t)item.modelid);
+        bsSend.Write((uint32_t)item.bone);
+        bsSend.Write(item.offset);
+        bsSend.Write(item.rot);
+        bsSend.Write(item.scale);
 
-    bsSend.Write((uint32_t)response);
-    bsSend.Write((uint32_t)index);
-    bsSend.Write((int32_t)modelid);
-    bsSend.Write((uint32_t)bone);
-    bsSend.Write(offset);
-    bsSend.Write(rot);
-    bsSend.Write(scale);
-
-    FLog("[CUSTOM] SendOnEditAttach: resp=%d slot=%d model=%d bone=%d off=(%.3f,%.3f,%.3f) rot=(%.1f,%.1f,%.1f) scale=(%.2f,%.2f,%.2f) bits=%d",
-         response, index, modelid, bone,
-         offset.x, offset.y, offset.z,
-         rot.x, rot.y, rot.z,
-         scale.x, scale.y, scale.z,
-         bsSend.GetNumberOfBitsUsed());
-
-    pNetGame->GetRakClient()->RPC(&RPC_EditAttachedObject, &bsSend, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
+        bool rpcOk = pNetGame->GetRakClient()->RPC(&RPC_EditAttachedObject, &bsSend, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
+        FLog("[CUSTOM] SendOnEditAttach (GameThread): rpcOk=%d resp=%d slot=%d model=%d bone=%d off=(%.3f,%.3f,%.3f) rot=(%.1f,%.1f,%.1f) scale=(%.2f,%.2f,%.2f) bits=%d",
+             rpcOk ? 1 : 0, item.response, item.index, item.modelid, item.bone,
+             item.offset.x, item.offset.y, item.offset.z,
+             item.rot.x, item.rot.y, item.rot.z,
+             item.scale.x, item.scale.y, item.scale.z,
+             bsSend.GetNumberOfBitsUsed());
+        localQueue.pop();
+    }
 }
 extern "C"
 JNIEXPORT void JNICALL

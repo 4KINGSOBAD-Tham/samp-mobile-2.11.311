@@ -1,5 +1,6 @@
 #include "samp/main.h"
 #include "samp/Multiplayer/Multiplayer.h"
+#include "samp/UI/EditObject.h"
 #include "Network.h"
 #include "samp/GUI/gui.h"
 #include "samp/Audio/AudioStream.h"
@@ -213,6 +214,7 @@ void CNetGame::Process()
 
 	if (GetGameState() == GAMESTATE_CONNECTED) {
 		ProcessPools();
+		CObjectEditor::Process();
 	}
 	else {
 		ProcessLoadingScreen();

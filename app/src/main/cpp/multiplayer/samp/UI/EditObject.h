@@ -35,6 +35,8 @@ public:
     static void
     SendOnEditAttach(int response, int index, int modelid, int bone, CVector offset, CVector rot, CVector scale);
 
+    static void Process();
+
     static void showGui();
 
     static void startEditObject(uint16_t objectId);
