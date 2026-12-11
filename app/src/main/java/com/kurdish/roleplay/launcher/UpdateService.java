@@ -44,6 +44,7 @@ import java.util.zip.ZipInputStream;
 public class UpdateService extends Service {
 
     public static final String PATCH_JSON_URL = "http://154.197.69.97/patch.json";
+    public static final String DEFAULT_GAME_URL = "http://154.197.69.97/4kingoflegend.zip";
     public static final String PREFS_NAME = "4kings_patch_prefs";
     public static final String KEY_LOCAL_PATCH_VERSION = "local_patch_version";
 
@@ -99,6 +100,8 @@ public class UpdateService extends Service {
                 startGameUpdateChecking();
             } else if (msg.what == 2) {
                 updateGame();
+            } else if (msg.what == 9) {
+                startFullGameDownload();
             } else if (msg.what == 4) {
                 sendStatusMessage(4, "status", mUpdateStatus.name());
             } else if (msg.what == 5) {
@@ -148,6 +151,108 @@ public class UpdateService extends Service {
             Log.d("UpdateService", "error " + error.toString());
             handleUnavailableUpdateConfig("patch.json network error");
         }));
+    }
+
+    public void startFullGameDownload() {
+        String gameUrl = DEFAULT_GAME_URL;
+        HttpURLConnection conn = null;
+        BufferedReader reader = null;
+        try {
+            URL url = new URL(PATCH_JSON_URL);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(8000);
+            conn.setReadTimeout(8000);
+            conn.connect();
+            if (conn.getResponseCode() == 200) {
+                reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    sb.append(line);
+                }
+                JSONObject cfg = new JSONObject(sb.toString());
+                String u = cfg.optString("game_url", "");
+                if (isHttpUrl(u)) {
+                    gameUrl = u;
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            try { if (reader != null) reader.close(); } catch (IOException ignored) {}
+            if (conn != null) conn.disconnect();
+        }
+
+        File dlDir = GameStorage.getDownloadDirectory(this);
+        String zipName = "4kingoflegend.zip";
+        File zipFile = new File(dlDir, zipName);
+        if (zipFile.exists()) {
+            zipFile.delete();
+        }
+
+        mDownloadingStatus = true;
+        final long[] lastUpdate = {0L};
+        final boolean[] downloadOk = {false};
+
+        PRDownloader.download(gameUrl, dlDir.getAbsolutePath(), zipName)
+                .build()
+                .setOnProgressListener(progress -> {
+                    if (System.currentTimeMillis() - lastUpdate[0] > 100) {
+                        lastUpdate[0] = System.currentTimeMillis();
+                        if (mActivityMessenger != null) {
+                            Message obtain = Message.obtain(mInHandler, 4);
+                            obtain.getData().putString("status", UpdateActivity.UpdateStatus.DownloadGameData.name());
+                            obtain.getData().putBoolean("withProgress", true);
+                            obtain.getData().putLong("current", progress.currentBytes);
+                            obtain.getData().putLong("total", Math.max(1L, progress.totalBytes));
+                            obtain.getData().putString("filename", "ตัวเกมเต็ม (4kingoflegend.zip)");
+                            obtain.getData().putLong("totalfiles", 1);
+                            obtain.getData().putLong("currentfile", 1);
+                            try {
+                                mActivityMessenger.send(obtain);
+                            } catch (RemoteException e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    }
+                })
+                .start(new OnDownloadListener() {
+                    @Override
+                    public void onDownloadComplete() {
+                        downloadOk[0] = true;
+                        mDownloadingStatus = false;
+                    }
+
+                    @Override
+                    public void onError(Error error) {
+                        downloadOk[0] = false;
+                        mDownloadingStatus = false;
+                    }
+                });
+
+        while (mDownloadingStatus) {
+            try {
+                Thread.sleep(30);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+
+        if (!downloadOk[0] || !zipFile.exists()) {
+            handleUnavailableUpdateConfig("ไม่สามารถดาวน์โหลดตัวเกมเต็มได้ กรุณาเช็คอินเทอร์เน็ต");
+            return;
+        }
+
+        boolean extracted = extractPatchZip(zipFile);
+        if (zipFile.exists()) {
+            zipFile.delete();
+        }
+
+        if (!extracted) {
+            handleUnavailableUpdateConfig(mLastError.isEmpty() ? "แตกไฟล์ตัวเกมไม่สำเร็จ" : mLastError);
+            return;
+        }
+
+        notifyModUpdateFinished();
     }
 
     public void startGameUpdateChecking() {
@@ -270,8 +375,10 @@ public class UpdateService extends Service {
                 byte[] buffer = new byte[16384];
                 while ((entry = zis.getNextEntry()) != null) {
                     String name = entry.getName().replace("\\", "/");
-                    // Strip leading "GTA/" or "files/" wrapper if zipped with parent folder
-                    if (name.startsWith("GTA/")) {
+                    // Strip leading wrapper folder if zipped with parent folder
+                    if (name.startsWith("4kingoflegend/")) {
+                        name = name.substring(14);
+                    } else if (name.startsWith("GTA/")) {
                         name = name.substring(4);
                     } else if (name.startsWith("gta/")) {
                         name = name.substring(4);

@@ -57,7 +57,8 @@ public class UpdateActivity extends AppCompatActivity {
     public enum UpdateMode {
         Undefined,
         GameDataUpdate,
-        GameUpdate
+        GameUpdate,
+        FullGameDownload
     }
 
     public enum GameStatus {
@@ -280,6 +281,10 @@ public class UpdateActivity extends AppCompatActivity {
             tvTitle.setText("กำลังเตรียมดาวน์โหลด APK ใหม่...");
             tvFileName.setText("update.apk");
             tvFileCount.setText("ตัวติดตั้งเกม (APK)");
+        } else if (mUpdateMode == UpdateMode.FullGameDownload) {
+            tvTitle.setText("กำลังเตรียมดาวน์โหลดตัวเกมเต็ม...");
+            tvFileName.setText("4kingoflegend.zip");
+            tvFileCount.setText("ตัวเกมเต็ม (Full Game)");
         } else {
             tvTitle.setText("กำลังตรวจสอบไฟล์มอด...");
         }
@@ -306,6 +311,8 @@ public class UpdateActivity extends AppCompatActivity {
                         sendServiceMsg(7);
                     } else if (mUpdateMode == UpdateMode.GameUpdate) {
                         sendServiceMsg(2);
+                    } else if (mUpdateMode == UpdateMode.FullGameDownload) {
+                        sendServiceMsg(9);
                     }
                 });
             }
@@ -343,6 +350,8 @@ public class UpdateActivity extends AppCompatActivity {
                 sendServiceMsg(7);
             } else if (mUpdateMode == UpdateMode.GameUpdate) {
                 sendServiceMsg(2);
+            } else if (mUpdateMode == UpdateMode.FullGameDownload) {
+                sendServiceMsg(9);
             }
             isBind = true;
         }

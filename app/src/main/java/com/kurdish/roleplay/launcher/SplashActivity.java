@@ -37,6 +37,7 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.joom.paranoid.Obfuscate;
 import com.kurdish.roleplay.R;
 import com.kurdish.roleplay.launcher.util.Config;
+import com.kurdish.roleplay.launcher.util.GameStorage;
 import com.kurdish.roleplay.launcher.util.Util;
 
 import javax.microedition.khronos.egl.EGLConfig;
@@ -227,7 +228,11 @@ public class SplashActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     new Handler(Looper.getMainLooper()).postDelayed(() -> {
                         if (!isFinishing() && !isDestroyed()) {
-                            openMain();
+                            if (!isFullGameInstalled()) {
+                                startUpdate(UpdateActivity.UpdateMode.FullGameDownload);
+                            } else {
+                                openMain();
+                            }
                         }
                     }, 1200);
                 });
@@ -309,6 +314,14 @@ public class SplashActivity extends AppCompatActivity {
                 }
             }
         }
+    }
+
+    private boolean isFullGameInstalled() {
+        java.io.File base = GameStorage.getGameBaseDirectory(this);
+        java.io.File gtaDat = new java.io.File(base, "data/gta.dat");
+        java.io.File texdb = new java.io.File(base, "texdb");
+        java.io.File audio = new java.io.File(base, "audio");
+        return gtaDat.exists() && texdb.isDirectory() && audio.isDirectory();
     }
 
     private void startUpdate(UpdateActivity.UpdateMode mode) {
