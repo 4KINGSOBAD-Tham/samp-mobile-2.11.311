@@ -289,3 +289,4 @@ public final class FileIntegrityChecker {
         h.post(() -> cb.onResult(passed, msg, issues));
     }
 }
+

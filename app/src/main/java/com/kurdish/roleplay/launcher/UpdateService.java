@@ -61,9 +61,13 @@ public class UpdateService extends Service {
     public String mUpdateGameURL = "";
     public int mUpdateVersion;
 
+    public static final String UPDATE_CONFIG_URL = "http://154.197.69.97/cef/update/client_config.json";
+
     public ArrayList<String> mUpdateFiles;
     public ArrayList<String> mUpdateFilesName;
     public ArrayList<Long> mUpdateFilesSize;
+    public ArrayList<String> mUpdateFilesUrl;
+    public String mCacheBaseUrl = "";
 
     public int mGpuType = 0;
 
@@ -76,6 +80,7 @@ public class UpdateService extends Service {
         mUpdateFiles = new ArrayList<>();
         mUpdateFilesName = new ArrayList<>();
         mUpdateFilesSize = new ArrayList<>();
+        mUpdateFilesUrl = new ArrayList<>();
 
         HandlerThread handlerThread = new HandlerThread("ServiceStartArguments", 10);
         handlerThread.start();
@@ -157,23 +162,20 @@ public class UpdateService extends Service {
     void startUpdating()
     {
         setUpdateStatus(UpdateActivity.UpdateStatus.CheckUpdate);
-        String urlClient = FirebaseRemoteConfig.getInstance().getString("launcher_client");
-        if (!isHttpUrl(urlClient)) {
-            handleUnavailableUpdateConfig("launcher_client");
-            return;
-        }
-
-        Volley.newRequestQueue(getApplicationContext()).add(new StringRequest(urlClient, new Response.Listener<String>() {
+        Volley.newRequestQueue(getApplicationContext()).add(new StringRequest(UPDATE_CONFIG_URL, new Response.Listener<String>() {
             @Override
             public void onResponse(String response) {
                 try {
                     mUpdateFiles = new ArrayList<>();
                     mUpdateFilesName = new ArrayList<>();
                     mUpdateFilesSize = new ArrayList<>();
+                    mUpdateFilesUrl = new ArrayList<>();
+                    mUpdateGameDataSize = 0;
 
                     JSONObject jSONObject = new JSONObject(response).getJSONObject("client_config");
                     mUpdateVersion = jSONObject.getInt("version_code");
-                    mUpdateGameURL = jSONObject.getString("url_launcher");
+                    mUpdateGameURL = jSONObject.optString("url_launcher", "");
+                    mCacheBaseUrl = jSONObject.optString("url_data_base", "");
 
                     String string = jSONObject.getString("url_cache_files");
 
@@ -195,6 +197,7 @@ public class UpdateService extends Service {
 
                 } catch (JSONException e) {
                     e.printStackTrace();
+                    handleUnavailableUpdateConfig("client_config json error");
                 }
             }
         }, new Response.ErrorListener() {
@@ -294,12 +297,10 @@ public class UpdateService extends Service {
                                 }
 
                                 mUpdateFiles.add(fileData.getPath());
-                                Log.d("Dev Hama", "File name: " + fileData.getName());
                                 mUpdateFilesName.add(fileData.getName());
-                                Log.d("Dev Hama", "File path: " + fileData.getPath());
                                 mUpdateFilesSize.add(fileData.getSize());
+                                mUpdateFilesUrl.add(fileData.getUrl());
                                 mUpdateGameDataSize = mUpdateGameDataSize + fileData.getSize();
-                                Log.d("Dev Hama", "File size: " + fileData.getSize());
                             }
                             Log.d("Dev Hama", "Data size: " + mUpdateGameDataSize);
                         }
@@ -310,9 +311,34 @@ public class UpdateService extends Service {
     }
 
     public void updateGame() {
+        if (!isHttpUrl(mUpdateGameURL)) {
+            // Fetch client_config.json synchronously when launched directly from HomeFragment
+            HttpURLConnection conn = null;
+            BufferedReader reader = null;
+            try {
+                URL url = new URL(UPDATE_CONFIG_URL);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                conn.connect();
+                reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    sb.append(line);
+                }
+                JSONObject cfg = new JSONObject(sb.toString()).getJSONObject("client_config");
+                mUpdateVersion = cfg.optInt("version_code", mUpdateVersion);
+                mUpdateGameURL = cfg.optString("url_launcher", "");
+            } catch (Exception e) {
+                Log.w("UpdateService", "Failed to fetch client_config for APK update", e);
+            } finally {
+                try { if (reader != null) reader.close(); } catch (IOException ignored) {}
+                if (conn != null) conn.disconnect();
+            }
+        }
         if (isGameUpdateExists()) {
             Log.d("UpdateService", "updateGame exists");
-            //setUpdateStatus(UpdateActivity.UpdateStatus.DownloadGame);
             downloadGame();
             return;
         }
@@ -376,18 +402,14 @@ public class UpdateService extends Service {
 
     public void startDataUpdating()
     {
-        String dataBase = FirebaseRemoteConfig.getInstance().getString("launcher_data");
-        if (!isHttpUrl(dataBase)) {
-            handleUnavailableUpdateConfig("launcher_data");
-            return;
-        }
-
-        ArrayList arrayList = new ArrayList(mUpdateFiles);
-        ArrayList arrayList1 = new ArrayList(mUpdateFilesName);
-        ArrayList arrayList2 = new ArrayList(mUpdateFilesSize);
+        ArrayList<String> arrayList = new ArrayList<>(mUpdateFiles);
+        ArrayList<String> arrayList1 = new ArrayList<>(mUpdateFilesName);
+        ArrayList<Long> arrayList2 = new ArrayList<>(mUpdateFilesSize);
+        ArrayList<String> arrayListUrl = new ArrayList<>(mUpdateFilesUrl);
         mUpdateFiles.clear();
         mUpdateFilesName.clear();
         mUpdateFilesSize.clear();
+        mUpdateFilesUrl.clear();
         Ref.IntRef intRef = new Ref.IntRef();
         intRef.element = 0;
         Ref.LongRef longRef1 = new Ref.LongRef();
@@ -396,22 +418,29 @@ public class UpdateService extends Service {
             mDownloadingStatus = true;
 
             String string = GameStorage.getGameBasePath(UpdateService.this) + arrayList.get(intRef.element);
-
-            //Log.d("Dev Hama", "Update file path: " + string.replace((CharSequence) arrayList1.get(intRef.element), "") + ", Name:" + arrayList1.get(intRef.element));
-
             File file = new File(string);
-            file.getParentFile().mkdirs();
+            if (file.getParentFile() != null) {
+                file.getParentFile().mkdirs();
+            }
             if (file.exists()) {
                 file.delete();
+            }
+
+            String downloadUrl = (intRef.element < arrayListUrl.size()) ? arrayListUrl.get(intRef.element) : "";
+            if (!isHttpUrl(downloadUrl) && isHttpUrl(mCacheBaseUrl)) {
+                downloadUrl = mCacheBaseUrl + arrayList.get(intRef.element);
+            }
+            if (!isHttpUrl(downloadUrl)) {
+                Log.w("UpdateService", "Invalid file download URL for " + arrayList.get(intRef.element));
+                intRef.element++;
+                continue;
             }
 
             Ref.LongRef longRef = new Ref.LongRef();
             longRef.element = System.currentTimeMillis();
 
-            Log.d("Dev Hama", "startDataUpdating " + mUpdateGameDataSize + " " + mUpdateGameDataSizeUpdated);
-
             mDownloadingStatus = true;
-            PRDownloader.download(dataBase + arrayList.get(intRef.element), string.replace(arrayList1.get(intRef.element).toString(), ""), String.valueOf(arrayList1.get(intRef.element))).build().setOnStartOrResumeListener(null).setOnPauseListener(null).setOnCancelListener(null).setOnProgressListener(new OnProgressListener() {
+            PRDownloader.download(downloadUrl, file.getParentFile().getAbsolutePath(), String.valueOf(arrayList1.get(intRef.element))).build().setOnStartOrResumeListener(null).setOnPauseListener(null).setOnCancelListener(null).setOnProgressListener(new OnProgressListener() {
                 @Override
                 public void onProgress(Progress progress) {
                     mDownloadingStatus = true;
@@ -421,10 +450,10 @@ public class UpdateService extends Service {
                         obtain.getData().putString("status", UpdateActivity.UpdateStatus.DownloadGameData.name());
                         obtain.getData().putBoolean("withProgress", true);
                         obtain.getData().putLong("current", longRef1.element+progress.currentBytes);
-                        obtain.getData().putLong("total", mUpdateGameDataSize/2);
+                        obtain.getData().putLong("total", Math.max(1L, mUpdateGameDataSize));
                         obtain.getData().putString("filename", (String)arrayList1.get(intRef.element));
                         obtain.getData().putLong("totalfiles", arrayList.size());
-                        obtain.getData().putLong("currentfile", intRef.element);
+                        obtain.getData().putLong("currentfile", intRef.element + 1);
                         if (mActivityMessenger != null) {
                             try {
                                 mActivityMessenger.send(obtain);
@@ -590,14 +619,13 @@ public class UpdateService extends Service {
     }
 
     public boolean isGameUpdateExists() {
-        PackageInfo packageInfo = null;
         try {
-            packageInfo = getPackageManager().getPackageInfo("com.kurdish.roleplay", PackageManager.GET_ACTIVITIES);
+            PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_ACTIVITIES);
+            return mUpdateVersion > packageInfo.versionCode;
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
+            return false;
         }
-        Log.d("Dev Hama", "isGameUpdateExists -> currentVersion " + packageInfo.versionCode + " | mUpdateVersion " + this.mUpdateVersion);
-        return packageInfo.versionCode == this.mUpdateVersion ? false:true;
     }
 
     private void sendLoadingScreen(boolean unpacking, String filename, long current, long total) {

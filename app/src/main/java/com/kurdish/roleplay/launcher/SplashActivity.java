@@ -226,9 +226,10 @@ public class SplashActivity extends AppCompatActivity {
 
                 runOnUiThread(() -> {
                     new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                        Intent intent = new Intent(SplashActivity.this, UpdateService.class);
-                        mIsBind = bindService(intent, mConnection, Context.BIND_AUTO_CREATE);
-                    }, 4000);
+                        if (!isFinishing() && !isDestroyed()) {
+                            openMain();
+                        }
+                    }, 1200);
                 });
             }
 

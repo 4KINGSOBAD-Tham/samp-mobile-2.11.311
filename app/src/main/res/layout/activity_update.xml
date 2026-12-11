@@ -5,178 +5,168 @@
     android:id="@+id/main_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".launcher.MainActivity"
-    android:background="@drawable/bg_gradient_modern">
+    android:background="@drawable/bg_gradient_modern"
+    tools:context=".launcher.UpdateActivity">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/gpu"
         android:layout_width="1dp"
         android:layout_height="1dp"
-        android:layout_marginTop="1dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-
-    <!-- Background Decoration -->
-    <ImageView
-        android:id="@+id/bgCircle1"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:layout_marginTop="-20dp"
-        android:layout_marginEnd="-20dp"
-        android:alpha="0.3"
-        android:src="@drawable/bg_circle_red"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <ImageView
-        android:id="@+id/bgCircle2"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:layout_marginStart="-20dp"
-        android:layout_marginTop="-20dp"
-        android:alpha="0.3"
-        android:src="@drawable/bg_circle_red"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- App Logo -->
-    <ImageView
-        android:id="@+id/appLogo"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:elevation="10dp"
-        android:src="@drawable/ic_app_logo"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="20dp" />
-
-    <!-- App Name -->
+    <!-- Header: Logo + Title -->
     <LinearLayout
-        android:id="@+id/appNameLayout"
+        android:id="@+id/headerLayout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center"
-        app:layout_constraintTop_toBottomOf="@id/appLogo"
-        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="22dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="6dp">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
+        <ImageView
+            android:id="@+id/appLogo"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_marginEnd="12dp"
+            android:elevation="8dp"
+            android:src="@drawable/ic_app_logo" />
+
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="4 KING"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="@android:color/white" />
+            android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="OF LEGEND"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:textColor="#FDE047" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-black"
+                android:letterSpacing="0.06"
+                android:text="4 KING OF LEGEND"
+                android:textColor="#FDE047"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/taglineText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ระบบอัพเดทอัตโนมัติ • Auto Updater"
+                android:textColor="#94A3B8"
+                android:textSize="11sp" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- Tagline -->
-    <TextView
-        android:id="@+id/taglineText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="By Team 18-81 | Dev Hama"
-        android:textColor="#80FFFFFF"
-        android:textSize="9sp"
-        android:layout_marginTop="2dp"
-        app:layout_constraintTop_toBottomOf="@id/appNameLayout"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <!-- Update Info Section -->
+    <!-- Glass Update Card -->
     <LinearLayout
         android:id="@+id/updateStatusContainer"
-        android:layout_width="0dp"
+        android:layout_width="460dp"
         android:layout_height="wrap_content"
+        android:background="@drawable/card_4king_glass"
+        android:elevation="12dp"
         android:orientation="vertical"
-        android:gravity="center"
-        android:layout_marginTop="40dp"
-        app:layout_constraintWidth_percent="0.9"
-        app:layout_constraintTop_toBottomOf="@id/taglineText"
+        android:paddingHorizontal="24dp"
+        android:paddingVertical="20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/headerLayout"
+        app:layout_constraintVertical_bias="0.42">
 
         <TextView
             android:id="@+id/installation_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Update..."
-            android:textColor="@android:color/white"
-            android:textStyle="bold"
-            android:textSize="20sp"
-            android:layout_marginBottom="8dp" />
+            android:fontFamily="sans-serif-black"
+            android:text="กำลังตรวจสอบการอัพเดท..."
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
-        <!-- File Info Box -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:background="@drawable/info_bg"
-            android:paddingHorizontal="24dp"
-            android:paddingVertical="14dp">
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/fileName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="middle"
+                android:singleLine="true"
+                android:text="กำลังเชื่อมต่อเซิร์ฟเวอร์..."
+                android:textColor="#CBD5E1"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/fileProgressPercent"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Downloading..."
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="#CCCCCC"
-                android:layout_marginBottom="3dp" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center">
-
-                <TextView
-                    android:id="@+id/fileCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="10/5"
-                    android:textColor="#888888"
-                    android:textSize="12sp"
-                    android:layout_marginEnd="8dp" />
-
-                <TextView
-                    android:id="@+id/fileProgressPercent"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="100%"
-                    android:textStyle="bold"
-                    android:textColor="@color/primary_red"
-                    android:textSize="12sp" />
-            </LinearLayout>
+                android:layout_marginStart="10dp"
+                android:fontFamily="sans-serif-black"
+                android:text="0%"
+                android:textColor="#FDE047"
+                android:textSize="15sp"
+                android:textStyle="bold" />
         </LinearLayout>
-    </LinearLayout>
 
-    <!-- Progress Bar -->
-    <ProgressBar
-        android:id="@+id/download_progress"
-        style="@style/Widget.AppCompat.ProgressBar.Horizontal"
-        android:layout_width="0dp"
-        android:layout_height="10dp"
-        android:progressDrawable="@drawable/progress_bar_horizontal"
-        android:layout_marginHorizontal="8dp"
-        android:layout_marginBottom="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        <ProgressBar
+            android:id="@+id/download_progress"
+            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:layout_marginTop="10dp"
+            android:indeterminate="true"
+            android:max="1000"
+            android:progress="0"
+            android:progressDrawable="@drawable/progress_4king_gold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/fileCount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="กำลังเตรียมไฟล์..."
+                android:textColor="#94A3B8"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tvDownloadSize"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0.0 MB / 0.0 MB"
+                android:textColor="#94A3B8"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnCancelUpdate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/social_icon_bg"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="6dp"
+            android:text="ยกเลิก"
+            android:textColor="#94A3B8"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

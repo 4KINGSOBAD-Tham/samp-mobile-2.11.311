@@ -1,11 +1,13 @@
 package com.kurdish.roleplay.launcher;
 
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -20,8 +22,14 @@ import com.kurdish.roleplay.launcher.util.RemoteConfigManager;
 import com.kurdish.roleplay.launcher.util.SampQueryAPI;
 
 import org.ini4j.Wini;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 public class HomeFragment extends Fragment {
 
@@ -30,6 +38,15 @@ public class HomeFragment extends Fragment {
 
     private TextView tvServerStatus;
     private EditText etPlayerNick;
+    private View btnPlay;
+    private ImageView ivPlayIcon;
+    private TextView tvPlayText;
+    private View btnUpdateApk;
+    private TextView tvUpdateApkText;
+
+    private volatile boolean apkUpdateAvailable = false;
+    private volatile int remoteApkVersion = 0;
+    private volatile int modUpdateCount = 0;
 
     @Nullable
     @Override
@@ -39,7 +56,12 @@ public class HomeFragment extends Fragment {
 
         View view = inflater.inflate(R.layout.fragment_home, container, false);
 
-        View btnPlay = view.findViewById(R.id.btnPlay);
+        btnPlay = view.findViewById(R.id.btnPlay);
+        ivPlayIcon = view.findViewById(R.id.ivPlayIcon);
+        tvPlayText = view.findViewById(R.id.tvPlayText);
+        btnUpdateApk = view.findViewById(R.id.btnUpdateApk);
+        tvUpdateApkText = view.findViewById(R.id.tvUpdateApkText);
+
         View discordBtn = view.findViewById(R.id.discordBtn);
         View webBtn = view.findViewById(R.id.webBtn);
         View youtubeBtn = view.findViewById(R.id.youtubeBtn);
@@ -53,7 +75,21 @@ public class HomeFragment extends Fragment {
         webBtn.setOnClickListener(v -> openUrl(RemoteConfigManager.getString("website")));
         youtubeBtn.setOnClickListener(v -> openUrl(RemoteConfigManager.getString("youtube")));
 
+        btnUpdateApk.setOnClickListener(v -> {
+            if (apkUpdateAvailable) {
+                launchUpdateActivity(UpdateActivity.UpdateMode.GameUpdate);
+            } else {
+                tvUpdateApkText.setText("กำลังเช็ค APK...");
+                checkForUpdates(true);
+            }
+        });
+
         btnPlay.setOnClickListener(v -> {
+            if (modUpdateCount > 0) {
+                launchUpdateActivity(UpdateActivity.UpdateMode.GameDataUpdate);
+                return;
+            }
+
             String nick = etPlayerNick.getText() != null ? etPlayerNick.getText().toString().trim() : "";
             if (nick.isEmpty()) {
                 Toast.makeText(requireContext(), "กรุณากรอกชื่อตัวละครก่อนเข้าเกม", Toast.LENGTH_SHORT).show();
@@ -69,6 +105,135 @@ public class HomeFragment extends Fragment {
         });
 
         return view;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        checkForUpdates(false);
+    }
+
+    private void launchUpdateActivity(UpdateActivity.UpdateMode mode) {
+        if (!isAdded()) return;
+        Intent intent = new Intent(requireActivity(), UpdateActivity.class);
+        intent.putExtra("mode", mode.name());
+        startActivity(intent);
+        requireActivity().overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+    }
+
+    private void checkForUpdates(boolean userTriggeredApkCheck) {
+        new Thread(() -> {
+            boolean hasApkUpdate = false;
+            int remoteVer = 0;
+            int missingMods = 0;
+            boolean fetched = false;
+
+            try {
+                String cfgJson = fetchHttpString(UpdateService.UPDATE_CONFIG_URL);
+                if (cfgJson != null) {
+                    JSONObject cfg = new JSONObject(cfgJson).getJSONObject("client_config");
+                    remoteVer = cfg.optInt("version_code", 0);
+
+                    PackageInfo pi = requireContext().getPackageManager()
+                            .getPackageInfo(requireContext().getPackageName(), 0);
+                    hasApkUpdate = remoteVer > pi.versionCode;
+
+                    String filesUrl = cfg.optString("url_cache_files", "");
+                    if (!filesUrl.isEmpty()) {
+                        String filesJson = fetchHttpString(filesUrl);
+                        if (filesJson != null) {
+                            JSONArray arr = new JSONObject(filesJson).getJSONArray("files");
+                            String base = GameStorage.getGameBasePath(requireContext());
+                            for (int i = 0; i < arr.length(); i++) {
+                                JSONObject obj = arr.getJSONObject(i);
+                                String name = obj.optString("name", "");
+                                long size = obj.optLong("size", 0);
+                                String path = obj.optString("path", "");
+                                if (path.isEmpty()) continue;
+                                if ("samp_log.txt".equals(name) || "svlog.txt".equals(name)
+                                        || "gtasatelem.set".equals(name) || "GTASAMP10.b".equals(name)
+                                        || ".htaccess".equals(name) || "gta_sa.set".equals(name)
+                                        || "settings.ini".equals(name)) {
+                                    continue;
+                                }
+                                File local = new File(base + path);
+                                if (!local.exists() || (size > 0 && local.length() != size)) {
+                                    missingMods++;
+                                }
+                            }
+                        }
+                    }
+                    fetched = true;
+                }
+            } catch (Exception ignored) {
+            }
+
+            if (!isAdded()) return;
+            final boolean finalApkUpdate = hasApkUpdate;
+            final int finalRemoteVer = remoteVer;
+            final int finalMissingMods = missingMods;
+            final boolean finalFetched = fetched;
+
+            requireActivity().runOnUiThread(() -> {
+                if (!isAdded()) return;
+                apkUpdateAvailable = finalApkUpdate;
+                remoteApkVersion = finalRemoteVer;
+                modUpdateCount = finalMissingMods;
+
+                if (finalApkUpdate) {
+                    tvUpdateApkText.setText("อัพเดท APK (ใหม่!)");
+                    tvUpdateApkText.setTextColor(0xFFFDE047);
+                } else {
+                    tvUpdateApkText.setText(finalFetched ? "APK ล่าสุดแล้ว" : "อัพเดท APK");
+                    tvUpdateApkText.setTextColor(0xFFE2E8F0);
+                }
+
+                if (finalMissingMods > 0) {
+                    btnPlay.setBackgroundResource(R.drawable.btn_4king_update_mod);
+                    ivPlayIcon.setImageResource(android.R.drawable.stat_sys_download);
+                    tvPlayText.setText("อัพเดท (" + finalMissingMods + ")");
+                } else {
+                    btnPlay.setBackgroundResource(R.drawable.btn_4king_play);
+                    ivPlayIcon.setImageResource(R.drawable.ic_play_arrow);
+                    tvPlayText.setText("เข้าเกม PLAY");
+                }
+
+                if (userTriggeredApkCheck) {
+                    if (!finalFetched) {
+                        Toast.makeText(requireContext(), "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์อัพเดทได้", Toast.LENGTH_SHORT).show();
+                    } else if (finalApkUpdate) {
+                        launchUpdateActivity(UpdateActivity.UpdateMode.GameUpdate);
+                    } else {
+                        Toast.makeText(requireContext(), "คุณใช้ APK เวอร์ชันล่าสุดแล้ว (v" + finalRemoteVer + ")", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }).start();
+    }
+
+    private String fetchHttpString(String urlStr) {
+        HttpURLConnection conn = null;
+        BufferedReader reader = null;
+        try {
+            URL url = new URL(urlStr);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(6000);
+            conn.setReadTimeout(6000);
+            conn.connect();
+            if (conn.getResponseCode() != 200) return null;
+            reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line);
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return null;
+        } finally {
+            try { if (reader != null) reader.close(); } catch (Exception ignored) {}
+            if (conn != null) conn.disconnect();
+        }
     }
 
     private void loadNicknameFromIni() {
