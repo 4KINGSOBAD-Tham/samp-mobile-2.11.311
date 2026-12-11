@@ -1586,7 +1586,7 @@ void ScrSetPlayerAttachedObject(RPCParameters* rpcParams)
 		bsData.Read(info.dwColor[0]);
 		bsData.Read(info.dwColor[1]);
 		FLog("ScrSetPlayerAttachedObject: pid=%u slot=%u raw=%d mapped=%u bone=%u", playerId, index, rawModel, info.dwModelId, info.dwBoneId_MP);
-		pPed->AttachObject(&info, (int)index);
+		pPed->AttachObject(&info, (int)index, rawModel);
 	} else {
 		pPed->DeattachObject((int)index);
 	}

@@ -2283,7 +2283,7 @@ void CPlayerPed::SetWeaponSkill(uint32_t iWeaponType, uint16_t byteSkill)
 
 int GetInternalBoneIDFromSampID(int sampid);
 
-void CPlayerPed::AttachObject(ATTACHED_OBJECT_INFO* pInfo, int iSlot)
+void CPlayerPed::AttachObject(ATTACHED_OBJECT_INFO* pInfo, int iSlot, int32_t iRawModelId)
 {
     if (GetAttachedObject(iSlot))
     {
@@ -2294,6 +2294,7 @@ void CPlayerPed::AttachObject(ATTACHED_OBJECT_INFO* pInfo, int iSlot)
     attach.vecRotation  = pInfo->vecRotation;
     attach.vecOffset    = pInfo->vecOffset;
     attach.dwModelId    = pInfo->dwModelId;
+    attach.iRawModelId  = (iRawModelId != 0) ? iRawModelId : (int32_t)pInfo->dwModelId;
     attach.vecScale     = pInfo->vecScale;
     attach.dwColor[0]   = pInfo->dwColor[0];
     attach.dwColor[1]   = pInfo->dwColor[1];

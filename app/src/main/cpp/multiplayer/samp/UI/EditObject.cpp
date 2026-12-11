@@ -66,7 +66,7 @@ Java_com_kurdish_roleplay_game_ui_AttachEdit_Exit(JNIEnv *env, jobject thiz) {
             CObjectEditor::SendOnEditAttach(
                 CObjectEditor::EDIT_RESPONSE_CANCEL,
                 CObjectEditor::iEditedId,
-                attach->dwModelId,
+                attach->iRawModelId ? attach->iRawModelId : (int32_t)attach->dwModelId,
                 attach->dwSampBone,
                 attach->vecOffset,
                 attach->vecRotation,
@@ -89,13 +89,11 @@ void CObjectEditor::SendOnEditAttach(int response, int index, int modelid, int b
 
     bsSend.Write((uint32_t)response);
     bsSend.Write((uint32_t)index);
-    bsSend.Write((uint32_t)modelid);
+    bsSend.Write((int32_t)modelid);
     bsSend.Write((uint32_t)bone);
     bsSend.Write(offset);
     bsSend.Write(rot);
     bsSend.Write(scale);
-    bsSend.Write((uint32_t)0);
-    bsSend.Write((uint32_t)0);
 
     FLog("[CUSTOM] SendOnEditAttach: resp=%d slot=%d model=%d bone=%d off=(%.3f,%.3f,%.3f) rot=(%.1f,%.1f,%.1f) scale=(%.2f,%.2f,%.2f) bits=%d",
          response, index, modelid, bone,
@@ -151,7 +149,7 @@ Java_com_kurdish_roleplay_game_ui_AttachEdit_Save(JNIEnv *env, jobject thiz) {
             CObjectEditor::SendOnEditAttach(
                 CObjectEditor::EDIT_RESPONSE_FINAL,
                 CObjectEditor::iEditedId,
-                attach->dwModelId,
+                attach->iRawModelId ? attach->iRawModelId : (int32_t)attach->dwModelId,
                 attach->dwSampBone,
                 attach->vecOffset,
                 attach->vecRotation,

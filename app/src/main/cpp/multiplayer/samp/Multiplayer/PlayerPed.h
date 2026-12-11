@@ -36,6 +36,7 @@ struct CAttachedPlayerObject
 
     class CObject*  pObject;
     uint32_t 	    dwSampBone;
+    int32_t         iRawModelId;
 };
 
 #pragma pack(push, 1)
@@ -216,7 +217,7 @@ public:
 
     void SetCurrentWeapon(uint8_t weaponType);
 
-    void AttachObject(ATTACHED_OBJECT_INFO* pInfo, int iSlot);
+    void AttachObject(ATTACHED_OBJECT_INFO* pInfo, int iSlot, int32_t iRawModelId = 0);
     void SetAttachOffset(int iSlot, CVector pos, CVector rot);
     void DeattachObject(int iSlot);
     bool IsHasAttach();
