@@ -30,6 +30,10 @@ void CObjectEditor::startEditPlayerAttach(int slot)
     s_origRot = attach->vecRotation;
     s_origScale = attach->vecScale;
 
+    FLog("[CUSTOM] startEditPlayerAttach: slot=%d model=%u bone=%u off=(%.3f,%.3f,%.3f)",
+         slot, attach->dwModelId, attach->dwSampBone,
+         attach->vecOffset.x, attach->vecOffset.y, attach->vecOffset.z);
+
     CObjectEditor::iEditedId = slot;
     CObjectEditor::editType = TYPE_PLAYER_ATTACH;
     CObjectEditor::time = GetTickCount();
@@ -77,7 +81,7 @@ Java_com_kurdish_roleplay_game_ui_AttachEdit_Exit(JNIEnv *env, jobject thiz) {
 
 void CObjectEditor::SendOnEditAttach(int response, int index, int modelid, int bone, CVector offset, CVector rot, CVector scale){
     if (!pNetGame || !pNetGame->GetRakClient()) {
-        FLog("SendOnEditAttach: aborted (no RakClient)");
+        FLog("[CUSTOM] SendOnEditAttach: aborted (no RakClient)");
         return;
     }
 
@@ -93,7 +97,7 @@ void CObjectEditor::SendOnEditAttach(int response, int index, int modelid, int b
     bsSend.Write((uint32_t)0);
     bsSend.Write((uint32_t)0);
 
-    FLog("SendOnEditAttach: resp=%d slot=%d model=%d bone=%d off=(%.3f,%.3f,%.3f) rot=(%.1f,%.1f,%.1f) scale=(%.2f,%.2f,%.2f) bits=%d",
+    FLog("[CUSTOM] SendOnEditAttach: resp=%d slot=%d model=%d bone=%d off=(%.3f,%.3f,%.3f) rot=(%.1f,%.1f,%.1f) scale=(%.2f,%.2f,%.2f) bits=%d",
          response, index, modelid, bone,
          offset.x, offset.y, offset.z,
          rot.x, rot.y, rot.z,
@@ -138,11 +142,11 @@ Java_com_kurdish_roleplay_game_ui_AttachEdit_AttachClick(JNIEnv *env, jobject th
 extern "C"
 JNIEXPORT void JNICALL
 Java_com_kurdish_roleplay_game_ui_AttachEdit_Save(JNIEnv *env, jobject thiz) {
-    FLog("AttachEdit_Save: editType=%d slot=%d pNetGame=%p", (int)CObjectEditor::editType, CObjectEditor::iEditedId, pNetGame);
+    FLog("[CUSTOM] AttachEdit_Save: editType=%d slot=%d pNetGame=%p", (int)CObjectEditor::editType, CObjectEditor::iEditedId, pNetGame);
     if (CObjectEditor::editType == CObjectEditor::TYPE_PLAYER_ATTACH && pNetGame) {
         auto ped = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
         auto attach = ped ? ped->GetAttachedObject(CObjectEditor::iEditedId) : nullptr;
-        FLog("AttachEdit_Save: ped=%p attach=%p", ped, attach);
+        FLog("[CUSTOM] AttachEdit_Save: ped=%p attach=%p", ped, attach);
         if (attach) {
             CObjectEditor::SendOnEditAttach(
                 CObjectEditor::EDIT_RESPONSE_FINAL,
