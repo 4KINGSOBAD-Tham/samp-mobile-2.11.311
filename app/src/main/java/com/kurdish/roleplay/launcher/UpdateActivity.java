@@ -180,8 +180,12 @@ public class UpdateActivity extends AppCompatActivity {
                 returnToMain();
             } else if (msg.what == 5) {
                 String statusStr = msg.getData().getString("status", "");
+                String reason = msg.getData().getString("reason", "");
                 if (GameStatus.Unknown.name().equals(statusStr)) {
-                    Toast.makeText(UpdateActivity.this, "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์อัพเดทได้", Toast.LENGTH_SHORT).show();
+                    String toastMsg = (reason != null && !reason.isEmpty())
+                            ? reason
+                            : "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์อัพเดทได้";
+                    Toast.makeText(UpdateActivity.this, toastMsg, Toast.LENGTH_LONG).show();
                     returnToMain();
                 } else if (GameStatus.Updated.name().equals(statusStr) && mUpdateMode == UpdateMode.GameDataUpdate) {
                     returnToMain();

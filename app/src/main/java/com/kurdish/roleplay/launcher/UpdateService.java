@@ -61,6 +61,7 @@ public class UpdateService extends Service {
 
     public int mRemotePatchVersion = 0;
     public String mRemotePatchUrl = "";
+    private String mLastError = "";
 
     public int mGpuType = 0;
 
@@ -240,7 +241,7 @@ public class UpdateService extends Service {
         }
 
         if (!extracted) {
-            handleUnavailableUpdateConfig("patch zip extract failed");
+            handleUnavailableUpdateConfig(mLastError.isEmpty() ? "patch zip extract failed" : mLastError);
             return;
         }
 
@@ -297,6 +298,9 @@ public class UpdateService extends Service {
                         if (parent != null && !parent.exists()) {
                             parent.mkdirs();
                         }
+                        if (outFile.exists()) {
+                            outFile.delete();
+                        }
                         try (BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(outFile))) {
                             int len;
                             while ((len = zis.read(buffer)) != -1) {
@@ -314,6 +318,7 @@ public class UpdateService extends Service {
             return true;
         } catch (Exception e) {
             Log.e("UpdateService", "Failed to extract patch zip", e);
+            mLastError = "แตกไฟล์พลาด: " + e.getClass().getSimpleName() + " (" + e.getMessage() + ")";
             return false;
         }
     }
@@ -457,7 +462,17 @@ public class UpdateService extends Service {
         mDownloadingStatus = false;
         mGameStatus = UpdateActivity.GameStatus.Unknown;
         setUpdateStatus(UpdateActivity.UpdateStatus.Undefined);
-        sendStatusMessage(5, "status", mGameStatus.name());
+        if (mActivityMessenger != null) {
+            Message obtain = Message.obtain(mInHandler, 5);
+            obtain.getData().putString("status", mGameStatus.name());
+            obtain.getData().putString("reason", key);
+            obtain.replyTo = mMessenger;
+            try {
+                mActivityMessenger.send(obtain);
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     public boolean isGameUpdateExists() {
