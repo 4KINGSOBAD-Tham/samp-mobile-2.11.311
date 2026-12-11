@@ -46,7 +46,8 @@ public class HomeFragment extends Fragment {
 
     private volatile boolean apkUpdateAvailable = false;
     private volatile int remoteApkVersion = 0;
-    private volatile int modUpdateCount = 0;
+    private volatile int remotePatchVersion = 0;
+    private volatile boolean modUpdateAvailable = false;
 
     @Nullable
     @Override
@@ -85,7 +86,7 @@ public class HomeFragment extends Fragment {
         });
 
         btnPlay.setOnClickListener(v -> {
-            if (modUpdateCount > 0) {
+            if (modUpdateAvailable) {
                 launchUpdateActivity(UpdateActivity.UpdateMode.GameDataUpdate);
                 return;
             }
@@ -124,45 +125,31 @@ public class HomeFragment extends Fragment {
     private void checkForUpdates(boolean userTriggeredApkCheck) {
         new Thread(() -> {
             boolean hasApkUpdate = false;
-            int remoteVer = 0;
-            int missingMods = 0;
+            int remoteApkVer = 0;
+            int remotePatchVer = 0;
+            boolean hasModUpdate = false;
             boolean fetched = false;
 
             try {
-                String cfgJson = fetchHttpString(UpdateService.UPDATE_CONFIG_URL);
-                if (cfgJson != null) {
-                    JSONObject cfg = new JSONObject(cfgJson).getJSONObject("client_config");
-                    remoteVer = cfg.optInt("version_code", 0);
+                String jsonText = fetchHttpString(UpdateService.PATCH_JSON_URL);
+                if (jsonText != null) {
+                    JSONObject cfg = new JSONObject(jsonText);
+                    remotePatchVer = cfg.optInt("patch_version", 0);
+                    String patchUrl = cfg.optString("patch_url", "");
+                    remoteApkVer = cfg.optInt("apk_version_code", 0);
+                    String apkUrl = cfg.optString("apk_url", "");
 
                     PackageInfo pi = requireContext().getPackageManager()
                             .getPackageInfo(requireContext().getPackageName(), 0);
-                    hasApkUpdate = remoteVer > pi.versionCode;
+                    hasApkUpdate = (remoteApkVer > pi.versionCode)
+                            && apkUrl.startsWith("http");
 
-                    String filesUrl = cfg.optString("url_cache_files", "");
-                    if (!filesUrl.isEmpty()) {
-                        String filesJson = fetchHttpString(filesUrl);
-                        if (filesJson != null) {
-                            JSONArray arr = new JSONObject(filesJson).getJSONArray("files");
-                            String base = GameStorage.getGameBasePath(requireContext());
-                            for (int i = 0; i < arr.length(); i++) {
-                                JSONObject obj = arr.getJSONObject(i);
-                                String name = obj.optString("name", "");
-                                long size = obj.optLong("size", 0);
-                                String path = obj.optString("path", "");
-                                if (path.isEmpty()) continue;
-                                if ("samp_log.txt".equals(name) || "svlog.txt".equals(name)
-                                        || "gtasatelem.set".equals(name) || "GTASAMP10.b".equals(name)
-                                        || ".htaccess".equals(name) || "gta_sa.set".equals(name)
-                                        || "settings.ini".equals(name)) {
-                                    continue;
-                                }
-                                File local = new File(base + path);
-                                if (!local.exists() || (size > 0 && local.length() != size)) {
-                                    missingMods++;
-                                }
-                            }
-                        }
-                    }
+                    int localPatchVer = requireContext()
+                            .getSharedPreferences(UpdateService.PREFS_NAME, android.content.Context.MODE_PRIVATE)
+                            .getInt(UpdateService.KEY_LOCAL_PATCH_VERSION, 0);
+                    hasModUpdate = (remotePatchVer > localPatchVer)
+                            && patchUrl.startsWith("http");
+
                     fetched = true;
                 }
             } catch (Exception ignored) {
@@ -170,15 +157,17 @@ public class HomeFragment extends Fragment {
 
             if (!isAdded()) return;
             final boolean finalApkUpdate = hasApkUpdate;
-            final int finalRemoteVer = remoteVer;
-            final int finalMissingMods = missingMods;
+            final int finalRemoteApkVer = remoteApkVer;
+            final int finalRemotePatchVer = remotePatchVer;
+            final boolean finalModUpdate = hasModUpdate;
             final boolean finalFetched = fetched;
 
             requireActivity().runOnUiThread(() -> {
                 if (!isAdded()) return;
                 apkUpdateAvailable = finalApkUpdate;
-                remoteApkVersion = finalRemoteVer;
-                modUpdateCount = finalMissingMods;
+                remoteApkVersion = finalRemoteApkVer;
+                remotePatchVersion = finalRemotePatchVer;
+                modUpdateAvailable = finalModUpdate;
 
                 if (finalApkUpdate) {
                     tvUpdateApkText.setText("อัพเดท APK (ใหม่!)");
@@ -188,10 +177,10 @@ public class HomeFragment extends Fragment {
                     tvUpdateApkText.setTextColor(0xFFE2E8F0);
                 }
 
-                if (finalMissingMods > 0) {
+                if (finalModUpdate) {
                     btnPlay.setBackgroundResource(R.drawable.btn_4king_update_mod);
                     ivPlayIcon.setImageResource(android.R.drawable.stat_sys_download);
-                    tvPlayText.setText("อัพเดท (" + finalMissingMods + ")");
+                    tvPlayText.setText("อัพเดท (v" + finalRemotePatchVer + ")");
                 } else {
                     btnPlay.setBackgroundResource(R.drawable.btn_4king_play);
                     ivPlayIcon.setImageResource(R.drawable.ic_play_arrow);
@@ -204,7 +193,7 @@ public class HomeFragment extends Fragment {
                     } else if (finalApkUpdate) {
                         launchUpdateActivity(UpdateActivity.UpdateMode.GameUpdate);
                     } else {
-                        Toast.makeText(requireContext(), "คุณใช้ APK เวอร์ชันล่าสุดแล้ว (v" + finalRemoteVer + ")", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(requireContext(), "คุณใช้ APK เวอร์ชันล่าสุดแล้ว", Toast.LENGTH_SHORT).show();
                     }
                 }
             });

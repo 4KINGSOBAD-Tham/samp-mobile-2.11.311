@@ -110,8 +110,18 @@ public class UpdateActivity extends AppCompatActivity {
                 } else if (status == UpdateStatus.CheckUpdate) {
                     long total = Math.max(1L, msg.getData().getLong("total"));
                     long current = Math.max(0L, msg.getData().getLong("current"));
+                    boolean unpacking = msg.getData().getBoolean("unpacking", false);
                     String fname = msg.getData().getString("filename", "");
-                    if (!fname.isEmpty()) {
+                    if (unpacking && !fname.isEmpty()) {
+                        tvTitle.setText("กำลังติดตั้งไฟล์มอด (Unpacking)...");
+                        tvFileName.setText(fname);
+                        int scaled = (int) Math.min(1000L, (current * 1000L) / total);
+                        int pct = Math.min(100, (int) ((current * 100L) / total));
+                        tvPercent.setText(pct + "%");
+                        progressBar.setIndeterminate(false);
+                        progressBar.setMax(1000);
+                        progressBar.setProgress(scaled);
+                    } else if (!fname.isEmpty()) {
                         tvFileName.setText(fname);
                         int scaled = (int) Math.min(1000L, (current * 1000L) / total);
                         progressBar.setIndeterminate(false);
