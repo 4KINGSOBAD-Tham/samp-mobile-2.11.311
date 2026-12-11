@@ -288,5 +288,101 @@ public final class FileIntegrityChecker {
     private static void postResult(Handler h, Callback cb, boolean passed, String msg, List<String> issues) {
         h.post(() -> cb.onResult(passed, msg, issues));
     }
+
+    public static void generateManifestAsync(final Context context, final Callback callback) {
+        final Handler mainHandler = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            final List<String> issues = new ArrayList<>();
+            try {
+                File baseDir = GameStorage.getGameBaseDirectory(context);
+                List<File> collected = new ArrayList<>();
+                collectGameFiles(baseDir, "", collected);
+
+                JSONObject filesObj = new JSONObject();
+                int total = collected.size();
+                for (int i = 0; i < total; i++) {
+                    File f = collected.get(i);
+                    String rel = f.getAbsolutePath().substring(baseDir.getAbsolutePath().length() + 1)
+                            .replace('\\', '/');
+                    if (i == 0 || (i + 1) % 10 == 0 || i + 1 == total) {
+                        postProgress(mainHandler, callback, i + 1, total, rel);
+                    }
+                    boolean useSample = f.length() > SAMPLE_CHUNK_BYTES * 3L;
+                    String hash = useSample ? computeSampleSha256(f) : computeFullSha256(f);
+                    if (hash == null) continue;
+
+                    JSONObject meta = new JSONObject();
+                    meta.put("size", f.length());
+                    meta.put("sha256", hash);
+                    meta.put("mode", useSample ? "sample" : "full");
+                    filesObj.put(rel, meta);
+                }
+
+                JSONObject root = new JSONObject();
+                root.put("enabled", true);
+                root.put("checkExtraFiles", true);
+
+                JSONArray ignorePrefixes = new JSONArray();
+                ignorePrefixes.put("samp/");
+                ignorePrefixes.put("download/");
+                root.put("ignorePrefixes", ignorePrefixes);
+
+                JSONArray ignoreFiles = new JSONArray();
+                for (String ig : new String[]{"samp_log.txt", "svlog.txt", "gta_sa.set", "gtasatelem.set", "settings.ini", "scache.txt", "scache_small.txt", "scache_small_low.txt"}) {
+                    ignoreFiles.put(ig);
+                }
+                root.put("ignoreFiles", ignoreFiles);
+
+                JSONArray banned = new JSONArray();
+                for (String ext : new String[]{".csa", ".csi", ".asi", ".lua", ".luac", ".cleo"}) {
+                    banned.put(ext);
+                }
+                root.put("bannedExtensions", banned);
+                root.put("files", filesObj);
+
+                File outDir = new File("/storage/emulated/0/Download");
+                if (!outDir.exists()) outDir.mkdirs();
+                File outFile = new File(outDir, "file_hashes.json");
+                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile)) {
+                    fos.write(root.toString(2).getBytes(StandardCharsets.UTF_8));
+                } catch (Exception writeErr) {
+                    outFile = new File(context.getExternalFilesDir(null), "file_hashes.json");
+                    try (java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile)) {
+                        fos.write(root.toString(2).getBytes(StandardCharsets.UTF_8));
+                    }
+                }
+
+                postResult(mainHandler, callback, true,
+                        "สร้างไฟล์สำเร็จ (" + filesObj.length() + " ไฟล์)\n" + outFile.getAbsolutePath(),
+                        issues);
+            } catch (Exception e) {
+                issues.add(e.getClass().getSimpleName() + ": " + e.getMessage());
+                postResult(mainHandler, callback, false, "สร้างไม่สำเร็จ: " + e.getMessage(), issues);
+            }
+        }).start();
+    }
+
+    private static void collectGameFiles(File dir, String relPrefix, List<File> out) {
+        File[] children = dir.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            String rel = relPrefix.isEmpty() ? child.getName() : (relPrefix + "/" + child.getName());
+            String lower = rel.toLowerCase(Locale.ROOT);
+            if (child.isDirectory()) {
+                if (lower.equals("download") || lower.equals("samp")) continue;
+                collectGameFiles(child, rel, out);
+            } else {
+                String nameLower = child.getName().toLowerCase(Locale.ROOT);
+                if (nameLower.equals("samp_log.txt") || nameLower.equals("svlog.txt")
+                        || nameLower.equals("gta_sa.set") || nameLower.equals("gtasatelem.set")
+                        || nameLower.equals("settings.ini") || nameLower.equals("gtasamp10.b")
+                        || nameLower.equals(".htaccess") || nameLower.equals("scache.txt")
+                        || nameLower.equals("scache_small.txt") || nameLower.equals("scache_small_low.txt")) {
+                    continue;
+                }
+                out.add(child);
+            }
+        }
+    }
 }
 

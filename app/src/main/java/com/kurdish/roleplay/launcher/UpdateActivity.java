@@ -46,6 +46,7 @@ public class UpdateActivity extends AppCompatActivity {
     private File mGameApk;
     boolean mIsStartingUpdate = false;
     private boolean mIsBind;
+    private boolean mHasStartedService = false;
 
     private TextView tvTitle;
     private TextView tvFileName;
@@ -229,11 +230,14 @@ public class UpdateActivity extends AppCompatActivity {
             apkUri = Uri.fromFile(mGameApk);
         }
 
-        Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
-        intent.setData(apkUri);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivityForResult(intent, 0);
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "ไม่สามารถเปิดหน้าติดตั้ง APK ได้: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
@@ -241,16 +245,16 @@ public class UpdateActivity extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == 1234) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && getPackageManager().canRequestPackageInstalls()) {
-                requestInstallGame();
+                if (mGameApk != null && mGameApk.exists()) {
+                    requestInstallGame();
+                } else {
+                    Toast.makeText(this, "ไม่พบไฟล์ติดตั้ง APK กรุณาลองใหม่", Toast.LENGTH_SHORT).show();
+                    returnToMain();
+                }
             } else {
                 Toast.makeText(this, "ยังไม่ได้อนุญาตสิทธิ์ติดตั้ง APK", Toast.LENGTH_SHORT).show();
                 returnToMain();
             }
-        } else if (requestCode == 0) {
-            if (mGameApk != null && mGameApk.exists()) {
-                mGameApk.delete();
-            }
-            returnToMain();
         }
     }
 
@@ -304,6 +308,8 @@ public class UpdateActivity extends AppCompatActivity {
                 }
 
                 runOnUiThread(() -> {
+                    if (mHasStartedService) return;
+                    mHasStartedService = true;
                     if (mService == null) {
                         Intent intent = new Intent(UpdateActivity.this, UpdateService.class);
                         mIsBind = bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE);

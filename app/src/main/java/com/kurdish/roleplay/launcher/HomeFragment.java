@@ -86,6 +86,10 @@ public class HomeFragment extends Fragment {
         });
 
         btnPlay.setOnClickListener(v -> {
+            if (apkUpdateAvailable) {
+                Toast.makeText(requireContext(), "กรุณากดปุ่ม อัพเดท APK ด้านบนก่อนเข้าเกม", Toast.LENGTH_SHORT).show();
+                return;
+            }
             if (modUpdateAvailable) {
                 launchUpdateActivity(UpdateActivity.UpdateMode.GameDataUpdate);
                 return;
@@ -177,11 +181,18 @@ public class HomeFragment extends Fragment {
                     tvUpdateApkText.setTextColor(0xFFE2E8F0);
                 }
 
-                if (finalModUpdate) {
+                if (finalApkUpdate) {
+                    btnPlay.setAlpha(0.45f);
+                    btnPlay.setBackgroundResource(R.drawable.btn_4king_play);
+                    ivPlayIcon.setImageResource(android.R.drawable.ic_lock_lock);
+                    tvPlayText.setText("ต้องอัพเดท APK ก่อน");
+                } else if (finalModUpdate) {
+                    btnPlay.setAlpha(1.0f);
                     btnPlay.setBackgroundResource(R.drawable.btn_4king_update_mod);
                     ivPlayIcon.setImageResource(android.R.drawable.stat_sys_download);
                     tvPlayText.setText("อัพเดท (v" + finalRemotePatchVer + ")");
                 } else {
+                    btnPlay.setAlpha(1.0f);
                     btnPlay.setBackgroundResource(R.drawable.btn_4king_play);
                     ivPlayIcon.setImageResource(R.drawable.ic_play_arrow);
                     tvPlayText.setText("เข้าเกม PLAY");

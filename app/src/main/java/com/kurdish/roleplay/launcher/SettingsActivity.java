@@ -122,6 +122,10 @@ public class SettingsActivity extends Fragment {
             mFPSSeekBar = view.findViewById(R.id.fps_seekbar);
             mFPSText = view.findViewById(R.id.fps_count);
             mReinstallCacheBtn = view.findViewById(R.id.btn_reinstall_cache);
+            View generateHashBtn = view.findViewById(R.id.btn_generate_hashes);
+            if (generateHashBtn != null) {
+                generateHashBtn.setOnClickListener(v -> promptAdminHashPassword());
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -330,6 +334,59 @@ public class SettingsActivity extends Fragment {
             }
         });
     }
+    private void promptAdminHashPassword() {
+        if (getActivity() == null) return;
+        android.widget.EditText input = new android.widget.EditText(getActivity());
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        input.setHint("กรอกรหัสผ่านแอดมิน");
+
+        new android.app.AlertDialog.Builder(getActivity())
+                .setTitle("สร้างไฟล์ file_hashes.json")
+                .setMessage("กรอกรหัสผ่านเพื่อสแกนไฟล์เกมบนเครื่องและสร้างไฟล์ Hash")
+                .setView(input)
+                .setPositiveButton("สร้างไฟล์", (dialog, which) -> {
+                    String pass = input.getText() != null ? input.getText().toString().trim() : "";
+                    if (!"13123".equals(pass)) {
+                        android.widget.Toast.makeText(getActivity(), "รหัสผ่านไม่ถูกต้อง", android.widget.Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    runMobileHashGeneration();
+                })
+                .setNegativeButton("ยกเลิก", null)
+                .show();
+    }
+
+    private void runMobileHashGeneration() {
+        if (getActivity() == null) return;
+        android.app.ProgressDialog pd = new android.app.ProgressDialog(getActivity());
+        pd.setTitle("กำลังสร้าง file_hashes.json");
+        pd.setMessage("กำลังสแกนไฟล์...");
+        pd.setCancelable(false);
+        pd.show();
+
+        com.kurdish.roleplay.launcher.util.FileIntegrityChecker.generateManifestAsync(
+                getActivity(),
+                new com.kurdish.roleplay.launcher.util.FileIntegrityChecker.Callback() {
+                    @Override
+                    public void onProgress(int checked, int total, String currentFile) {
+                        if (pd.isShowing()) {
+                            pd.setMessage("กำลังสแกน (" + checked + "/" + total + ")\n" + currentFile);
+                        }
+                    }
+
+                    @Override
+                    public void onResult(boolean passed, String message, java.util.List<String> issues) {
+                        if (pd.isShowing()) pd.dismiss();
+                        if (getActivity() == null) return;
+                        new android.app.AlertDialog.Builder(getActivity())
+                                .setTitle(passed ? "สร้างไฟล์ Hash สำเร็จ" : "เกิดข้อผิดพลาด")
+                                .setMessage(message)
+                                .setPositiveButton("ตกลง", null)
+                                .show();
+                    }
+                });
+    }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
