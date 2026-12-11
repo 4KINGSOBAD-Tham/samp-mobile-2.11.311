@@ -124,8 +124,21 @@ void CObjectEditor::Process() {
         bsSend.Write(item.scale);
 
         bool rpcOk = pNetGame->GetRakClient()->RPC(&RPC_EditAttachedObject, &bsSend, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
-        FLog("[CUSTOM] SendOnEditAttach (GameThread): rpcOk=%d resp=%d slot=%d model=%d bone=%d off=(%.3f,%.3f,%.3f) rot=(%.1f,%.1f,%.1f) scale=(%.2f,%.2f,%.2f) bits=%d",
-             rpcOk ? 1 : 0, item.response, item.index, item.modelid, item.bone,
+
+        char cmd[192];
+        snprintf(cmd, sizeof(cmd), "/_saveattach %d %d %.4f %.4f %.4f %.2f %.2f %.2f %.4f %.4f %.4f",
+                 item.response, item.index,
+                 item.offset.x, item.offset.y, item.offset.z,
+                 item.rot.x, item.rot.y, item.rot.z,
+                 item.scale.x, item.scale.y, item.scale.z);
+        RakNet::BitStream bsCmd;
+        uint32_t cmdLen = (uint32_t)strlen(cmd);
+        bsCmd.Write(cmdLen);
+        bsCmd.Write(cmd, cmdLen);
+        bool cmdOk = pNetGame->GetRakClient()->RPC(&RPC_ServerCommand, &bsCmd, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
+
+        FLog("[CUSTOM] SendOnEditAttach (GameThread): rpcOk=%d cmdOk=%d resp=%d slot=%d model=%d bone=%d off=(%.3f,%.3f,%.3f) rot=(%.1f,%.1f,%.1f) scale=(%.2f,%.2f,%.2f) bits=%d",
+             rpcOk ? 1 : 0, cmdOk ? 1 : 0, item.response, item.index, item.modelid, item.bone,
              item.offset.x, item.offset.y, item.offset.z,
              item.rot.x, item.rot.y, item.rot.z,
              item.scale.x, item.scale.y, item.scale.z,
