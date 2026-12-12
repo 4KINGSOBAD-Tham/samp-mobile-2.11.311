@@ -56,7 +56,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-black"
                 android:letterSpacing="0.04"
-                android:text="4 KING OF LEGEND"
+                android:text="VANFESTA LEGACY"
                 android:textColor="#FDE047"
                 android:textSize="14sp"
                 android:textStyle="bold" />

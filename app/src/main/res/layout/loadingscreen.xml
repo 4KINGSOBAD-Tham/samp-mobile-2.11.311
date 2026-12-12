@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-black"
                 android:letterSpacing="0.08"
-                android:text="4 KINGS OF LEGEND"
+                android:text="VANFESTA LEGACY"
                 android:textColor="#FDE047"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -102,7 +102,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:fontFamily="sans-serif-black"
-                    android:text="กำลังเข้าสู่โลก 4 KINGS"
+                    android:text="กำลังเข้าสู่โลก VANFESTA LEGACY"
                     android:textColor="#FFFFFF"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -230,7 +230,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="4 KINGS OF LEGEND"
+            android:text="VANFESTA LEGACY"
             android:textColor="#FDE047"
             android:textSize="9sp"
             android:textStyle="bold" />

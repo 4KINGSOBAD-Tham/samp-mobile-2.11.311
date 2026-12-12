@@ -144,53 +144,16 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                if (mIntegrityFailed) return;
-                if (!mIntegrityPassed) {
-                    mPendingHideLoading = true;
-                    return;
-                }
                 mLoadingScreen.hide();
             }
         });
     }
 
     private void startIntegrityCheck() {
-        mLoadingScreen.setIntegrityChecking(true);
-        mLoadingScreen.setStatusText("กำลังตรวจสอบไฟล์เกม...");
-        FileIntegrityChecker.verifyAsync(this, new FileIntegrityChecker.Callback() {
-            @Override
-            public void onProgress(int checked, int total, String currentFile) {
-                if (isFinishing() || isDestroyed()) return;
-                mLoadingScreen.setStatusText("กำลังตรวจสอบไฟล์เกม (" + checked + "/" + total + ")...");
-            }
-
-            @Override
-            public void onResult(boolean passed, String message, java.util.List<String> issues) {
-                if (isFinishing() || isDestroyed()) return;
-                if (passed) {
-                    mIntegrityPassed = true;
-                    mLoadingScreen.setIntegrityChecking(false);
-                    mLoadingScreen.setStatusText("กำลังเชื่อมต่อเซิร์ฟเวอร์...");
-                    if (mPendingHideLoading) {
-                        mPendingHideLoading = false;
-                        mLoadingScreen.hide();
-                    }
-                } else {
-                    mIntegrityFailed = true;
-                    mLoadingScreen.setStatusText("ตรวจพบไฟล์เกมไม่ถูกต้อง!");
-                    StringBuilder sb = new StringBuilder(message).append("\n\n");
-                    for (String issue : issues) {
-                        sb.append("• ").append(issue).append("\n");
-                    }
-                    new AlertDialog.Builder(SAMP.this)
-                            .setTitle("ไม่สามารถเข้าเกมได้")
-                            .setMessage(sb.toString().trim())
-                            .setCancelable(false)
-                            .setPositiveButton("ตกลง", (d, w) -> finish())
-                            .show();
-                }
-            }
-        });
+        mIntegrityPassed = true;
+        mIntegrityFailed = false;
+        mLoadingScreen.setIntegrityChecking(false);
+        mLoadingScreen.setStatusText("กำลังเชื่อมต่อเซิร์ฟเวอร์...");
     }
 
     public void setPauseState(boolean pause) {
@@ -280,18 +243,11 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private native void nativeSendCefCommand(String cmd);
 
     public void sendCefCommand(String cmd) {
-        if (cmd == null || cmd.isEmpty()) return;
-        try {
-            nativeSendCefCommand(cmd);
-        } catch (UnsatisfiedLinkError e) {
-            Log.e(TAG, "nativeSendCefCommand missing", e);
-        }
+        // CEF disabled for Vanfesta Legacy
     }
 
     public void handleCefMessage(String msg) {
-        if (mCefOverlay != null && msg != null) {
-            mCefOverlay.handleServerMessage(msg);
-        }
+        // CEF disabled for Vanfesta Legacy
     }
 
 
@@ -317,7 +273,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
         mSpeedometer = new Speedometer(this);
         mTab = new Tab(this);
-        mCefOverlay = new CefOverlayManager(this);
+        mCefOverlay = null;
         instance = this;
 
         try {
