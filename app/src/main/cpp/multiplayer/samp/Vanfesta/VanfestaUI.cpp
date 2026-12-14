@@ -535,6 +535,13 @@ static std::string FormatMoney(int32_t val)
     return (neg ? "-$" : "$") + s;
 }
 
+static float GetTargetFontScale(float targetPx)
+{
+    float cur = ImGui::GetFontSize();
+    if (cur <= 1.0f) return 1.0f;
+    return std::clamp(targetPx / cur, 0.45f, 1.5f);
+}
+
 static bool DrawTouchInputBox(const char* id, const char* label, char* buf, size_t bufSize,
                               const char* placeholder, bool isPassword, float width)
 {
@@ -565,7 +572,7 @@ static bool DrawTouchInputBox(const char* id, const char* label, char* buf, size
     bool hasText = (buf && buf[0]);
     if (!hasText) ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.45f, 0.54f, 0.60f, 1.0f));
 
-    float h = std::max(38.0f, ImGui::GetIO().DisplaySize.y * 0.055f);
+    float h = std::max(36.0f, ImGui::GetIO().DisplaySize.y * 0.065f);
     bool clicked = ImGui::Button(display.c_str(), ImVec2(width, h));
 
     if (!hasText) ImGui::PopStyleColor();
@@ -798,8 +805,13 @@ static void RenderInventoryUI()
     if (!g_InvOpen) return;
 
     ImVec2 disp = ImGui::GetIO().DisplaySize;
-    float winW = std::min(disp.x * 0.88f, 840.0f);
-    float winH = std::min(disp.y * 0.86f, 520.0f);
+    float winW = disp.x * 0.84f;
+    float winH = disp.y * 0.84f;
+    float padX = disp.x * 0.015f;
+    float padY = disp.y * 0.018f;
+    float closeW = disp.x * 0.085f;
+    float closeH = disp.y * 0.055f;
+    float btnH = disp.y * 0.068f;
 
     ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_Always);
     ImGui::SetNextWindowPos(ImVec2(disp.x * 0.5f, disp.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
@@ -808,9 +820,12 @@ static void RenderInventoryUI()
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.055f, 0.086f, 0.106f, 0.96f));
     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.204f, 0.827f, 0.600f, 0.65f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 14.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(padX, padY));
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(disp.x * 0.008f, disp.y * 0.012f));
 
     if (ImGui::Begin("##vf_inv", nullptr, flags))
     {
+        ImGui::SetWindowFontScale(GetTargetFontScale(disp.y * 0.025f));
         // Header
         ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f), "VANFESTA INVENTORY");
         ImGui::SameLine();
@@ -818,9 +833,9 @@ static void RenderInventoryUI()
         {
             ImGui::TextColored(ImVec4(0.98f, 0.80f, 0.08f, 1.0f), "  [แตะช่องปลายทางเพื่อย้ายช่อง #%d]", g_MoveFromSlot + 1);
         }
-        ImGui::SameLine(winW - 95.0f);
+        ImGui::SameLine(winW - closeW - padX);
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.75f, 0.22f, 0.25f, 0.95f));
-        if (ImGui::Button("ปิด##inv_close", ImVec2(78.0f, 34.0f)))
+        if (ImGui::Button("ปิด##inv_close", ImVec2(closeW, closeH)))
         {
             g_InvOpen = false;
             g_MoveFromSlot = -1;
@@ -829,13 +844,14 @@ static void RenderInventoryUI()
         ImGui::PopStyleColor();
         ImGui::Separator();
 
-        float leftW = winW * 0.66f;
-        float rightW = winW - leftW - 36.0f;
-        float contentH = winH - 72.0f;
+        float innerW = winW - padX * 2.0f;
+        float leftW = innerW * 0.64f;
+        float rightW = innerW - leftW - disp.x * 0.01f;
+        float contentH = winH - closeH - padY * 4.5f;
 
         // Left: Slots Grid
         ImGui::BeginChild("##inv_grid", ImVec2(leftW, contentH), true);
-        float cell = std::clamp((leftW - 48.0f) / 6.0f, 52.0f, 84.0f);
+        float cell = std::max(44.0f, (leftW - padX * 3.0f - disp.x * 0.04f) / 6.0f);
         for (int i = 0; i < MAX_INV_SLOTS; ++i)
         {
             if (i == INV_HOTBAR_SLOTS)
@@ -934,9 +950,9 @@ static void RenderInventoryUI()
                 ImGui::TextWrapped("%s", meta.desc.c_str());
                 ImGui::Spacing();
 
-                float bw = rightW - 20.0f;
+                float bw = rightW - padX * 1.5f;
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.06f, 0.68f, 0.48f, 1.0f));
-                if (ImGui::Button("ใช้งานไอเท็ม", ImVec2(bw, 42.0f)))
+                if (ImGui::Button("ใช้งานไอเท็ม", ImVec2(bw, btnH)))
                 {
                     g_InvOpen = false;
                     SendInvPacket(INV_C2S_USE_SLOT, g_SelSlot);
@@ -944,19 +960,19 @@ static void RenderInventoryUI()
                 }
                 ImGui::PopStyleColor();
 
-                if (ImGui::Button(g_MoveFromSlot == g_SelSlot ? "ยกเลิกย้าย" : "ย้าย / สลับช่อง", ImVec2(bw, 40.0f)))
+                if (ImGui::Button(g_MoveFromSlot == g_SelSlot ? "ยกเลิกย้าย" : "ย้าย / สลับช่อง", ImVec2(bw, btnH)))
                 {
                     g_MoveFromSlot = (g_MoveFromSlot == g_SelSlot) ? -1 : g_SelSlot;
                 }
 
-                if (ImGui::Button("ส่งให้ผู้เล่นอื่น", ImVec2(bw, 40.0f)))
+                if (ImGui::Button("ส่งให้ผู้เล่นอื่น", ImVec2(bw, btnH)))
                 {
                     g_InvOpen = false;
                     SendInvPacket(INV_C2S_GIVE_SLOT, g_SelSlot);
                 }
 
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.75f, 0.22f, 0.25f, 0.95f));
-                if (ImGui::Button("ทิ้ง 1 ชิ้น", ImVec2(bw, 40.0f)))
+                if (ImGui::Button("ทิ้ง 1 ชิ้น", ImVec2(bw, btnH)))
                 {
                     g_InvOpen = false;
                     SendInvPacket(INV_C2S_DROP_SLOT, g_SelSlot);
@@ -976,7 +992,7 @@ static void RenderInventoryUI()
         ImGui::EndChild();
     }
     ImGui::End();
-    ImGui::PopStyleVar();
+    ImGui::PopStyleVar(3);
     ImGui::PopStyleColor(2);
 }
 
@@ -994,8 +1010,12 @@ static void RenderShopUI()
     }
 
     ImVec2 disp = ImGui::GetIO().DisplaySize;
-    float winW = std::min(disp.x * 0.84f, 780.0f);
-    float winH = std::min(disp.y * 0.82f, 480.0f);
+    float winW = disp.x * 0.80f;
+    float winH = disp.y * 0.80f;
+    float padX = disp.x * 0.015f;
+    float padY = disp.y * 0.018f;
+    float closeW = disp.x * 0.085f;
+    float closeH = disp.y * 0.055f;
 
     ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_Always);
     ImGui::SetNextWindowPos(ImVec2(disp.x * 0.5f, disp.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
@@ -1004,15 +1024,18 @@ static void RenderShopUI()
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.055f, 0.086f, 0.106f, 0.96f));
     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.204f, 0.827f, 0.600f, 0.65f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 14.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(padX, padY));
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(disp.x * 0.008f, disp.y * 0.012f));
 
     if (ImGui::Begin("##vf_shop", nullptr, flags))
     {
+        ImGui::SetWindowFontScale(GetTargetFontScale(disp.y * 0.025f));
         ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f), "%s", shop.shopName.c_str());
         ImGui::SameLine();
         ImGui::TextColored(ImVec4(0.98f, 0.80f, 0.08f, 1.0f), "  | เงินสด: %s", FormatMoney(shop.playerCash).c_str());
-        ImGui::SameLine(winW - 95.0f);
+        ImGui::SameLine(winW - closeW - padX);
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.75f, 0.22f, 0.25f, 0.95f));
-        if (ImGui::Button("ปิด##shop_close", ImVec2(78.0f, 34.0f)))
+        if (ImGui::Button("ปิด##shop_close", ImVec2(closeW, closeH)))
         {
             g_ShopOpen = false;
             SendShopClose();
@@ -1020,11 +1043,13 @@ static void RenderShopUI()
         ImGui::PopStyleColor();
         ImGui::Separator();
 
-        float leftW = winW * 0.58f;
-        float rightW = winW - leftW - 36.0f;
-        float contentH = winH - 72.0f;
+        float innerW = winW - padX * 2.0f;
+        float leftW = innerW * 0.56f;
+        float rightW = innerW - leftW - disp.x * 0.01f;
+        float contentH = winH - closeH - padY * 4.5f;
 
         ImGui::BeginChild("##shop_list", ImVec2(leftW, contentH), true);
+        float rowH = disp.y * 0.072f;
         for (int i = 0; i < static_cast<int>(shop.items.size()); ++i)
         {
             const auto& entry = shop.items[i];
@@ -1034,7 +1059,7 @@ static void RenderShopUI()
             if (sel) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.09f, 0.36f, 0.28f, 1.0f));
             char rowLabel[128];
             snprintf(rowLabel, sizeof(rowLabel), "%s  -  %s", meta.name.c_str(), FormatMoney(entry.price).c_str());
-            if (ImGui::Button(rowLabel, ImVec2(leftW - 24.0f, 44.0f)))
+            if (ImGui::Button(rowLabel, ImVec2(leftW - padX * 2.0f, rowH)))
             {
                 g_ShopSelIdx = i;
                 g_ShopBuyQty = 1;
@@ -1054,24 +1079,26 @@ static void RenderShopUI()
             RwRaster* icon = LoadPngRaster(meta.iconFile);
             if (icon)
             {
-                ImGui::Image((ImTextureID)icon, ImVec2(56.0f, 56.0f));
+                float iconSz = disp.y * 0.085f;
+                ImGui::Image((ImTextureID)icon, ImVec2(iconSz, iconSz));
             }
             ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f), "%s", meta.name.c_str());
             ImGui::TextWrapped("%s", meta.desc.c_str());
             ImGui::Separator();
 
-            if (ImGui::Button("-##qtym", ImVec2(44.0f, 40.0f)) && g_ShopBuyQty > 1) g_ShopBuyQty--;
+            float qtyBtn = disp.y * 0.062f;
+            if (ImGui::Button("-##qtym", ImVec2(qtyBtn, qtyBtn)) && g_ShopBuyQty > 1) g_ShopBuyQty--;
             ImGui::SameLine();
             ImGui::Text("  %d  ", g_ShopBuyQty);
             ImGui::SameLine();
-            if (ImGui::Button("+##qtyp", ImVec2(44.0f, 40.0f)) && g_ShopBuyQty < 99) g_ShopBuyQty++;
+            if (ImGui::Button("+##qtyp", ImVec2(qtyBtn, qtyBtn)) && g_ShopBuyQty < 99) g_ShopBuyQty++;
 
             int32_t total = entry.price * g_ShopBuyQty;
             ImGui::TextColored(ImVec4(0.98f, 0.80f, 0.08f, 1.0f), "รวม: %s", FormatMoney(total).c_str());
             ImGui::Spacing();
 
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.06f, 0.68f, 0.48f, 1.0f));
-            if (ImGui::Button("ซื้อเลย", ImVec2(rightW - 20.0f, 46.0f)))
+            if (ImGui::Button("ซื้อเลย", ImVec2(rightW - padX * 1.5f, disp.y * 0.075f)))
             {
                 SendShopBuy(shop.shopId, entry.itemId, static_cast<uint16_t>(g_ShopBuyQty));
                 g_ShopOpen = false;
@@ -1086,7 +1113,7 @@ static void RenderShopUI()
         ImGui::EndChild();
     }
     ImGui::End();
-    ImGui::PopStyleVar();
+    ImGui::PopStyleVar(3);
     ImGui::PopStyleColor(2);
 }
 
@@ -1105,9 +1132,12 @@ static void RenderAuthUI()
 
     ImVec2 disp = ImGui::GetIO().DisplaySize;
     bool kbOpen = (pUI && pUI->keyboard() && pUI->keyboard()->visible());
-    float winW = std::min(disp.x * 0.78f, 520.0f);
-    float winH = std::min(disp.y * 0.76f, 380.0f);
-    float posY = kbOpen ? (winH * 0.5f + 12.0f) : (disp.y * 0.5f);
+    float winW = disp.x * 0.56f;
+    float winH = kbOpen ? (disp.y * 0.52f) : (disp.y * 0.74f);
+    float posY = kbOpen ? (winH * 0.5f + disp.y * 0.02f) : (disp.y * 0.5f);
+    float padX = disp.x * 0.018f;
+    float padY = disp.y * 0.020f;
+    float btnH = disp.y * 0.068f;
 
     ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_Always);
     ImGui::SetNextWindowPos(ImVec2(disp.x * 0.5f, posY), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
@@ -1116,29 +1146,32 @@ static void RenderAuthUI()
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.055f, 0.086f, 0.106f, 0.97f));
     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.204f, 0.827f, 0.600f, 0.70f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 14.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(padX, padY));
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(disp.x * 0.008f, disp.y * 0.012f));
 
     if (ImGui::Begin("##vf_auth", nullptr, flags))
     {
+        ImGui::SetWindowFontScale(GetTargetFontScale(disp.y * 0.026f));
         bool isLogin = (auth.mode == 1);
         ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f),
             isLogin ? "เข้าสู่ระบบ | VANFESTA LEGACY" : "สมัครสมาชิก | VANFESTA LEGACY");
         ImGui::Text("ตัวละคร: %s", auth.username.c_str());
         ImGui::Separator();
 
-        float fw = winW - 36.0f;
+        float fw = winW - padX * 2.0f;
         DrawTouchInputBox("##auth_p1", "รหัสผ่าน (แตะเพื่อพิมพ์)", g_AuthPassBuf, sizeof(g_AuthPassBuf), "กรอกรหัสผ่าน...", true, fw);
 
         if (!isLogin)
         {
             DrawTouchInputBox("##auth_p2", "ยืนยันรหัสผ่าน", g_AuthPass2Buf, sizeof(g_AuthPass2Buf), "กรอกรหัสผ่านอีกครั้ง...", true, fw);
             ImGui::Spacing();
-            float gw = (fw - 10.0f) * 0.5f;
+            float gw = (fw - disp.x * 0.008f) * 0.5f;
             ImGui::PushStyleColor(ImGuiCol_Button, g_AuthGender == 1 ? ImVec4(0.10f, 0.50f, 0.85f, 1.0f) : ImVec4(0.14f, 0.20f, 0.25f, 1.0f));
-            if (ImGui::Button("เพศชาย", ImVec2(gw, 38.0f))) g_AuthGender = 1;
+            if (ImGui::Button("เพศชาย", ImVec2(gw, btnH))) g_AuthGender = 1;
             ImGui::PopStyleColor();
             ImGui::SameLine();
             ImGui::PushStyleColor(ImGuiCol_Button, g_AuthGender == 0 ? ImVec4(0.85f, 0.25f, 0.55f, 1.0f) : ImVec4(0.14f, 0.20f, 0.25f, 1.0f));
-            if (ImGui::Button("เพศหญิง", ImVec2(gw, 38.0f))) g_AuthGender = 0;
+            if (ImGui::Button("เพศหญิง", ImVec2(gw, btnH))) g_AuthGender = 0;
             ImGui::PopStyleColor();
         }
 
@@ -1150,7 +1183,7 @@ static void RenderAuthUI()
 
         ImGui::Spacing();
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.06f, 0.68f, 0.48f, 1.0f));
-        if (ImGui::Button(isLogin ? "เข้าสู่ระบบ" : "สมัครสมาชิก", ImVec2(fw, 44.0f)))
+        if (ImGui::Button(isLogin ? "เข้าสู่ระบบ" : "สมัครสมาชิก", ImVec2(fw, btnH * 1.05f)))
         {
             size_t len = strlen(g_AuthPassBuf);
             if (len < 4 || len > 32)
@@ -1171,14 +1204,14 @@ static void RenderAuthUI()
         ImGui::PopStyleColor();
 
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.65f, 0.18f, 0.22f, 0.90f));
-        if (ImGui::Button("ออกเกม", ImVec2(fw, 38.0f)))
+        if (ImGui::Button("ออกเกม", ImVec2(fw, btnH * 0.92f)))
         {
             SendAuthQuit();
         }
         ImGui::PopStyleColor();
     }
     ImGui::End();
-    ImGui::PopStyleVar();
+    ImGui::PopStyleVar(3);
     ImGui::PopStyleColor(2);
 }
 
@@ -1197,9 +1230,14 @@ static void RenderAtmUI()
 
     ImVec2 disp = ImGui::GetIO().DisplaySize;
     bool kbOpen = (pUI && pUI->keyboard() && pUI->keyboard()->visible());
-    float winW = std::min(disp.x * 0.80f, 560.0f);
-    float winH = std::min(disp.y * 0.80f, 410.0f);
-    float posY = kbOpen ? (winH * 0.5f + 12.0f) : (disp.y * 0.5f);
+    float winW = disp.x * 0.60f;
+    float winH = kbOpen ? (disp.y * 0.54f) : (disp.y * 0.78f);
+    float posY = kbOpen ? (winH * 0.5f + disp.y * 0.02f) : (disp.y * 0.5f);
+    float padX = disp.x * 0.018f;
+    float padY = disp.y * 0.020f;
+    float closeW = disp.x * 0.085f;
+    float closeH = disp.y * 0.055f;
+    float btnH = disp.y * 0.068f;
 
     ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_Always);
     ImGui::SetNextWindowPos(ImVec2(disp.x * 0.5f, posY), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
@@ -1208,13 +1246,16 @@ static void RenderAtmUI()
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.055f, 0.086f, 0.106f, 0.97f));
     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.204f, 0.827f, 0.600f, 0.70f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 14.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(padX, padY));
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(disp.x * 0.008f, disp.y * 0.012f));
 
     if (ImGui::Begin("##vf_atm", nullptr, flags))
     {
+        ImGui::SetWindowFontScale(GetTargetFontScale(disp.y * 0.025f));
         ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f), "VANFESTA ATM  |  %s", atm.username.c_str());
-        ImGui::SameLine(winW - 95.0f);
+        ImGui::SameLine(winW - closeW - padX);
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.75f, 0.22f, 0.25f, 0.95f));
-        if (ImGui::Button("ปิด##atm_close", ImVec2(78.0f, 34.0f)))
+        if (ImGui::Button("ปิด##atm_close", ImVec2(closeW, closeH)))
         {
             g_AtmOpen = false;
             SendAtmClose();
@@ -1224,14 +1265,14 @@ static void RenderAtmUI()
         ImGui::Text("เงินสด: %s   |   ในธนาคาร: %s", FormatMoney(atm.cash).c_str(), FormatMoney(atm.bank).c_str());
         ImGui::Separator();
 
-        float fw = winW - 36.0f;
-        float tw = (fw - 16.0f) / 3.0f;
+        float fw = winW - padX * 2.0f;
+        float tw = (fw - disp.x * 0.016f) / 3.0f;
         const char* tabs[3] = { "ฝากเงิน", "ถอนเงิน", "โอนเงิน" };
         for (int t = 0; t < 3; ++t)
         {
             if (t > 0) ImGui::SameLine();
             ImGui::PushStyleColor(ImGuiCol_Button, g_AtmTab == t ? ImVec4(0.06f, 0.68f, 0.48f, 1.0f) : ImVec4(0.14f, 0.20f, 0.25f, 1.0f));
-            if (ImGui::Button(tabs[t], ImVec2(tw, 38.0f))) g_AtmTab = t;
+            if (ImGui::Button(tabs[t], ImVec2(tw, btnH))) g_AtmTab = t;
             ImGui::PopStyleColor();
         }
 
@@ -1245,11 +1286,11 @@ static void RenderAtmUI()
         // Quick amounts
         const int32_t quickAmts[4] = { 1000, 5000, 10000, 50000 };
         const char* quickLbls[4] = { "$1K", "$5K", "$10K", "$50K" };
-        float qw = (fw - 24.0f) * 0.25f;
+        float qw = (fw - disp.x * 0.024f) * 0.25f;
         for (int q = 0; q < 4; ++q)
         {
             if (q > 0) ImGui::SameLine();
-            if (ImGui::Button(quickLbls[q], ImVec2(qw, 34.0f)))
+            if (ImGui::Button(quickLbls[q], ImVec2(qw, btnH * 0.85f)))
             {
                 snprintf(g_AtmAmtBuf, sizeof(g_AtmAmtBuf), "%d", quickAmts[q]);
             }
@@ -1263,7 +1304,7 @@ static void RenderAtmUI()
 
         ImGui::Spacing();
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.06f, 0.68f, 0.48f, 1.0f));
-        if (ImGui::Button("ยืนยันทำรายการ", ImVec2(fw, 44.0f)))
+        if (ImGui::Button("ยืนยันทำรายการ", ImVec2(fw, btnH * 1.05f)))
         {
             int32_t amt = atoi(g_AtmAmtBuf);
             if (amt > 0)
@@ -1280,7 +1321,7 @@ static void RenderAtmUI()
         ImGui::PopStyleColor();
     }
     ImGui::End();
-    ImGui::PopStyleVar();
+    ImGui::PopStyleVar(3);
     ImGui::PopStyleColor(2);
 }
 
