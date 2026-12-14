@@ -298,7 +298,27 @@ static RwRaster* LoadPngRaster(const std::string& filename)
         return nullptr;
     }
 
-    RwImage* img = RwImageCreate(w, h, 32);
+    RwImage* probe = RwImageCreate(w, h, 32);
+    if (!probe)
+    {
+        stbi_image_free(rgba);
+        g_TexCache[filename] = nullptr;
+        return nullptr;
+    }
+    RwImageAllocatePixels(probe);
+
+    RwInt32 rw = 0, rh = 0, rd = 0, rflags = 0;
+    RwImageFindRasterFormat(probe, rwRASTERTYPETEXTURE, &rw, &rh, &rd, &rflags);
+    RwImageDestroy(probe);
+
+    if (rw <= 0 || rh <= 0)
+    {
+        stbi_image_free(rgba);
+        g_TexCache[filename] = nullptr;
+        return nullptr;
+    }
+
+    RwImage* img = RwImageCreate(rw, rh, 32);
     if (!img)
     {
         stbi_image_free(rgba);
@@ -306,13 +326,38 @@ static RwRaster* LoadPngRaster(const std::string& filename)
         return nullptr;
     }
     RwImageAllocatePixels(img);
-    for (int y = 0; y < h; ++y)
+    if (!img->cpPixels)
     {
-        memcpy(img->cpPixels + img->stride * y, rgba + (y * w * 4), static_cast<size_t>(w) * 4);
+        RwImageDestroy(img);
+        stbi_image_free(rgba);
+        g_TexCache[filename] = nullptr;
+        return nullptr;
     }
 
-    RwInt32 rw = 0, rh = 0, rd = 0, rflags = 0;
-    RwImageFindRasterFormat(img, rwRASTERTYPETEXTURE, &rw, &rh, &rd, &rflags);
+    if (rw == w && rh == h)
+    {
+        for (int y = 0; y < h; ++y)
+        {
+            memcpy(img->cpPixels + img->stride * y, rgba + (y * w * 4), static_cast<size_t>(w) * 4);
+        }
+    }
+    else
+    {
+        for (int y = 0; y < rh; ++y)
+        {
+            int sy = (y * h) / rh;
+            if (sy >= h) sy = h - 1;
+            uint8_t* dstRow = img->cpPixels + img->stride * y;
+            const uint8_t* srcRow = rgba + (sy * w * 4);
+            for (int x = 0; x < rw; ++x)
+            {
+                int sx = (x * w) / rw;
+                if (sx >= w) sx = w - 1;
+                memcpy(dstRow + x * 4, srcRow + sx * 4, 4);
+            }
+        }
+    }
+
     RwRaster* raster = RwRasterCreate(rw, rh, rd, rflags);
     if (raster)
     {
