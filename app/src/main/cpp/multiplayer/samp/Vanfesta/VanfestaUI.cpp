@@ -16,6 +16,7 @@
 #include "samp/GUI/gui.h"
 #include "samp/Network/Network.h"
 #include "samp/Multiplayer/Multiplayer.h"
+#include "gta-reversed/game_sa/Render/Sprite.h"
 #include "vendor/raknet/BitStream.h"
 
 #define STB_IMAGE_IMPLEMENTATION
@@ -203,6 +204,8 @@ static PromptState g_Prompt{};
 static ImVec2 g_PromptBoxMin(0, 0);
 static ImVec2 g_PromptBoxMax(0, 0);
 static bool   g_PromptVisibleOnScreen = false;
+
+static bool IsAnyUiOpen() { return g_InvOpen || g_ShopOpen || g_AuthOpen || g_AtmOpen; }
 
 // Texture cache (RenderWare RwRaster* used by ImGuiWrapper)
 static std::unordered_map<std::string, RwRaster*> g_TexCache;
@@ -1600,3 +1603,4 @@ bool OnPacketReceived(uint8_t pid, const uint8_t* data, uint32_t length)
 }
 
 } // namespace VanfestaUI
+
