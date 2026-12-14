@@ -18,6 +18,7 @@
 #include "gta-reversed/game_sa/Pools.h"
 #include "samp/Multiplayer/CGPS.h"
 #include "samp/Utils/JNIUtil.h"
+#include "samp/Vanfesta/VanfestaUI.h"
 #include "gta-reversed/game_sa/Widgets/TouchInterface.h"
 
 extern GPS* pGPS;
@@ -113,6 +114,7 @@ bool UI::initialize()
     //this->addChild(d_label);
     // d_label->setPosition(ImVec2(3.0, 55.0));
 
+    VanfestaUI::Initialize();
     return true;
 }
 
@@ -135,6 +137,7 @@ void UI::render()
 
 void UI::shutdown()
 {
+    VanfestaUI::Shutdown();
     ImGuiWrapper::shutdown();
 }
 
@@ -294,6 +297,8 @@ void UI::drawList()
 
     draw(renderer());
 
+    VanfestaUI::Render();
+
     if (pNetGame && pNetGame->GetMenuPool())
         pNetGame->GetMenuPool()->Render(renderer());
 }
@@ -317,6 +322,15 @@ void UI::touchEvent(const ImVec2& pos, TouchType type)
     {
         m_dialog->touchEvent(pos, type);
         return;
+    }
+
+    {
+        int rawTouchType = (type == TouchType::pop) ? 1 : ((type == TouchType::push) ? 2 : 3);
+        if (VanfestaUI::HandleTouch(pos, rawTouchType))
+        {
+            if (type == TouchType::pop) m_bNeedClearMousePos = true;
+            return;
+        }
     }
 
     if (pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED && (!pGame || !pGame->IsGamePaused()))
@@ -350,9 +364,10 @@ void UI::touchEvent(const ImVec2& pos, TouchType type)
                     if (type == TouchType::pop)
                     {
                         if (i == 0) {
-                            LocalPlayerKeys.bKeys[ePadKeys::KEY_NO] = true;
+                            if (!VanfestaUI::TryTriggerPromptByKey('N'))
+                                LocalPlayerKeys.bKeys[ePadKeys::KEY_NO] = true;
                         } else if (i == 1) {
-                            pNetGame->SendChatCommand("/cefkey I");
+                            VanfestaUI::ToggleInventory();
                         } else if (i == 2) {
                             extern void OpenMobilePauseMenu();
                             OpenMobilePauseMenu();
@@ -421,6 +436,7 @@ bool UI::OnTouchEvent(int type, bool multi, int x, int y)
     if (pNetGame && pNetGame->GetMenuPool() && pNetGame->GetMenuPool()->OnTouchEvent(type, x, y))
         return true;
 
+    VanfestaUI::Initialize();
     return true;
 }
 

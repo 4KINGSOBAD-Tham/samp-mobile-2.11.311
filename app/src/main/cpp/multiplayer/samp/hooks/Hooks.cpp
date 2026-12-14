@@ -14,6 +14,7 @@
 #include "samp/Multiplayer/Multiplayer.h"
 #include "samp/Network/Network.h"
 #include "samp/GUI/gui.h"
+#include "samp/Vanfesta/VanfestaUI.h"
 #include "gta-reversed/game_sa/Textures/TextureDatabase.h"
 #include "gta-reversed/game_sa/Textures/TextureDatabaseEntry.h"
 #include "gta-reversed/game_sa/Textures/TextureDatabaseRuntime.h"
@@ -479,7 +480,7 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
 				break;
 		}
 
-        if (pUI->keyboard()->visible() || pUI->dialog()->visible()) {
+        if (pUI->keyboard()->visible() || pUI->dialog()->visible() || VanfestaUI::ShouldBlockGameTouch()) {
             AND_TouchEvent(1, 0, 0, 0);
             return;
         }

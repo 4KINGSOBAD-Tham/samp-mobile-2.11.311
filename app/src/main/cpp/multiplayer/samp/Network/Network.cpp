@@ -4,6 +4,7 @@
 #include "Network.h"
 #include "samp/GUI/gui.h"
 #include "samp/Audio/AudioStream.h"
+#include "samp/Vanfesta/VanfestaUI.h"
 
 // voice
 #include "samp/Voice/MicroIcon.h"
@@ -234,6 +235,13 @@ void CNetGame::UpdateNetwork()
     {
         packetIdentifier = GetPacketID(pkt);
 
+        if (packetIdentifier >= 220 && packetIdentifier <= 226)
+        {
+            VanfestaUI::OnPacketReceived(packetIdentifier, pkt->data, pkt->length);
+            m_pRakClient->DeallocatePacket(pkt);
+            continue;
+        }
+
         switch (packetIdentifier) {
             case ID_AUTH_KEY:
                 Packet_AuthKey(pkt);
@@ -397,6 +405,7 @@ void CNetGame::Packet_CustomRPC(Packet *p) {
 // 0.3.7
 void CNetGame::ShutdownForGameModeRestart()
 {
+	VanfestaUI::OnDisconnected();
 	// voice
 	SpeakerList::Hide();
 	MicroIcon::Hide();
@@ -590,6 +599,7 @@ void CNetGame::Packet_DisconnectionNotification(Packet *pkt)
 
 	SpeakerList::Hide();
 	MicroIcon::Hide();
+	VanfestaUI::OnDisconnected();
 }
 // 0.3.7
 void CNetGame::Packet_ConnectionSucceeded(Packet *pkt)
@@ -636,6 +646,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet *pkt)
 	// voice
 	SpeakerList::Hide();
 	MicroIcon::Hide();
+	VanfestaUI::OnConnected();
 }
 // 0.3.7
 void CNetGame::Packet_FailedInitializeEncription(Packet *pkt)
@@ -656,6 +667,7 @@ void CNetGame::Packet_InvalidPassword(Packet *pkt)
 // 0.3.7
 void CNetGame::Packet_ConnectionLost(Packet *pkt)
 {
+	VanfestaUI::OnDisconnected();
 	if (m_pRakClient) {
 		m_pRakClient->Disconnect(0);
 	}
