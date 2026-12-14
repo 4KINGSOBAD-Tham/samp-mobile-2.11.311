@@ -257,8 +257,16 @@ static VanfestaKeyboardProxy g_KbProxy;
 static std::string ResolveAssetPath(const std::string& filename)
 {
     if (filename.empty()) return "";
-    std::string base = (g_pszStorage && g_pszStorage[0]) ? std::string(g_pszStorage) : "";
-    if (!base.empty() && base.back() != '/') base.push_back('/');
+
+    std::vector<std::string> roots;
+    if (g_pszStorage && g_pszStorage[0])
+    {
+        std::string base(g_pszStorage);
+        if (base.back() != '/') base.push_back('/');
+        roots.push_back(base);
+    }
+    roots.push_back("/storage/emulated/0/Android/media/4kingoflegend/");
+    roots.push_back("/storage/emulated/0/Android/data/com.kurdish.roleplay/files/");
 
     const char* prefixes[] = {
         "vanfesta/icons/",
@@ -268,11 +276,19 @@ static std::string ResolveAssetPath(const std::string& filename)
         "SAMP/VanfestaInv/icons/"
     };
 
-    for (const char* p : prefixes)
+    for (const auto& root : roots)
     {
-        std::string full = base + p + filename;
-        if (access(full.c_str(), F_OK) == 0) return full;
+        for (const char* p : prefixes)
+        {
+            std::string full = root + p + filename;
+            if (access(full.c_str(), F_OK) == 0)
+            {
+                FLog("[VanfestaUI] Asset found: %s", full.c_str());
+                return full;
+            }
+        }
     }
+    FLog("[VanfestaUI] Asset NOT found: %s (storage=%s)", filename.c_str(), g_pszStorage ? g_pszStorage : "null");
     return "";
 }
 
@@ -825,6 +841,12 @@ static void RenderInventoryUI()
 
     if (ImGui::Begin("##vf_inv", nullptr, flags))
     {
+        if (g_TexInvBg)
+        {
+            ImVec2 wp = ImGui::GetWindowPos();
+            ImVec2 ws = ImGui::GetWindowSize();
+            ImGui::GetWindowDrawList()->AddImage((ImTextureID)g_TexInvBg, wp, ImVec2(wp.x + ws.x, wp.y + ws.y), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, 80));
+        }
         ImGui::SetWindowFontScale(GetTargetFontScale(disp.y * 0.025f));
         // Header
         ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f), "VANFESTA INVENTORY");
@@ -1029,6 +1051,12 @@ static void RenderShopUI()
 
     if (ImGui::Begin("##vf_shop", nullptr, flags))
     {
+        if (g_TexShopBg)
+        {
+            ImVec2 wp = ImGui::GetWindowPos();
+            ImVec2 ws = ImGui::GetWindowSize();
+            ImGui::GetWindowDrawList()->AddImage((ImTextureID)g_TexShopBg, wp, ImVec2(wp.x + ws.x, wp.y + ws.y), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, 80));
+        }
         ImGui::SetWindowFontScale(GetTargetFontScale(disp.y * 0.025f));
         ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f), "%s", shop.shopName.c_str());
         ImGui::SameLine();
@@ -1151,6 +1179,12 @@ static void RenderAuthUI()
 
     if (ImGui::Begin("##vf_auth", nullptr, flags))
     {
+        if (g_TexAuthBg)
+        {
+            ImVec2 wp = ImGui::GetWindowPos();
+            ImVec2 ws = ImGui::GetWindowSize();
+            ImGui::GetWindowDrawList()->AddImage((ImTextureID)g_TexAuthBg, wp, ImVec2(wp.x + ws.x, wp.y + ws.y), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, 80));
+        }
         ImGui::SetWindowFontScale(GetTargetFontScale(disp.y * 0.026f));
         bool isLogin = (auth.mode == 1);
         ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f),
@@ -1251,6 +1285,12 @@ static void RenderAtmUI()
 
     if (ImGui::Begin("##vf_atm", nullptr, flags))
     {
+        if (g_TexAtmBg)
+        {
+            ImVec2 wp = ImGui::GetWindowPos();
+            ImVec2 ws = ImGui::GetWindowSize();
+            ImGui::GetWindowDrawList()->AddImage((ImTextureID)g_TexAtmBg, wp, ImVec2(wp.x + ws.x, wp.y + ws.y), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, 80));
+        }
         ImGui::SetWindowFontScale(GetTargetFontScale(disp.y * 0.025f));
         ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f), "VANFESTA ATM  |  %s", atm.username.c_str());
         ImGui::SameLine(winW - closeW - padX);
