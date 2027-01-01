@@ -583,6 +583,7 @@ static bool DrawTouchInputBox(const char* id, const char* label, char* buf, size
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.15f, 0.26f, 0.30f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.20f, 0.82f, 0.60f, 0.45f));
     ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.2f);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(0.03f, 0.5f));
 
     bool hasText = (buf && buf[0]);
@@ -592,7 +593,7 @@ static bool DrawTouchInputBox(const char* id, const char* label, char* buf, size
     bool clicked = ImGui::Button(display.c_str(), ImVec2(width, h));
 
     if (!hasText) ImGui::PopStyleColor();
-    ImGui::PopStyleVar(2);
+    ImGui::PopStyleVar(3);
     ImGui::PopStyleColor(4);
 
     if (clicked)
@@ -1208,10 +1209,11 @@ static void RenderAuthUI()
 
     if (ImGui::Begin("##vf_auth", nullptr, flags))
     {
-        ImGui::SetWindowFontScale(GetTargetFontScale(disp.y * 0.024f));
+        float baseScale = GetTargetFontScale(winH * 0.042f);
+        ImGui::SetWindowFontScale(baseScale);
         ImDrawList* dl = ImGui::GetWindowDrawList();
         ImVec2 p0 = winPos;
-        ImVec2 p1(p0.x + winW, p0.y + winH);
+        ImVec2 p1(p0.x + w, p0.y + h);
 
         if (g_TexAuthBg)
         {
@@ -1229,64 +1231,129 @@ static void RenderAuthUI()
         ImGui::SetCursorScreenPos(rightPos);
         ImGui::BeginChild("##AuthForm", rightSize, false, ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar);
 
-        bool isLogin = (auth.mode == 1);
-        ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f),
-            isLogin ? "เข้าสู่ระบบ | VANFESTA LEGACY" : "สมัครสมาชิก | VANFESTA LEGACY");
-        ImGui::Text("ตัวละคร: %s", auth.username.c_str());
-        ImGui::Separator();
-
+        ImDrawList* fdl = ImGui::GetWindowDrawList();
+        bool isLogin = (auth.mode != 0);
         float fw = rightSize.x - 6.0f;
-        DrawTouchInputBox("##auth_p1", "รหัสผ่าน (แตะเพื่อพิมพ์)", g_AuthPassBuf, sizeof(g_AuthPassBuf), "กรอกรหัสผ่าน...", true, fw);
 
-        if (!isLogin)
+        // หัวข้อ + แถบชื่อตัวละครแบบการ์ดมรกตเหมือน PC
+        ImGui::SetWindowFontScale(baseScale * 1.15f);
+        ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f), isLogin ? "เข้าสู่ระบบ" : "สมัครสมาชิกใหม่");
+        ImGui::SetWindowFontScale(baseScale * 0.92f);
+        ImGui::SameLine();
+        ImGui::TextDisabled("| VANFESTA LEGACY");
+        ImGui::SetWindowFontScale(baseScale);
+
+        float badgeH = std::max(28.0f, winH * 0.068f);
+        ImVec2 badge0 = ImGui::GetCursorScreenPos();
+        ImVec2 badge1(badge0.x + fw, badge0.y + badgeH);
+        fdl->AddRectFilled(badge0, badge1, IM_COL32(16, 28, 36, 225), 7.0f);
+        fdl->AddRect(badge0, badge1, IM_COL32(52, 211, 153, 100), 7.0f, 0, 1.0f);
+        ImGui::SetCursorScreenPos(ImVec2(badge0.x + 10.0f, badge0.y + (badgeH - ImGui::GetTextLineHeight()) * 0.5f));
+        ImGui::TextColored(ImVec4(0.580f, 0.639f, 0.722f, 1.0f), "ตัวละคร:");
+        ImGui::SameLine();
+        ImGui::TextColored(ImVec4(0.941f, 0.961f, 0.976f, 1.0f), "%s", auth.username.c_str());
+        ImGui::SetCursorScreenPos(ImVec2(badge0.x, badge1.y + winH * 0.022f));
+
+        // กล่องแจ้งเตือน Error แบบการ์ดแดงเหมือน PC
+        const char* err = g_AuthLocalErr[0] ? g_AuthLocalErr : (auth.errMsg.empty() ? nullptr : auth.errMsg.c_str());
+        if (err && err[0])
         {
-            DrawTouchInputBox("##auth_p2", "ยืนยันรหัสผ่าน", g_AuthPass2Buf, sizeof(g_AuthPass2Buf), "กรอกรหัสผ่านอีกครั้ง...", true, fw);
-            ImGui::Spacing();
+            float errH = std::max(26.0f, winH * 0.060f);
+            ImVec2 e0 = ImGui::GetCursorScreenPos();
+            ImVec2 e1(e0.x + fw, e0.y + errH);
+            fdl->AddRectFilled(e0, e1, IM_COL32(69, 18, 26, 230), 6.0f);
+            fdl->AddRect(e0, e1, IM_COL32(239, 68, 68, 185), 6.0f, 0, 1.0f);
+            ImGui::SetCursorScreenPos(ImVec2(e0.x + 10.0f, e0.y + (errH - ImGui::GetTextLineHeight()) * 0.5f));
+            ImGui::TextColored(ImVec4(0.988f, 0.647f, 0.647f, 1.0f), "%s", err);
+            ImGui::SetCursorScreenPos(ImVec2(e0.x, e1.y + winH * 0.020f));
+        }
+
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
+
+        if (isLogin)
+        {
+            DrawTouchInputBox("##auth_p1", "รหัสผ่าน (แตะเพื่อพิมพ์)", g_AuthPassBuf, sizeof(g_AuthPassBuf), "กรอกรหัสผ่านของคุณ...", true, fw);
+
+            ImGui::Dummy(ImVec2(0.0f, winH * 0.026f));
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.063f, 0.725f, 0.506f, 0.95f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.204f, 0.827f, 0.600f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.050f, 0.580f, 0.400f, 1.0f));
+            if (ImGui::Button("เข้าสู่ระบบ", ImVec2(fw, btnH * 1.15f)))
+            {
+                size_t len = strlen(g_AuthPassBuf);
+                if (len < 4 || len > 32)
+                {
+                    snprintf(g_AuthLocalErr, sizeof(g_AuthLocalErr), "รหัสผ่านต้องมี 4 - 32 ตัวอักษร");
+                }
+                else
+                {
+                    g_AuthLocalErr[0] = '\0';
+                    SendAuthLogin(g_AuthPassBuf);
+                }
+            }
+            ImGui::PopStyleColor(3);
+
+            float quitH = btnH * 0.92f;
+            float nextY = std::max(ImGui::GetCursorPosY() + winH * 0.025f, rightSize.y - quitH - 4.0f);
+            ImGui::SetCursorPosY(nextY);
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.118f, 0.176f, 0.216f, 0.90f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.75f, 0.20f, 0.22f, 0.92f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.60f, 0.15f, 0.18f, 1.0f));
+            if (ImGui::Button("ออกเกม", ImVec2(fw, quitH)))
+            {
+                SendAuthQuit();
+            }
+            ImGui::PopStyleColor(3);
+        }
+        else
+        {
+            DrawTouchInputBox("##auth_p1", "ตั้งรหัสผ่านใหม่ (4 - 32 ตัวอักษร)", g_AuthPassBuf, sizeof(g_AuthPassBuf), "กรอกรหัสผ่านใหม่...", true, fw);
+            DrawTouchInputBox("##auth_p2", "ยืนยันรหัสผ่านอีกครั้ง", g_AuthPass2Buf, sizeof(g_AuthPass2Buf), "กรอกรหัสผ่านอีกครั้ง...", true, fw);
+
+            ImGui::Dummy(ImVec2(0.0f, winH * 0.012f));
             float gw = (fw - 8.0f) * 0.5f;
-            ImGui::PushStyleColor(ImGuiCol_Button, g_AuthGender == 1 ? ImVec4(0.10f, 0.50f, 0.85f, 1.0f) : ImVec4(0.14f, 0.20f, 0.25f, 1.0f));
-            if (ImGui::Button("เพศชาย", ImVec2(gw, btnH))) g_AuthGender = 1;
+            ImGui::PushStyleColor(ImGuiCol_Button, g_AuthGender == 1 ? ImVec4(0.055f, 0.647f, 0.914f, 0.95f) : ImVec4(0.118f, 0.176f, 0.216f, 1.0f));
+            if (ImGui::Button("เพศชาย", ImVec2(gw, btnH * 0.88f))) g_AuthGender = 1;
             ImGui::PopStyleColor();
             ImGui::SameLine();
-            ImGui::PushStyleColor(ImGuiCol_Button, g_AuthGender == 0 ? ImVec4(0.85f, 0.25f, 0.55f, 1.0f) : ImVec4(0.14f, 0.20f, 0.25f, 1.0f));
-            if (ImGui::Button("เพศหญิง", ImVec2(gw, btnH))) g_AuthGender = 0;
+            ImGui::PushStyleColor(ImGuiCol_Button, g_AuthGender == 2 ? ImVec4(0.925f, 0.282f, 0.600f, 0.95f) : ImVec4(0.118f, 0.176f, 0.216f, 1.0f));
+            if (ImGui::Button("เพศหญิง", ImVec2(gw, btnH * 0.88f))) g_AuthGender = 2;
             ImGui::PopStyleColor();
-        }
 
-        const char* err = g_AuthLocalErr[0] ? g_AuthLocalErr : (auth.errMsg.empty() ? nullptr : auth.errMsg.c_str());
-        if (err)
-        {
-            ImGui::TextColored(ImVec4(0.97f, 0.44f, 0.44f, 1.0f), "%s", err);
-        }
-
-        ImGui::Spacing();
-        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.06f, 0.68f, 0.48f, 1.0f));
-        if (ImGui::Button(isLogin ? "เข้าสู่ระบบ" : "สมัครสมาชิก", ImVec2(fw, btnH * 1.05f)))
-        {
-            size_t len = strlen(g_AuthPassBuf);
-            if (len < 4 || len > 32)
+            ImGui::Dummy(ImVec2(0.0f, winH * 0.015f));
+            float regW = (fw - 8.0f) * 0.68f;
+            float quitW = (fw - 8.0f) - regW;
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.063f, 0.725f, 0.506f, 0.95f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.204f, 0.827f, 0.600f, 1.0f));
+            if (ImGui::Button("สมัครสมาชิก", ImVec2(regW, btnH * 1.05f)))
             {
-                snprintf(g_AuthLocalErr, sizeof(g_AuthLocalErr), "รหัสผ่านต้องมี 4 - 32 ตัวอักษร");
+                size_t len = strlen(g_AuthPassBuf);
+                if (len < 4 || len > 32)
+                {
+                    snprintf(g_AuthLocalErr, sizeof(g_AuthLocalErr), "รหัสผ่านต้องมี 4 - 32 ตัวอักษร");
+                }
+                else if (strcmp(g_AuthPassBuf, g_AuthPass2Buf) != 0)
+                {
+                    snprintf(g_AuthLocalErr, sizeof(g_AuthLocalErr), "รหัสผ่านทั้งสองช่องไม่ตรงกัน");
+                }
+                else
+                {
+                    g_AuthLocalErr[0] = '\0';
+                    SendAuthRegister(static_cast<uint8_t>(g_AuthGender), g_AuthPassBuf);
+                }
             }
-            else if (!isLogin && strcmp(g_AuthPassBuf, g_AuthPass2Buf) != 0)
+            ImGui::PopStyleColor(2);
+            ImGui::SameLine();
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.118f, 0.176f, 0.216f, 0.90f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.75f, 0.20f, 0.22f, 0.92f));
+            if (ImGui::Button("ออกเกม", ImVec2(quitW, btnH * 1.05f)))
             {
-                snprintf(g_AuthLocalErr, sizeof(g_AuthLocalErr), "รหัสผ่านทั้งสองช่องไม่ตรงกัน");
+                SendAuthQuit();
             }
-            else
-            {
-                g_AuthLocalErr[0] = '\0';
-                if (isLogin) SendAuthLogin(g_AuthPassBuf);
-                else SendAuthRegister(static_cast<uint8_t>(g_AuthGender), g_AuthPassBuf);
-            }
+            ImGui::PopStyleColor(2);
         }
-        ImGui::PopStyleColor();
 
-        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.65f, 0.18f, 0.22f, 0.90f));
-        if (ImGui::Button("ออกเกม", ImVec2(fw, btnH * 0.90f)))
-        {
-            SendAuthQuit();
-        }
-        ImGui::PopStyleColor();
-
+        ImGui::PopStyleVar();
         ImGui::EndChild();
         ImGui::SetWindowFontScale(1.0f);
     }
