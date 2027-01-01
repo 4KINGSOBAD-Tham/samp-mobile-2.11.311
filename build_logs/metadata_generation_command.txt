@@ -1,0 +1,19 @@
+                        -H/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/src/main/cpp
+-DCMAKE_SYSTEM_NAME=Android
+-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+-DCMAKE_SYSTEM_VERSION=28
+-DANDROID_PLATFORM=android-28
+-DANDROID_ABI=arm64-v8a
+-DCMAKE_ANDROID_ARCH_ABI=arm64-v8a
+-DANDROID_NDK=/usr/local/lib/android/sdk/ndk/26.2.11394342
+-DCMAKE_ANDROID_NDK=/usr/local/lib/android/sdk/ndk/26.2.11394342
+-DCMAKE_TOOLCHAIN_FILE=/usr/local/lib/android/sdk/ndk/26.2.11394342/build/cmake/android.toolchain.cmake
+-DCMAKE_MAKE_PROGRAM=/usr/local/lib/android/sdk/cmake/3.22.1/bin/ninja
+-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/build/intermediates/cxx/Debug/194p3c2o/obj/arm64-v8a
+-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/build/intermediates/cxx/Debug/194p3c2o/obj/arm64-v8a
+-DCMAKE_BUILD_TYPE=Debug
+-DCMAKE_FIND_ROOT_PATH=/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/.cxx/Debug/194p3c2o/prefab/arm64-v8a/prefab
+-B/home/runner/work/samp-mobile-2.11.311/samp-mobile-2.11.311/app/.cxx/Debug/194p3c2o/arm64-v8a
+-GNinja
+                        Build command args: []
+                        Version: 2
