@@ -1213,7 +1213,7 @@ static void RenderAuthUI()
         ImGui::SetWindowFontScale(baseScale);
         ImDrawList* dl = ImGui::GetWindowDrawList();
         ImVec2 p0 = winPos;
-        ImVec2 p1(p0.x + w, p0.y + h);
+        ImVec2 p1(p0.x + winW, p0.y + winH);
 
         if (g_TexAuthBg)
         {
