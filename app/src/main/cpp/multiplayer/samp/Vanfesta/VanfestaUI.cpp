@@ -830,76 +830,95 @@ static void RenderPromptUI()
 }
 
 // -------------------------------------------------------------------------
-// Render: Inventory (Packet 220)
+// Render: Inventory (Packet 220) — layout ตรงกับ PC main.png (2048x2048)
 // -------------------------------------------------------------------------
+static void GetSlotNormRect(int slot, float& nx, float& ny, float& nw, float& nh)
+{
+    if (slot < INV_HOTBAR_SLOTS)
+    {
+        nx = 227.0f / 2048.0f;
+        ny = (745.0f + static_cast<float>(slot) * 182.0f) / 2048.0f;
+        nw = 170.0f / 2048.0f;
+        nh = 171.0f / 2048.0f;
+    }
+    else
+    {
+        int idx = slot - INV_HOTBAR_SLOTS;
+        int col = idx % 6;
+        int row = idx / 6;
+        nx = (529.0f + static_cast<float>(col) * 210.0f) / 2048.0f;
+        ny = (733.0f + static_cast<float>(row) * 241.0f) / 2048.0f;
+        nw = 191.0f / 2048.0f;
+        nh = 221.0f / 2048.0f;
+    }
+}
+
 static void RenderInventoryUI()
 {
     if (!g_InvOpen) return;
 
     ImVec2 disp = ImGui::GetIO().DisplaySize;
-    float winW = disp.x * 0.84f;
-    float winH = disp.y * 0.84f;
-    float padX = disp.x * 0.015f;
-    float padY = disp.y * 0.018f;
-    float closeW = disp.x * 0.085f;
-    float closeH = disp.y * 0.055f;
-    float btnH = disp.y * 0.068f;
+    float texSize = std::min(disp.x * 0.94f, disp.y * 1.02f);
+    float barH = std::max(36.0f, disp.y * 0.062f);
 
-    ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_Always);
-    ImGui::SetNextWindowPos(ImVec2(disp.x * 0.5f, disp.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    ImVec2 winPos(disp.x * 0.5f - texSize * 0.5f, disp.y * 0.5f - texSize * 0.61f);
+    ImGui::SetNextWindowPos(winPos, ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(texSize, texSize + barH + 16.0f), ImGuiCond_Always);
 
-    ImGuiWindowFlags flags = ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove;
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.055f, 0.086f, 0.106f, 0.96f));
-    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.204f, 0.827f, 0.600f, 0.65f));
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 14.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(padX, padY));
-    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(disp.x * 0.008f, disp.y * 0.012f));
+    ImGuiWindowFlags flags = ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar
+                           | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoMove
+                           | ImGuiWindowFlags_NoSavedSettings;
 
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
     if (ImGui::Begin("##vf_inv", nullptr, flags))
     {
+        float baseScale = GetTargetFontScale(texSize * 0.026f);
+        ImGui::SetWindowFontScale(baseScale);
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        ImVec2 texMin = winPos;
+        ImVec2 texMax(winPos.x + texSize, winPos.y + texSize);
+
+        // 1. วาดรูปกระเป๋า main.png เต็มความคมชัดเหมือน PC
         if (g_TexInvBg)
         {
-            ImVec2 wp = ImGui::GetWindowPos();
-            ImVec2 ws = ImGui::GetWindowSize();
-            ImGui::GetWindowDrawList()->AddImage((ImTextureID)g_TexInvBg, wp, ImVec2(wp.x + ws.x, wp.y + ws.y), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, 80));
+            dl->AddImage((ImTextureID)g_TexInvBg, texMin, texMax);
         }
-        ImGui::SetWindowFontScale(GetTargetFontScale(disp.y * 0.025f));
-        // Header
-        ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f), "VANFESTA INVENTORY");
-        ImGui::SameLine();
+        else
+        {
+            ImVec2 fbMin(winPos.x + texSize * 0.08f, winPos.y + texSize * 0.27f);
+            ImVec2 fbMax(winPos.x + texSize * 0.92f, winPos.y + texSize * 0.97f);
+            dl->AddRectFilled(fbMin, fbMax, IM_COL32(15, 25, 32, 240), 12.0f);
+            dl->AddRect(fbMin, fbMax, IM_COL32(52, 211, 153, 150), 12.0f, 0, 1.5f);
+        }
+
+        // แสดงสถานะย้ายช่อง (ถ้ากำลังเลือกย้ายอยู่)
         if (g_MoveFromSlot >= 0)
         {
-            ImGui::TextColored(ImVec4(0.98f, 0.80f, 0.08f, 1.0f), "  [แตะช่องปลายทางเพื่อย้ายช่อง #%d]", g_MoveFromSlot + 1);
+            ImGui::SetCursorScreenPos(ImVec2(winPos.x + (384.0f / 1024.0f) * texSize, winPos.y + (290.0f / 1024.0f) * texSize));
+            ImGui::TextColored(ImVec4(0.98f, 0.80f, 0.08f, 1.0f), "แตะช่องปลายทางเพื่อย้าย #%d", g_MoveFromSlot + 1);
         }
-        ImGui::SameLine(winW - closeW - padX);
-        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.75f, 0.22f, 0.25f, 0.95f));
-        if (ImGui::Button("ปิด##inv_close", ImVec2(closeW, closeH)))
+
+        // 2. ปุ่มปิด X มุมขวาบนของแถบหัวกระเป๋า main.png
+        float closeSz = std::max(28.0f, texSize * 0.044f);
+        ImGui::SetCursorScreenPos(ImVec2(winPos.x + (860.0f / 1024.0f) * texSize, winPos.y + (286.0f / 1024.0f) * texSize));
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.75f, 0.22f, 0.25f, 0.90f));
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.90f, 0.25f, 0.28f, 1.0f));
+        if (ImGui::Button("X##inv_close", ImVec2(closeSz, closeSz * 0.85f)))
         {
             g_InvOpen = false;
             g_MoveFromSlot = -1;
             SendInvPacket(INV_C2S_CLOSE);
         }
-        ImGui::PopStyleColor();
-        ImGui::Separator();
+        ImGui::PopStyleColor(2);
 
-        float innerW = winW - padX * 2.0f;
-        float leftW = innerW * 0.64f;
-        float rightW = innerW - leftW - disp.x * 0.01f;
-        float contentH = winH - closeH - padY * 4.5f;
-
-        // Left: Slots Grid
-        ImGui::BeginChild("##inv_grid", ImVec2(leftW, contentH), true);
-        float cell = std::max(44.0f, (leftW - padX * 3.0f - disp.x * 0.04f) / 6.0f);
+        // 3. วาดช่องทั้ง 36 ช่องทับตำแหน่งจริงของ main.png
         for (int i = 0; i < MAX_INV_SLOTS; ++i)
         {
-            if (i == INV_HOTBAR_SLOTS)
-            {
-                ImGui::Spacing();
-                ImGui::Separator();
-                ImGui::TextColored(ImVec4(0.58f, 0.64f, 0.72f, 1.0f), "ช่องกระเป๋า (6 - 36)");
-            }
-            if ((i < INV_HOTBAR_SLOTS && i > 0) || (i > INV_HOTBAR_SLOTS && ((i - INV_HOTBAR_SLOTS) % 6) != 0))
-                ImGui::SameLine();
+            float nx, ny, nw, nh;
+            GetSlotNormRect(i, nx, ny, nw, nh);
+            ImVec2 p0(winPos.x + nx * texSize, winPos.y + ny * texSize);
+            ImVec2 sz(nw * texSize, nh * texSize);
+            ImVec2 p1(p0.x + sz.x, p0.y + sz.y);
 
             InvSlot slot{};
             {
@@ -911,8 +930,8 @@ static void RenderInventoryUI()
             bool movingSrc = (g_MoveFromSlot == i);
 
             ImGui::PushID(i);
-            ImVec2 p0 = ImGui::GetCursorScreenPos();
-            if (ImGui::InvisibleButton("##slot", ImVec2(cell, cell)))
+            ImGui::SetCursorScreenPos(p0);
+            if (ImGui::InvisibleButton("##slot", sz))
             {
                 if (g_MoveFromSlot >= 0)
                 {
@@ -927,7 +946,6 @@ static void RenderInventoryUI()
                 {
                     if (g_SelSlot == i && hasItem)
                     {
-                        // Double tap -> Use
                         g_InvOpen = false;
                         SendInvPacket(INV_C2S_USE_SLOT, i);
                         SendInvPacket(INV_C2S_CLOSE);
@@ -939,12 +957,13 @@ static void RenderInventoryUI()
                 }
             }
 
-            ImDrawList* dl = ImGui::GetWindowDrawList();
-            ImVec2 p1(p0.x + cell, p0.y + cell);
-            ImU32 bgCol = selected ? IM_COL32(22, 65, 55, 220) : IM_COL32(18, 28, 36, 210);
-            ImU32 bdCol = movingSrc ? IM_COL32(250, 204, 21, 255) : (selected ? IM_COL32(52, 211, 153, 255) : IM_COL32(51, 65, 85, 190));
-            dl->AddRectFilled(p0, p1, bgCol, 8.0f);
-            dl->AddRect(p0, p1, bdCol, 8.0f, 0, (selected || movingSrc) ? 2.0f : 1.0f);
+            if (selected || movingSrc)
+            {
+                ImU32 fillCol = movingSrc ? IM_COL32(250, 204, 21, 38) : IM_COL32(52, 211, 153, 38);
+                ImU32 bdCol   = movingSrc ? IM_COL32(250, 204, 21, 240) : IM_COL32(52, 211, 153, 240);
+                dl->AddRectFilled(p0, p1, fillCol, 6.0f);
+                dl->AddRect(p0, p1, bdCol, 6.0f, 0, 2.0f);
+            }
 
             if (hasItem)
             {
@@ -952,12 +971,12 @@ static void RenderInventoryUI()
                 RwRaster* icon = LoadPngRaster(meta.iconFile);
                 if (icon)
                 {
-                    float pad = cell * 0.18f;
+                    float pad = sz.x * 0.14f;
                     dl->AddImage((ImTextureID)icon, ImVec2(p0.x + pad, p0.y + pad), ImVec2(p1.x - pad, p1.y - pad));
                 }
                 else
                 {
-                    dl->AddCircleFilled(ImVec2(p0.x + cell * 0.5f, p0.y + cell * 0.45f), cell * 0.22f, IM_COL32(52, 211, 153, 210));
+                    dl->AddCircleFilled(ImVec2(p0.x + sz.x * 0.5f, p0.y + sz.y * 0.48f), sz.x * 0.20f, IM_COL32(52, 211, 153, 210));
                 }
 
                 char qty[16];
@@ -966,72 +985,70 @@ static void RenderInventoryUI()
             }
             ImGui::PopID();
         }
-        ImGui::EndChild();
 
-        ImGui::SameLine();
-
-        // Right: Details & Touch Actions
-        ImGui::BeginChild("##inv_detail", ImVec2(rightW, contentH), true);
+        // 4. แถบปุ่มด้านล่างกรอบกระเป๋าเมื่อแตะเลือกไอเท็ม (เหมือน PC)
+        InvSlot sel{};
         if (g_SelSlot >= 0 && g_SelSlot < MAX_INV_SLOTS)
         {
-            InvSlot slot{};
-            {
-                std::lock_guard<std::mutex> lk(g_Mutex);
-                slot = g_Slots[g_SelSlot];
-            }
-            if (slot.itemId > 0 && slot.amount > 0)
-            {
-                ItemMeta meta = GetItemMeta(slot.itemId);
-                ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f), "%s", meta.name.c_str());
-                ImGui::Text("จำนวน: %d", slot.amount);
-                ImGui::Separator();
-                ImGui::TextWrapped("%s", meta.desc.c_str());
-                ImGui::Spacing();
-
-                float bw = rightW - padX * 1.5f;
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.06f, 0.68f, 0.48f, 1.0f));
-                if (ImGui::Button("ใช้งานไอเท็ม", ImVec2(bw, btnH)))
-                {
-                    g_InvOpen = false;
-                    SendInvPacket(INV_C2S_USE_SLOT, g_SelSlot);
-                    SendInvPacket(INV_C2S_CLOSE);
-                }
-                ImGui::PopStyleColor();
-
-                if (ImGui::Button(g_MoveFromSlot == g_SelSlot ? "ยกเลิกย้าย" : "ย้าย / สลับช่อง", ImVec2(bw, btnH)))
-                {
-                    g_MoveFromSlot = (g_MoveFromSlot == g_SelSlot) ? -1 : g_SelSlot;
-                }
-
-                if (ImGui::Button("ส่งให้ผู้เล่นอื่น", ImVec2(bw, btnH)))
-                {
-                    g_InvOpen = false;
-                    SendInvPacket(INV_C2S_GIVE_SLOT, g_SelSlot);
-                }
-
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.75f, 0.22f, 0.25f, 0.95f));
-                if (ImGui::Button("ทิ้ง 1 ชิ้น", ImVec2(bw, btnH)))
-                {
-                    g_InvOpen = false;
-                    SendInvPacket(INV_C2S_DROP_SLOT, g_SelSlot);
-                    SendInvPacket(INV_C2S_CLOSE);
-                }
-                ImGui::PopStyleColor();
-            }
-            else
-            {
-                ImGui::TextDisabled("ช่อง #%d ว่างเปล่า", g_SelSlot + 1);
-            }
+            std::lock_guard<std::mutex> lk(g_Mutex);
+            sel = g_Slots[g_SelSlot];
         }
-        else
+        if (sel.itemId > 0 && sel.amount > 0)
         {
-            ImGui::TextDisabled("แตะเลือกไอเท็มทางซ้าย\n(แตะซ้ำ 2 ครั้งเพื่อใช้งาน)");
+            ItemMeta meta = GetItemMeta(sel.itemId);
+            float barY = winPos.y + (996.0f / 1024.0f) * texSize;
+            float barX = winPos.x + (180.0f / 1024.0f) * texSize;
+            float barW = (760.0f / 1024.0f) * texSize;
+
+            dl->AddRectFilled(ImVec2(barX, barY), ImVec2(barX + barW, barY + barH), IM_COL32(14, 22, 27, 240), 8.0f);
+            dl->AddRect(ImVec2(barX, barY), ImVec2(barX + barW, barY + barH), IM_COL32(52, 211, 153, 150), 8.0f, 0, 1.2f);
+
+            ImGui::SetCursorScreenPos(ImVec2(barX + 12.0f, barY + (barH - ImGui::GetTextLineHeight()) * 0.5f));
+            ImGui::TextColored(ImVec4(0.204f, 0.827f, 0.600f, 1.0f), "%s (x%d)", meta.name.c_str(), sel.amount);
+
+            float bw = texSize * 0.095f;
+            float bh = barH * 0.74f;
+            float by = barY + (barH - bh) * 0.5f;
+            float totalBtnsW = bw * 4.0f + 18.0f;
+            ImGui::SetCursorScreenPos(ImVec2(barX + barW - totalBtnsW - 8.0f, by));
+
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.06f, 0.68f, 0.48f, 0.95f));
+            if (ImGui::Button("ใช้งาน", ImVec2(bw, bh)))
+            {
+                g_InvOpen = false;
+                SendInvPacket(INV_C2S_USE_SLOT, g_SelSlot);
+                SendInvPacket(INV_C2S_CLOSE);
+            }
+            ImGui::PopStyleColor();
+
+            ImGui::SameLine(0, 6.0f);
+            if (ImGui::Button(g_MoveFromSlot == g_SelSlot ? "ยกเลิก" : "ย้าย", ImVec2(bw, bh)))
+            {
+                g_MoveFromSlot = (g_MoveFromSlot == g_SelSlot) ? -1 : g_SelSlot;
+            }
+
+            ImGui::SameLine(0, 6.0f);
+            if (ImGui::Button("ส่งให้", ImVec2(bw, bh)))
+            {
+                g_InvOpen = false;
+                SendInvPacket(INV_C2S_GIVE_SLOT, g_SelSlot);
+            }
+
+            ImGui::SameLine(0, 6.0f);
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.75f, 0.22f, 0.25f, 0.95f));
+            if (ImGui::Button("ทิ้ง", ImVec2(bw, bh)))
+            {
+                g_InvOpen = false;
+                SendInvPacket(INV_C2S_DROP_SLOT, g_SelSlot);
+                SendInvPacket(INV_C2S_CLOSE);
+            }
+            ImGui::PopStyleColor();
         }
-        ImGui::EndChild();
+
+        ImGui::SetWindowFontScale(1.0f);
     }
     ImGui::End();
-    ImGui::PopStyleVar(3);
-    ImGui::PopStyleColor(2);
+    ImGui::PopStyleVar();
 }
 
 // -------------------------------------------------------------------------
