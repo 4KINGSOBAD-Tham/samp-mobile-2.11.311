@@ -33,7 +33,7 @@ import java.net.URL;
 
 public class HomeFragment extends Fragment {
 
-    private static final String SERVER_IP = "154.197.69.97";
+    private static final String SERVER_IP = "154.197.69.5";
     private static final int SERVER_PORT = 7777;
 
     private TextView tvServerStatus;

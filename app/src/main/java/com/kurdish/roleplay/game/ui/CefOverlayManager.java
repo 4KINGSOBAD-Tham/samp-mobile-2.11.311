@@ -27,7 +27,7 @@ import java.util.Map;
 
 public class CefOverlayManager {
     private static final String TAG = "CefOverlay";
-    private static final String BASE_URL = "http://154.197.69.97/cef/";
+    private static final String BASE_URL = "http://154.197.69.5/cef/";
     private static final String CEF_SHIM_JS =
             "if(typeof window.cef==='undefined'){"
             + "window.cef={events:{},"

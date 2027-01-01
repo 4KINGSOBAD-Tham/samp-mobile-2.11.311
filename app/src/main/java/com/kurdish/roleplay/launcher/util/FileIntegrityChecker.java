@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.Set;
 
 public final class FileIntegrityChecker {
-    private static final String HASH_MANIFEST_URL = "http://154.197.69.97/cef/file_hashes.json";
+    private static final String HASH_MANIFEST_URL = "http://154.197.69.5/cef/file_hashes.json";
     private static final long SAMPLE_CHUNK_BYTES = 1024L * 1024L; // 1 MB head + mid + tail
     private static final int MAX_REPORTED_ISSUES = 10;
 

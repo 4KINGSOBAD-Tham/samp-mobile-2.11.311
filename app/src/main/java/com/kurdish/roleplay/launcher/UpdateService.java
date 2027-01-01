@@ -43,8 +43,8 @@ import java.util.zip.ZipInputStream;
 @Obfuscate
 public class UpdateService extends Service {
 
-    public static final String PATCH_JSON_URL = "http://154.197.69.97/patch.json";
-    public static final String DEFAULT_GAME_URL = "http://154.197.69.97/4kingoflegend.zip";
+    public static final String PATCH_JSON_URL = "http://154.197.69.5/patch.json";
+    public static final String DEFAULT_GAME_URL = "http://154.197.69.5/4kingoflegend.zip";
     public static final String PREFS_NAME = "4kings_patch_prefs";
     public static final String KEY_LOCAL_PATCH_VERSION = "local_patch_version";
 
