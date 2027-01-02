@@ -911,7 +911,14 @@ static void RenderInventoryUI()
         }
         ImGui::PopStyleColor(2);
 
-        // 3. วาดช่องทั้ง 36 ช่องทับตำแหน่งจริงของ main.png
+        // 3. วาดช่องทั้ง 36 ช่องทับตำแหน่งจริงของ main.png + รองรับลากวางบนมือถือ (Touch Drag & Drop)
+        static int g_DragSlot = -1;
+        static ImVec2 g_DragStartPos(0, 0);
+        static bool g_Dragging = false;
+
+        ImVec2 mousePos = ImGui::GetIO().MousePos;
+        int hoverDropSlot = -1;
+
         for (int i = 0; i < MAX_INV_SLOTS; ++i)
         {
             float nx, ny, nw, nh;
@@ -920,6 +927,11 @@ static void RenderInventoryUI()
             ImVec2 sz(nw * texSize, nh * texSize);
             ImVec2 p1(p0.x + sz.x, p0.y + sz.y);
 
+            if (mousePos.x >= p0.x && mousePos.x <= p1.x && mousePos.y >= p0.y && mousePos.y <= p1.y)
+            {
+                hoverDropSlot = i;
+            }
+
             InvSlot slot{};
             {
                 std::lock_guard<std::mutex> lk(g_Mutex);
@@ -927,63 +939,159 @@ static void RenderInventoryUI()
             }
             bool hasItem = (slot.itemId > 0 && slot.amount > 0);
             bool selected = (g_SelSlot == i);
-            bool movingSrc = (g_MoveFromSlot == i);
+            bool movingSrc = (g_MoveFromSlot == i) || (g_Dragging && g_DragSlot == i);
+            bool dropTarget = (g_Dragging && g_DragSlot >= 0 && g_DragSlot != i && hoverDropSlot == i);
 
             ImGui::PushID(i);
             ImGui::SetCursorScreenPos(p0);
             if (ImGui::InvisibleButton("##slot", sz))
             {
-                if (g_MoveFromSlot >= 0)
+                if (!g_Dragging)
                 {
-                    if (g_MoveFromSlot != i)
+                    if (g_MoveFromSlot >= 0)
                     {
-                        SendInvPacket(INV_C2S_MOVE_SLOT, g_MoveFromSlot, i);
-                    }
-                    g_SelSlot = i;
-                    g_MoveFromSlot = -1;
-                }
-                else
-                {
-                    if (g_SelSlot == i && hasItem)
-                    {
-                        g_InvOpen = false;
-                        SendInvPacket(INV_C2S_USE_SLOT, i);
-                        SendInvPacket(INV_C2S_CLOSE);
+                        if (g_MoveFromSlot != i)
+                        {
+                            SendInvPacket(INV_C2S_MOVE_SLOT, g_MoveFromSlot, i);
+                        }
+                        g_SelSlot = i;
+                        g_MoveFromSlot = -1;
                     }
                     else
                     {
-                        g_SelSlot = i;
+                        if (g_SelSlot == i && hasItem)
+                        {
+                            g_InvOpen = false;
+                            SendInvPacket(INV_C2S_USE_SLOT, i);
+                            SendInvPacket(INV_C2S_CLOSE);
+                        }
+                        else
+                        {
+                            g_SelSlot = i;
+                        }
                     }
                 }
             }
 
-            if (selected || movingSrc)
+            if (hasItem && ImGui::IsItemActive() && ImGui::IsMouseDown(0))
             {
-                ImU32 fillCol = movingSrc ? IM_COL32(250, 204, 21, 38) : IM_COL32(52, 211, 153, 38);
-                ImU32 bdCol   = movingSrc ? IM_COL32(250, 204, 21, 240) : IM_COL32(52, 211, 153, 240);
+                if (g_DragSlot < 0)
+                {
+                    g_DragSlot = i;
+                    g_DragStartPos = mousePos;
+                    g_Dragging = false;
+                }
+                else if (g_DragSlot == i && !g_Dragging)
+                {
+                    float dx = mousePos.x - g_DragStartPos.x;
+                    float dy = mousePos.y - g_DragStartPos.y;
+                    if (dx * dx + dy * dy > 100.0f) // ลากเกิน 10px = เริ่มลาก
+                    {
+                        g_Dragging = true;
+                    }
+                }
+            }
+
+            if (selected || movingSrc || dropTarget)
+            {
+                ImU32 fillCol = dropTarget ? IM_COL32(56, 189, 248, 48)
+                              : (movingSrc ? IM_COL32(250, 204, 21, 38) : IM_COL32(52, 211, 153, 38));
+                ImU32 bdCol   = dropTarget ? IM_COL32(56, 189, 248, 245)
+                              : (movingSrc ? IM_COL32(250, 204, 21, 240) : IM_COL32(52, 211, 153, 240));
                 dl->AddRectFilled(p0, p1, fillCol, 6.0f);
                 dl->AddRect(p0, p1, bdCol, 6.0f, 0, 2.0f);
             }
 
-            if (hasItem)
+            if (hasItem && !(g_Dragging && g_DragSlot == i))
             {
                 ItemMeta meta = GetItemMeta(slot.itemId);
                 RwRaster* icon = LoadPngRaster(meta.iconFile);
+                float baseIcon = std::min(sz.x, sz.y) * 0.56f;
+                float cx = p0.x + sz.x * 0.5f;
+                float cy = p0.y + sz.y * 0.10f + baseIcon * 0.5f;
+                ImVec2 iconMin(cx - baseIcon * 0.5f, cy - baseIcon * 0.5f);
+                ImVec2 iconMax(cx + baseIcon * 0.5f, cy + baseIcon * 0.5f);
+
                 if (icon)
                 {
-                    float pad = sz.x * 0.14f;
-                    dl->AddImage((ImTextureID)icon, ImVec2(p0.x + pad, p0.y + pad), ImVec2(p1.x - pad, p1.y - pad));
+                    dl->AddImage((ImTextureID)icon, iconMin, iconMax);
                 }
                 else
                 {
-                    dl->AddCircleFilled(ImVec2(p0.x + sz.x * 0.5f, p0.y + sz.y * 0.48f), sz.x * 0.20f, IM_COL32(52, 211, 153, 210));
+                    dl->AddCircleFilled(ImVec2(cx, cy), baseIcon * 0.38f, IM_COL32(52, 211, 153, 215));
                 }
 
+                // จำนวน (มุมขวาบนเหมือน PC)
                 char qty[16];
-                snprintf(qty, sizeof(qty), "x%d", slot.amount);
-                dl->AddText(ImVec2(p0.x + 5.0f, p0.y + 3.0f), IM_COL32(255, 255, 255, 255), qty);
+                snprintf(qty, sizeof(qty), "%d", slot.amount);
+                ImVec2 qtySz = ImGui::CalcTextSize(qty);
+                dl->AddText(ImVec2(p1.x - qtySz.x - 4.0f, p0.y + 2.0f), IM_COL32(255, 255, 255, 255), qty);
+
+                // ชื่อไอเท็มภาษาไทย (ด้านล่างกลางช่อง ย่อขนาดอัตโนมัติไม่ให้ล้น)
+                if (!meta.name.empty())
+                {
+                    ImFont* font = ImGui::GetFont();
+                    float baseFontSize = ImGui::GetFontSize();
+                    float maxTextW = sz.x - 6.0f;
+                    ImVec2 nameSz = ImGui::CalcTextSize(meta.name.c_str());
+                    float drawFontSize = baseFontSize;
+                    if (nameSz.x > maxTextW && nameSz.x > 1.0f)
+                    {
+                        drawFontSize = baseFontSize * (maxTextW / nameSz.x);
+                        if (drawFontSize < baseFontSize * 0.65f) drawFontSize = baseFontSize * 0.65f;
+                        nameSz.x *= (drawFontSize / baseFontSize);
+                        nameSz.y *= (drawFontSize / baseFontSize);
+                    }
+                    float nameX = p0.x + (sz.x - nameSz.x) * 0.5f;
+                    if (nameX < p0.x + 3.0f) nameX = p0.x + 3.0f;
+                    dl->PushClipRect(ImVec2(p0.x + 2.0f, p0.y), ImVec2(p1.x - 2.0f, p1.y), true);
+                    dl->AddText(font, drawFontSize, ImVec2(nameX, p1.y - nameSz.y - 2.0f), IM_COL32(241, 245, 249, 255), meta.name.c_str());
+                    dl->PopClipRect();
+                }
             }
             ImGui::PopID();
+        }
+
+        // วาดไอคอนลอยตามนิ้วขณะลาก + ปล่อยนิ้วเพื่อย้าย/สลับช่อง
+        if (g_DragSlot >= 0)
+        {
+            if (g_Dragging)
+            {
+                InvSlot dragSlot{};
+                {
+                    std::lock_guard<std::mutex> lk(g_Mutex);
+                    dragSlot = g_Slots[g_DragSlot];
+                }
+                if (dragSlot.itemId > 0 && dragSlot.amount > 0)
+                {
+                    ItemMeta meta = GetItemMeta(dragSlot.itemId);
+                    RwRaster* icon = LoadPngRaster(meta.iconFile);
+                    ImDrawList* fdl = ImGui::GetForegroundDrawList();
+                    float iconSz = texSize * 0.065f;
+                    ImVec2 d0(mousePos.x - iconSz * 0.5f, mousePos.y - iconSz * 0.5f);
+                    ImVec2 d1(mousePos.x + iconSz * 0.5f, mousePos.y + iconSz * 0.5f);
+                    if (icon)
+                    {
+                        fdl->AddImage((ImTextureID)icon, d0, d1, ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, 230));
+                    }
+                    else
+                    {
+                        fdl->AddCircleFilled(mousePos, iconSz * 0.35f, IM_COL32(52, 211, 153, 220));
+                    }
+                }
+            }
+
+            if (ImGui::IsMouseReleased(0))
+            {
+                if (g_Dragging && hoverDropSlot >= 0 && hoverDropSlot != g_DragSlot)
+                {
+                    SendInvPacket(INV_C2S_MOVE_SLOT, g_DragSlot, hoverDropSlot);
+                    g_SelSlot = hoverDropSlot;
+                    g_MoveFromSlot = -1;
+                }
+                g_DragSlot = -1;
+                g_Dragging = false;
+            }
         }
 
         // 4. แถบปุ่มด้านล่างกรอบกระเป๋าเมื่อแตะเลือกไอเท็ม (เหมือน PC)
